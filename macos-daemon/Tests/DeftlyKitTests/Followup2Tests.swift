@@ -164,19 +164,21 @@ struct Followup2Tests {
 
     @MainActor
     @Test func observationSurvivesMissingCaptureCallbacks() async {
-        await confirmation("both image captures requested", expectedCount: 2) { requested in
-            var cropper = ScreenCropper()
-            cropper.timeout = .milliseconds(25)
-            cropper.permission = { true }
-            cropper.requestContent = { _ in requested() }
-            let service = SystemObservationService(cropper: cropper)
-            let base = ObservationPayload(bundleID: "test", screenScale: 1, cursor: IPCPoint(.zero))
-            let entry = WindowListEntry(windowID: 1, pid: 1, title: nil, frame: CGRect(x: 0, y: 0, width: 100, height: 100))
-            let start = ContinuousClock.now
-            let payload = await service.observationWithImages(include: [.window, .crop], cursor: .zero) { (base, entry, false) }
-            let elapsed = ContinuousClock.now - start
-            #expect(elapsed >= cropper.timeout && elapsed < .seconds(1))
-            #expect(payload == base && payload.windowB64 == nil && payload.cropB64 == nil)
-        }
+        // Counted by hand rather than with `confirmation`: Swift 6.0.0 refuses to send this
+        // main-actor body to it.
+        let requests = CallCount()
+        var cropper = ScreenCropper()
+        cropper.timeout = .milliseconds(25)
+        cropper.permission = { true }
+        cropper.requestContent = { _ in requests.record() }
+        let service = SystemObservationService(cropper: cropper)
+        let base = ObservationPayload(bundleID: "test", screenScale: 1, cursor: IPCPoint(.zero))
+        let entry = WindowListEntry(windowID: 1, pid: 1, title: nil, frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let start = ContinuousClock.now
+        let payload = await service.observationWithImages(include: [.window, .crop], cursor: .zero) { (base, entry, false) }
+        let elapsed = ContinuousClock.now - start
+        #expect(requests.value == 2, "both image captures requested")
+        #expect(elapsed >= cropper.timeout && elapsed < .seconds(1))
+        #expect(payload == base && payload.windowB64 == nil && payload.cropB64 == nil)
     }
 }

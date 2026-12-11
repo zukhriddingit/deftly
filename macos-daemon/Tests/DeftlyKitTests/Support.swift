@@ -462,3 +462,11 @@ func settleAfterWake(justEnabled: Bool = true, originOnly: Bool = false, read: (
     while wait.wantsAnotherRead(after: tree) { tree = read() }
     return tree
 }
+
+/// Counts calls to a callback that may run off the test's actor.
+final class CallCount: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    func record() { lock.withLock { count += 1 } }
+    var value: Int { lock.withLock { count } }
+}
