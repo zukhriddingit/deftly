@@ -161,17 +161,25 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
 
     @objc private func relaunch() {
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.createsNewApplicationInstance = true
-        configuration.activates = false
+        let bundleURL = Bundle.main.bundleURL
         Task {
             do {
-                _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+                try await Self.openNewInstance(at: bundleURL)
                 NSApp.terminate(nil)
             } catch {
                 DeftlyLog.error("Could not relaunch Deftly")
             }
         }
+    }
+
+    /// Starts another copy of the app at `url`, in the background. Off the main actor because the
+    /// `NSRunningApplication` it gets back is not Sendable, and Swift 6.0 refuses to bring it onto
+    /// the main actor even unused.
+    private nonisolated static func openNewInstance(at url: URL) async throws {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        configuration.activates = false
+        _ = try await NSWorkspace.shared.openApplication(at: url, configuration: configuration)
     }
 
     @objc private func quit() {

@@ -5,6 +5,13 @@ import ApplicationServices
 /// code and time, at the check's own timeout and at a longer one. Read-only unless asked to enable
 /// a browser's web accessibility. Explains refused steps on a machine nobody is watching (a VM).
 public enum FocusDiagnostics {
+    /// `report` as pretty, key-sorted JSON. Callers on the main actor use this: Swift 6.0 and 6.1
+    /// refuse to bring the non-Sendable dictionary across from this nonisolated function.
+    public static func reportJSON(points: [CGPoint], enableWebAX: Bool) async throws -> Data {
+        let report = await report(points: points, enableWebAX: enableWebAX)
+        return try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+    }
+
     public static func report(points: [CGPoint], enableWebAX: Bool) async -> [String: Any] {
         var out: [String: Any] = ["ax_trusted": AXIsProcessTrusted()]
         if let front = NSWorkspace.shared.frontmostApplication {

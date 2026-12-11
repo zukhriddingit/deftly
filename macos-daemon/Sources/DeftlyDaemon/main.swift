@@ -17,8 +17,7 @@ case .emitFixtures(let dir):
 case .dumpObservation(let options):
     exit(await CLI.dumpObservation(options))
 case .probeFocus(let points, let enableWebAX):
-    let report = await FocusDiagnostics.report(points: points, enableWebAX: enableWebAX)
-    let data = try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+    let data = try await FocusDiagnostics.reportJSON(points: points, enableWebAX: enableWebAX)
     FileHandle.standardOutput.write(data + Data("\n".utf8))
     exit(0)
 case .agent(let headless):
