@@ -1,4 +1,4 @@
-"""Deftly benchmark runner.
+"""Handiwork benchmark runner.
 
     uv run python runner.py --mode sim                       # simulated daemon + the core's mock model
     uv run python runner.py --mode sim --ablate-selectors --trials 2
@@ -288,7 +288,7 @@ class Runner:
         self.fitted_window: tuple[int, int, int, int] | None = None
         self.guest_profile = None
         self.task_skips = {}
-        self.tmpdir = Path(tempfile.mkdtemp(prefix="deftly-eval-"))
+        self.tmpdir = Path(tempfile.mkdtemp(prefix="handiwork-eval-"))
         self.http: httpx.AsyncClient | None = None
         self.mock_script_path = self.tmpdir / "mock_script.json"
         self.db_count = 0
@@ -325,21 +325,21 @@ class Runner:
         # (possibly another arm) would read it back in its prompt.
         env = {
             TOKEN_ENV: self.api_token,
-            "DEFTLY_DB_PATH": str(self.tmpdir / f"deftly-{self.db_count:04d}.db"),
-            "DEFTLY_MEMORY": "off",
-            "DEFTLY_BENCHMARK_DB": "1",
+            "HANDIWORK_DB_PATH": str(self.tmpdir / f"handiwork-{self.db_count:04d}.db"),
+            "HANDIWORK_MEMORY": "off",
+            "HANDIWORK_BENCHMARK_DB": "1",
         }
         if self.mode == "sim" and self.args.vlm in (None, "mock"):
             # No real model calls in sim mode: force the mock and blank the keys so that a .env
             # loaded by the core (python-dotenv does not override existing variables) cannot enable one.
             env.update(
-                DEFTLY_VLM="mock",
-                DEFTLY_MOCK_SCRIPT=str(self.mock_script_path),
+                HANDIWORK_VLM="mock",
+                HANDIWORK_MOCK_SCRIPT=str(self.mock_script_path),
                 ANTHROPIC_API_KEY="",
                 OPENAI_API_KEY="",
             )
         elif self.args.vlm:
-            env["DEFTLY_VLM"] = self.args.vlm
+            env["HANDIWORK_VLM"] = self.args.vlm
         log = self.results / "logs" / f"core-{self.session}.log"
         before = self.sim.connections if self.sim else 0  # sample before the core can accept the sim
         self.core = CoreProcess(parse_cmd(self.args.core_cmd), self.core_port, env, log)
@@ -387,7 +387,7 @@ class Runner:
         if self.provider and (provider, model) != (self.provider, self.model):
             raise RuntimeError("provider or model changed during the session")
         if health.get("memory_enabled") is not False:
-            raise RuntimeError("benchmark requires an isolated core with DEFTLY_MEMORY=off")
+            raise RuntimeError("benchmark requires an isolated core with HANDIWORK_MEMORY=off")
         self.provider, self.model = provider, model
         self.benchmark_db = health.get("benchmark_database") is True
 
@@ -403,8 +403,8 @@ class Runner:
                 raise RuntimeError(
                     f"refusing POST /api/reset: the core at {self.core_url} does not report "
                     "benchmark_database: true in /health, so the reset could erase a personal database. "
-                    "Start that core with DEFTLY_BENCHMARK_DB=1 and DEFTLY_DB_PATH set to a disposable "
-                    "database file (not agent-core's default data/deftly.db), "
+                    "Start that core with HANDIWORK_BENCHMARK_DB=1 and HANDIWORK_DB_PATH set to a disposable "
+                    "database file (not agent-core's default data/handiwork.db), "
                     "or use --isolation task-suffix."
                 )
         for attempt in range(20):
@@ -460,7 +460,7 @@ class Runner:
             with os.fdopen(os.open(token_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
                 file.write(self.api_token + "\n")
             folder = shlex.quote(str(self.tmpdir))
-            print(f"Start the benchmark daemon with DEFTLY_CONFIG_DIR={folder}", flush=True)
+            print(f"Start the benchmark daemon with HANDIWORK_CONFIG_DIR={folder}", flush=True)
         if a.in_process:
             from harness.in_process import setup
 
@@ -877,7 +877,7 @@ class Runner:
                 "task_id": cell.task.id,
                 "mode": self.mode,
                 "vm": self.args.vm,
-                "vm_run_name": os.environ.get("DEFTLY_VM_RUN_NAME") if self.args.vm else None,
+                "vm_run_name": os.environ.get("HANDIWORK_VM_RUN_NAME") if self.args.vm else None,
                 "arm": cell.arm,
                 "trial": cell.trial,
                 "run_index": cell.run_index,
@@ -1074,7 +1074,7 @@ class Runner:
         silent = is_silent_failure(row)
         meta = {
             "vm": self.args.vm,
-            "vm_run_name": os.environ.get("DEFTLY_VM_RUN_NAME") if self.args.vm else None,
+            "vm_run_name": os.environ.get("HANDIWORK_VM_RUN_NAME") if self.args.vm else None,
             "run_id": run_id,
             "session": self.session,
             "provider": self.provider,
@@ -1310,7 +1310,7 @@ def _jsonable(obj: Any) -> Any:
 # ----- CLI -------------------------------------------------------------------------------------
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
-        description="Deftly 3-arm benchmark runner", formatter_class=argparse.ArgumentDefaultsHelpFormatter
+        description="Handiwork 3-arm benchmark runner", formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
     ap.add_argument("--mode", choices=("sim", "real"), default="sim")
     ap.add_argument("--tasks", help="comma-separated task ids (default: every task runnable in this mode)")
@@ -1341,7 +1341,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument(
         "--core-cmd",
-        help="command that starts the core (default: uv run --project ../agent-core python -m deftly_core)",
+        help=(
+            "command that starts the core "
+            "(default: uv run --project ../agent-core python -m handiwork_core)"
+        ),
     )
     ap.add_argument("--core-url", help="use an already running core instead of starting one")
     ap.add_argument(
@@ -1397,7 +1400,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "setting. Recommended for any run with a real model.",
     )
     g.add_argument(
-        "--vlm", help="DEFTLY_VLM for a managed core in real mode (anthropic, openai, local, auto)"
+        "--vlm", help="HANDIWORK_VLM for a managed core in real mode (anthropic, openai, local, auto)"
     )
     g.add_argument(
         "--allow-personal-apps",

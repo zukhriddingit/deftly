@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from deftly_core.compiler.skill_compiler import Trace, compile_trace, compress
-from deftly_core.grounding.hybrid_grounder import Target
-from deftly_core.grounding.prompting import render_request
-from deftly_core.runner import HYBRID, PURE
-from deftly_core.vlm.mock import MockProvider
+from handiwork_core.compiler.skill_compiler import Trace, compile_trace, compress
+from handiwork_core.grounding.hybrid_grounder import Target
+from handiwork_core.grounding.prompting import render_request
+from handiwork_core.runner import HYBRID, PURE
+from handiwork_core.vlm.mock import MockProvider
 
 
 @pytest.mark.parametrize("purpose", ["next_action", "verify_goal"])
@@ -92,7 +92,7 @@ def test_repeat_identity_uses_resolved_control_and_effective_arguments(observati
 def test_repeat_requires_a_noop_or_missing_hash(observation):
     from dataclasses import replace
 
-    from deftly_core.runner import Run
+    from handiwork_core.runner import Run
 
     run = Run(dict(arm=HYBRID, task_id="toggle"), None, None, None)
     click = Trace({"action": "click"}, observation, Target(10, 20), before_hash="off", post_hash="on")
@@ -108,7 +108,7 @@ def test_a_click_that_closed_a_menu_may_be_repeated(observation):
     menus out, so it read as a no-op, and the retry that would have opened Tools was blocked."""
     from dataclasses import replace
 
-    from deftly_core.runner import Run
+    from handiwork_core.runner import Run
 
     item = {"idx": 99, "parent": -1, "role": "AXMenuItem", "title": "Export…",
             "frame": {"x": 120, "y": 40, "w": 200, "h": 20}}

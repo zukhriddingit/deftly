@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock
 import pytest
 from test_full21_replay import at, content_executor, editor_page, heal_answer
 
-from deftly_core.compiler.skill_compiler import Trace, compile_trace, compress
-from deftly_core.compiler.skill_executor import resolve
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target
+from handiwork_core.compiler.skill_compiler import Trace, compile_trace, compress
+from handiwork_core.compiler.skill_executor import resolve
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target
 
 
 @pytest.mark.parametrize("stored,answered", [("click", "double_click"), ("double_click", "click")])

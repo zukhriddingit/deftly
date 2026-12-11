@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from deftly_core.compiler.skill_compiler import Trace, compile_trace, compress, selector_for
-from deftly_core.compiler.skill_executor import SkillExecutor, match_anchor
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target, center, fractions, move_for, table
-from deftly_core.ipc import Session
-from deftly_core.runner import COMPILED, Run
+from handiwork_core.compiler.skill_compiler import Trace, compile_trace, compress, selector_for
+from handiwork_core.compiler.skill_executor import SkillExecutor, match_anchor
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target, center, fractions, move_for, table
+from handiwork_core.ipc import Session
+from handiwork_core.runner import COMPILED, Run
 
 
 def executor(obs, context=None):
@@ -119,7 +119,7 @@ def test_wizard_combined_blank_field_hash(monkeypatch):
     x = field["frame"]["x"] + 150
     y = center(field["frame"])[1]
     assert drift.hit_test(*screen.to_viewport(x, y)) == "input-project-desc"
-    from deftly_core.grounding.hybrid_grounder import anchor, decode_image, pixels
+    from handiwork_core.grounding.hybrid_grounder import anchor, decode_image, pixels
 
     image = decode_image(cold["window_b64"])
     fingerprint = anchor(image, *pixels(screen.window_frame, image.size, x, y))
@@ -156,7 +156,7 @@ def test_wizard_combined_blank_field_hash(monkeypatch):
 @pytest.mark.parametrize("reason", ["timeout", "esc", "mouse_jiggle"])
 async def test_unapproved_preview_logs_risk(tmp_path, monkeypatch, reason):
     path = tmp_path / "events.jsonl"
-    monkeypatch.setenv("DEFTLY_EVENT_LOG", str(path))
+    monkeypatch.setenv("HANDIWORK_EVENT_LOG", str(path))
     session = Session(AsyncMock())
     session.ask = AsyncMock()
     if reason == "timeout":
@@ -181,7 +181,7 @@ async def test_unapproved_preview_logs_risk(tmp_path, monkeypatch, reason):
 
 
 def test_coordinate_hit_on_static_child_keeps_button_identity(observation):
-    from deftly_core.compiler.skill_executor import repair_hit
+    from handiwork_core.compiler.skill_executor import repair_hit
 
     button = table(observation)[1]
     selector = selector_for(button, observation)
@@ -263,7 +263,7 @@ async def test_wizard_coordinate_heal_uses_whole_field_name(monkeypatch, answer,
     ],
 )
 def test_field_name_boundaries(stored, live, accepted):
-    from deftly_core.compiler.skill_executor import field_identity
+    from handiwork_core.compiler.skill_executor import field_identity
 
     assert field_identity({"role": "AXTextField", "title": stored}, {"title": live}) == accepted
 
@@ -272,7 +272,7 @@ def test_field_name_boundaries(stored, live, accepted):
 def test_full_field_outcome_from_visible_value_change_without_focus(observation, role):
     import copy
 
-    from deftly_core.compiler.skill_compiler import whole_field_selector
+    from handiwork_core.compiler.skill_compiler import whole_field_selector
 
     before = table(observation)[2]
     before.update(role=role, value="Untitled", focused=False)

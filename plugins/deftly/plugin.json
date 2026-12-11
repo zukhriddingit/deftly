@@ -1,9 +1,0 @@
-{
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "deftly",
-  "version": "0.1.0",
-  "description": "Let Codex do tasks in native macOS apps with Deftly: learn a GUI task once, replay it with zero model calls, repair it when the app changes.",
-  "author": { "name": "Deftly contributors" },
-  "repository": "https://github.com/zukhriddingit/deftly",
-  "keywords": ["macos", "computer-use", "gui-automation", "accessibility", "mcp"]
-}

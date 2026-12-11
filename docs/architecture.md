@@ -1,10 +1,10 @@
-# How Deftly works
+# How Handiwork works
 
-Deftly has three parts. Each talks to the next over localhost, and every message is defined once in [`shared/schemas/`](../shared/schemas/).
+Handiwork has three parts. Each talks to the next over localhost, and every message is defined once in [`shared/schemas/`](../shared/schemas/).
 
 ```
- Deftly.app (macos-daemon/)  <--- WebSocket --->  core (agent-core/)  <--- REST --->  deftly-mcp (plugins/deftly/)
- Swift, menu bar                 127.0.0.1:18420   Python, FastAPI       token         stdio MCP server for
+ Handiwork.app (macos-daemon/)  <--- WebSocket --->  core (agent-core/)  <--- REST --->  handiwork-mcp (plugins/handiwork/)
+ Swift, menu bar                    127.0.0.1:18420  Python, FastAPI        token        stdio MCP server for
                                                                                          Claude Code, Codex, …
 ```
 
@@ -26,7 +26,7 @@ A menu-bar app with no Dock icon. It holds the two macOS permissions and every b
 
 **It records.** In Watch-Once mode it captures your clicks and keys with their accessibility context and image crops, so the core can compile them. It never keeps characters typed near a password field.
 
-All the testable logic lives in `DeftlyKit`. `DeftlyDaemon` is a thin AppKit shell.
+All the testable logic lives in `HandiworkKit`. `HandiworkDaemon` is a thin AppKit shell.
 
 ## The core (`agent-core/`)
 
@@ -52,7 +52,7 @@ Typed text that looks like a value becomes a parameter.
 
 If none works, or the postcondition fails, one model call repairs that step: it relocates the target or dismisses a dialog that got in the way. The fix is saved into the skill.
 
-**Remembers.** Per-app notes ("episodes" and "habits") in SQLite are fed back into prompts. The store is capped, and you clear it with `deftly memory clear`.
+**Remembers.** Per-app notes ("episodes" and "habits") in SQLite are fed back into prompts. The store is capped, and you clear it with `handiwork memory clear`.
 
 **Serves.**
 - The WebSocket for the app.
@@ -63,7 +63,7 @@ Every request needs the private token, and only loopback `Host` names are accept
 
 **Routes models.** Anthropic, OpenAI, a local OpenAI-compatible server, or none (replay only). Every call has a timeout and reports tokens, cost and latency.
 
-## The MCP server (`plugins/deftly/`)
+## The MCP server (`plugins/handiwork/`)
 
 A small stdio server that only calls the core's REST API. Its tools:
 - `status`;
@@ -74,7 +74,7 @@ A small stdio server that only calls the core's REST API. Its tools:
 - `observe`, a filtered summary of the front window;
 - `open_app`.
 
-The `deftly` skill tells the agent when Deftly is the right tool, and how to relay a "press Space" to you. Tools that act are marked as such, so clients that ask before acting will ask.
+The `handiwork` skill tells the agent when Handiwork is the right tool, and how to relay a "press Space" to you. Tools that act are marked as such, so clients that ask before acting will ask.
 
 ## Coordinates
 
@@ -84,9 +84,9 @@ Everything that crosses a boundary is in global top-left points: the CoreGraphic
 
 | Path | What |
 |---|---|
-| `~/Applications/Deftly.app` | the app |
-| `~/.config/deftly/` | `token`, `core.env` (model and keys), `source` (your checkout) |
-| `~/Library/Application Support/Deftly/deftly.db` | skills, memory, run history |
-| `~/Library/Logs/Deftly/` | `core.log`, `app.log` |
+| `~/Applications/Handiwork.app` | the app |
+| `~/.config/handiwork/` | `token`, `core.env` (model and keys), `source` (your checkout) |
+| `~/Library/Application Support/Handiwork/handiwork.db` | skills, memory, run history |
+| `~/Library/Logs/Handiwork/` | `core.log`, `app.log` |
 | `~/Library/LaunchAgents/<bundle id>.core.plist` | keeps the core running |
 | `~/Library/LaunchAgents/<bundle id>.app.plist` | opens the app at login, if you chose that |

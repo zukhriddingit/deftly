@@ -2,10 +2,10 @@ import itertools
 
 import pytest
 
-from deftly_core.compiler.skill_compiler import Trace, bind_text, compile_recording, compile_trace
-from deftly_core.compiler.skill_executor import match_ax, resolve
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import (
+from handiwork_core.compiler.skill_compiler import Trace, bind_text, compile_recording, compile_trace
+from handiwork_core.compiler.skill_executor import match_ax, resolve
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import (
     Target,
     center,
     decode_image,
@@ -159,7 +159,7 @@ def test_phash_relocates_nearby_and_rejects_bad_anchor(observation, answer):
 
 
 def test_indices_across_indistinguishable_ancestors(observation):
-    from deftly_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_compiler import selector_for
 
     tree = observation["ax_tree_json"]["nodes"]
     twin = tree[1] | {"idx": 6, "parent": 5}
@@ -169,7 +169,7 @@ def test_indices_across_indistinguishable_ancestors(observation):
 
 
 def test_keyboard_execution_risk(observation):
-    from deftly_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.grounding.hybrid_grounder import move_for
 
     step = {"step_id": "run", "action": "hotkey", "key": "return"}
     assert move_for(step, Target(), observation, 1).preview["risk_level"] == "caution"
@@ -189,7 +189,7 @@ def test_off_window_menu_item_retains_ax_selector_only(observation, answer):
 
 
 def test_rendered_context_respects_arms(observation):
-    from deftly_core.runner import HYBRID, PURE, render_request
+    from handiwork_core.runner import HYBRID, PURE, render_request
 
     params = dict(arm=PURE, prompt="export", task_id="sandbox")
     memory = ["Use CSV for exports."]
@@ -233,7 +233,7 @@ def test_ax_fallback_requires_disambiguation(observation):
 
 
 def test_five_dialog_roles_and_subroles(observation):
-    from deftly_core.compiler.skill_executor import dialogs
+    from handiwork_core.compiler.skill_executor import dialogs
 
     names = [
         ("AXSheet", None),
@@ -291,10 +291,10 @@ def test_model_advice_and_log(observation, tmp_path, monkeypatch, action, label,
     import json
     from types import SimpleNamespace
 
-    from deftly_core.runner import Run
+    from handiwork_core.runner import Run
 
     event_log = tmp_path / "events"
-    monkeypatch.setenv("DEFTLY_EVENT_LOG", str(event_log))
+    monkeypatch.setenv("HANDIWORK_EVENT_LOG", str(event_log))
     move = Run.model_move(
         SimpleNamespace(result={"run_id": "r"}),
         dict(action=action, label=label, text=text, key=key, step_id="s", risk_level=advice),
@@ -311,16 +311,16 @@ def test_model_advice_and_log(observation, tmp_path, monkeypatch, action, label,
 
 
 def test_bind_parameters_reads_new_values_from_a_request():
-    from deftly_core.compiler.skill_compiler import bind_parameters
+    from handiwork_core.compiler.skill_compiler import bind_parameters
 
-    skill = {"intent_triggers": ["Create a new folder named deftly_reports in this Finder window."]}
-    defaults = {"folder": "deftly_reports"}
+    skill = {"intent_triggers": ["Create a new folder named handiwork_reports in this Finder window."]}
+    defaults = {"folder": "handiwork_reports"}
     assert bind_parameters(skill, defaults, "Create a new folder named qp_folder in this Finder window") == {
         "folder": "qp_folder"
     }
     assert bind_parameters(
-        skill, defaults, "Create a new folder named deftly_reports in this Finder window."
-    ) == {"folder": "deftly_reports"}
+        skill, defaults, "Create a new folder named handiwork_reports in this Finder window."
+    ) == {"folder": "handiwork_reports"}
     # Reworded so the value cannot be placed: do not reuse the skill.
     assert bind_parameters(skill, defaults, "In this Finder window create qp_folder as a new folder") is None
     assert bind_parameters(skill, {}, "anything") == {}
@@ -353,8 +353,8 @@ async def test_heal_checks_live_control_before_dispatch(
     from types import SimpleNamespace
     from unittest.mock import AsyncMock, Mock
 
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.grounding.hybrid_grounder import move_for
 
     node = table(observation)[1]
     node.update(
@@ -393,7 +393,7 @@ async def test_heal_checks_live_control_before_dispatch(
 def test_phash_of_blank_field_cannot_select_its_named_neighbor(observation, monkeypatch):
     from types import SimpleNamespace
 
-    from deftly_core.compiler import skill_executor
+    from handiwork_core.compiler import skill_executor
 
     field = table(observation)[2]
     selector = {"role": "AXTextField", "title": "Project name", "identifier": "old-name"}

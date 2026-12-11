@@ -1,10 +1,10 @@
 {
-  "name": "deftly",
-  "interface": { "displayName": "Deftly" },
+  "name": "handiwork",
+  "interface": { "displayName": "Handiwork" },
   "plugins": [
     {
-      "name": "deftly",
-      "source": { "source": "local", "path": "./plugins/deftly" },
+      "name": "handiwork",
+      "source": { "source": "local", "path": "./plugins/handiwork" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Productivity"
     }

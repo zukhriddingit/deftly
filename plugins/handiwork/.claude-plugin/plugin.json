@@ -1,0 +1,30 @@
+{
+  "name": "handiwork",
+  "displayName": "Handiwork",
+  "version": "0.1.0",
+  "description": "Let Claude Code do tasks in native macOS apps with Handiwork: learn a GUI task once, replay it with zero model calls, repair it when the app changes.",
+  "author": { "name": "Handiwork contributors" },
+  "repository": "https://github.com/zukhriddingit/handiwork",
+  "keywords": ["macos", "computer-use", "gui-automation", "accessibility", "mcp"],
+  "userConfig": {
+    "handiwork_home": {
+      "type": "directory",
+      "title": "Handiwork repo folder",
+      "description": "Your handiwork checkout. The MCP server reads the core's port and API token from agent-core/.env there and nothing else. Leave empty if the core runs on the default port without a token.",
+      "required": false
+    },
+    "api_token": {
+      "type": "string",
+      "title": "Handiwork API token",
+      "description": "Only if the core has HANDIWORK_API_TOKEN set and you did not give the repo folder.",
+      "sensitive": true,
+      "required": false
+    },
+    "core_url": {
+      "type": "string",
+      "title": "Core URL",
+      "description": "Only if the core is not at http://127.0.0.1:18420 (for example a core on another port).",
+      "required": false
+    }
+  }
+}

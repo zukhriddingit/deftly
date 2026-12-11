@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from deftly_core.compiler.skill_compiler import Trace, compile_trace
-from deftly_core.compiler.skill_executor import SkillExecutor
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target, center, fractions, move_for
+from handiwork_core.compiler.skill_compiler import Trace, compile_trace
+from handiwork_core.compiler.skill_executor import SkillExecutor
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target, center, fractions, move_for
 
 FRAME = {"x": 0, "y": 30, "w": 800, "h": 500}
 
@@ -60,7 +60,7 @@ def test_a_click_whose_label_does_not_name_the_icon_stays_unbound(label):
 
 
 def test_the_compiled_icon_is_found_by_name_after_it_moves():
-    from deftly_core.compiler.skill_executor import resolve
+    from handiwork_core.compiler.skill_executor import resolve
 
     skill, _ = compile_trace("rename", "Rename draft.txt", [click("draft.txt", finder(), 330, 190)])
     moved = finder(icon_xy=(520, 300), dark=True)
@@ -263,7 +263,7 @@ async def test_a_text_area_mark_places_the_caret_but_cannot_choose_a_word(monkey
     replay, step = content_executor(obs, "Editor text area", action, answer)
     area = next(n for n in obs["ax_tree_json"]["nodes"] if n["role"] == "AXTextArea")
     monkeypatch.setattr(
-        "deftly_core.compiler.skill_executor.model_target",
+        "handiwork_core.compiler.skill_executor.model_target",
         lambda answer, obs: Target(*center(area["frame"]), area, "ax"),
     )
     if accepted:
@@ -309,7 +309,7 @@ def test_unrelated_new_text_is_not_a_postcondition():
 
 
 async def test_a_window_between_two_panes_is_read_again(monkeypatch):
-    from deftly_core.runner import HYBRID, PURE, Run
+    from handiwork_core.runner import HYBRID, PURE, Run
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     for arm, reads_expected in ((HYBRID, 3), (PURE, 0)):

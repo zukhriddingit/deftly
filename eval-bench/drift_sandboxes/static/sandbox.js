@@ -1,9 +1,9 @@
 /*
- * Deftly drift sandbox runtime. No dependencies, no build step.
+ * Handiwork drift sandbox runtime. No dependencies, no build step.
  *
  * The page fetches its resolved view from /<sandbox>/view.json?drift=... (built in Python from
  * spec.json by drift_sandboxes/model.py), renders it with absolute positioning so element frames
- * equal the spec's frames, and drives a DeftlyModel: a line-by-line port of
+ * equal the spec's frames, and drives a HandiworkModel: a line-by-line port of
  * drift_sandboxes/model.py:SandboxModel. tests/test_js_conformance.py runs both on the same
  * operations and compares state, focus, popup status and beacons.
  *
@@ -40,7 +40,7 @@
   var BACKDROP = "__backdrop__";
   var DIALOG = "__dialog__";
 
-  function DeftlyModel(view) {
+  function HandiworkModel(view) {
     this.view = view;
     this.state = clone(view.initial_state);
     this.elements = {};
@@ -55,27 +55,27 @@
     this.clicks = 0;
   }
 
-  DeftlyModel.prototype.isVisible = function (item) {
+  HandiworkModel.prototype.isVisible = function (item) {
     var w = item.visible_when || {};
     for (var k in w) if (Object.prototype.hasOwnProperty.call(w, k) && this.state[k] !== w[k]) return false;
     return true;
   };
-  DeftlyModel.prototype.popupShown = function () { return this.popup !== null && this.popupStatus === "shown"; };
-  DeftlyModel.prototype.visibleElements = function () {
+  HandiworkModel.prototype.popupShown = function () { return this.popup !== null && this.popupStatus === "shown"; };
+  HandiworkModel.prototype.visibleElements = function () {
     var self = this;
     return this.view.elements.filter(function (e) { return self.isVisible(e); });
   };
-  DeftlyModel.prototype.publicState = function () { return clone(this.state); };
-  DeftlyModel.prototype.renderText = function (text) { return fill(text, this.state); };
+  HandiworkModel.prototype.publicState = function () { return clone(this.state); };
+  HandiworkModel.prototype.renderText = function (text) { return fill(text, this.state); };
 
-  DeftlyModel.prototype.layout = function () {
+  HandiworkModel.prototype.layout = function () {
     var out = {};
     this.visibleElements().forEach(function (e) { out[e.key] = clone(e.frame); });
     if (this.popupShown()) this.popup.buttons.forEach(function (b) { out[b.key] = clone(b.frame); });
     return out;
   };
 
-  DeftlyModel.prototype.hitTest = function (x, y) {
+  HandiworkModel.prototype.hitTest = function (x, y) {
     if (this.popupShown()) {
       for (var i = 0; i < this.popup.buttons.length; i++) {
         if (contains(this.popup.buttons[i].frame, x, y)) return this.popup.buttons[i].key;
@@ -87,13 +87,13 @@
     return null;
   };
 
-  DeftlyModel.prototype._apply = function (effect) {
+  HandiworkModel.prototype._apply = function (effect) {
     var set = (effect && effect.set) || {};
     for (var k in set) if (Object.prototype.hasOwnProperty.call(set, k)) this.state[k] = clone(set[k]);
     if (effect && effect.beacon) this.beacons.push(this.publicState());
   };
 
-  DeftlyModel.prototype.clickKey = function (key) {
+  HandiworkModel.prototype.clickKey = function (key) {
     if (this.popupShown()) {
       for (var i = 0; i < this.popup.buttons.length; i++) {
         var b = this.popup.buttons[i];
@@ -121,25 +121,25 @@
     return true;
   };
 
-  DeftlyModel.prototype.clickAt = function (x, y) {
+  HandiworkModel.prototype.clickAt = function (x, y) {
     var hit = this.hitTest(x, y);
     if (hit === null || hit === BACKDROP || hit === DIALOG) return null;
     return this.clickKey(hit) ? hit : null;
   };
 
-  DeftlyModel.prototype._focusedText = function () {
+  HandiworkModel.prototype._focusedText = function () {
     if (this.popupShown() || this.focus === null) return null;
     var el = this.elements[this.focus];
     if (!el || el.kind !== "text" || !this.isVisible(el)) return null;
     return el;
   };
 
-  DeftlyModel.prototype.setText = function (key, value) {
+  HandiworkModel.prototype.setText = function (key, value) {
     var el = this.elements[key];
     if (el && el.kind === "text") this.state[el.bind] = value;
   };
 
-  DeftlyModel.prototype.typeText = function (text) {
+  HandiworkModel.prototype.typeText = function (text) {
     var el = this._focusedText();
     if (!el) return false;
     var current = this.selectAll ? "" : String(this.state[el.bind] || "");
@@ -148,7 +148,7 @@
     return true;
   };
 
-  DeftlyModel.prototype.pressKey = function (key, modifiers) {
+  HandiworkModel.prototype.pressKey = function (key, modifiers) {
     key = String(key || "").toLowerCase();
     var mods = (modifiers || []).slice().sort();
     var only = function (m) { return mods.length === 1 && mods[0] === m; };
@@ -214,7 +214,7 @@
       document.documentElement.style.setProperty("--accent", view.accent);
       app.style.width = px(view.viewport.w);
       app.style.height = px(view.viewport.h);
-      var model = new DeftlyModel(view);
+      var model = new HandiworkModel(view);
       var regionFrames = {};
       var regionNodes = {};
       var nodes = { regions: [], texts: [], tables: [], elements: {} };
@@ -415,7 +415,7 @@
         if (dialog) dialog.style.zoom = String(scale); // the dialog sits outside #app, so scale it too
       }
 
-      root.__deftly = { model: model, view: view, render: render, fit: fit };
+      root.__handiwork = { model: model, view: view, render: render, fit: fit };
       fit();
       render();
       root.addEventListener("resize", function () {
@@ -425,7 +425,7 @@
     }
   }
 
-  var api = { DeftlyModel: DeftlyModel, fill: fill, boot: boot, fitScale: fitScale, BACKDROP: BACKDROP, DIALOG: DIALOG };
+  var api = { HandiworkModel: HandiworkModel, fill: fill, boot: boot, fitScale: fitScale, BACKDROP: BACKDROP, DIALOG: DIALOG };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.DeftlySandbox = api;
+  else root.HandiworkSandbox = api;
 })(typeof window !== "undefined" ? window : globalThis);

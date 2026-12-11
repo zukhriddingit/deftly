@@ -80,7 +80,7 @@ async def test_token_goes_only_to_the_core():
 
 
 def test_managed_benchmarks_generate_private_tokens(tmp_path, monkeypatch):
-    monkeypatch.setenv("DEFTLY_API_TOKEN", "caller-fixture")
+    monkeypatch.setenv("HANDIWORK_API_TOKEN", "caller-fixture")
     managed = _runner(tmp_path)
     other = _runner(tmp_path)
     external = _runner(tmp_path, "--core-url", "http://localhost:18420")
@@ -109,10 +109,10 @@ async def test_managed_native_daemon_uses_private_benchmark_config(tmp_path, mon
 
 
 async def test_sim_dry_run_with_an_api_token(tmp_path, monkeypatch, capsys):
-    """The fake core enforces DEFTLY_API_TOKEN like agent-core: every route but /health needs the
+    """The fake core enforces HANDIWORK_API_TOKEN like agent-core: every route but /health needs the
     header, including /ws. The whole sim pipeline still works, and the token is never written."""
     token = "review-token-" + uuid.uuid4().hex
-    monkeypatch.setenv("DEFTLY_API_TOKEN", token)
+    monkeypatch.setenv("HANDIWORK_API_TOKEN", token)
     out = tmp_path / "results"
     code = await runner.amain(
         ["--mode", "sim", "--core-cmd", shlex.join([os.sys.executable, str(FAKE)]),
@@ -131,7 +131,7 @@ async def test_wrong_token_is_refused_by_the_fake_core(tmp_path, monkeypatch, lo
         pytest.skip("needs a localhost socket")
     from fake_core import FakeCore
 
-    monkeypatch.setenv("DEFTLY_API_TOKEN", "right")
+    monkeypatch.setenv("HANDIWORK_API_TOKEN", "right")
     core = FakeCore({}, None)
     port = await core.start()
     try:
@@ -204,8 +204,8 @@ def test_task_suffix_keys_are_unique_per_session(tmp_path):
 # ----- 27: in-process teardown closes the core and restores the environment ------------------
 @needs_core
 async def test_in_process_teardown_restores_environment(tmp_path, monkeypatch):
-    monkeypatch.delenv("DEFTLY_VLM", raising=False)
-    monkeypatch.setenv("DEFTLY_DB_PATH", "/caller/own.db")
+    monkeypatch.delenv("HANDIWORK_VLM", raising=False)
+    monkeypatch.setenv("HANDIWORK_DB_PATH", "/caller/own.db")
     task = TASKS[EXPORTER]
     args = runner.parse_args(
         ["--mode", "sim", "--in-process", "--arms", "b", "--results-dir", str(tmp_path),
@@ -213,10 +213,10 @@ async def test_in_process_teardown_restores_environment(tmp_path, monkeypatch):
     )
     r = runner.Runner(args, [task])
     await r.setup()
-    assert os.environ["DEFTLY_VLM"] == "mock" and os.environ["DEFTLY_DB_PATH"] != "/caller/own.db"
+    assert os.environ["HANDIWORK_VLM"] == "mock" and os.environ["HANDIWORK_DB_PATH"] != "/caller/own.db"
     http = r.http
     await r.teardown()
-    assert "DEFTLY_VLM" not in os.environ and os.environ["DEFTLY_DB_PATH"] == "/caller/own.db"
+    assert "HANDIWORK_VLM" not in os.environ and os.environ["HANDIWORK_DB_PATH"] == "/caller/own.db"
     assert r.local_stack is None and http.is_closed
 
 
@@ -234,13 +234,13 @@ def scratch():
 
 def test_fixture_changes_report_missing_and_altered_files(scratch):
     rel, root = scratch
-    (root / "readme.txt").write_text("Deftly benchmark scratch folder")
+    (root / "readme.txt").write_text("Handiwork benchmark scratch folder")
     (root / "sub").mkdir()
     task = SimpleNamespace(
-        setup=[{"reset_tmp_dir": rel}], check={"type": "path_exists", "path": f"{rel}/deftly_reports"}
+        setup=[{"reset_tmp_dir": rel}], check={"type": "path_exists", "path": f"{rel}/handiwork_reports"}
     )
     inventory = fixture_inventory(task)
-    (root / "deftly_reports").mkdir()  # the goal itself
+    (root / "handiwork_reports").mkdir()  # the goal itself
     assert fixture_changes(inventory) == {"extra_files": [], "missing_files": [], "changed_files": []}
     (root / "readme.txt").write_text("overwritten")
     assert fixture_changes(inventory)["changed_files"] == ["readme.txt"]
@@ -273,7 +273,7 @@ async def test_native_run_fails_when_it_deletes_a_fixture_file(tmp_path, monkeyp
     root = paths.inside_tmp("tmp/finder_task")
     shutil.rmtree(root, ignore_errors=True)
     root.mkdir(parents=True)
-    (root / "readme.txt").write_text("Deftly benchmark scratch folder")
+    (root / "readme.txt").write_text("Handiwork benchmark scratch folder")
 
     async def prepare(cell, run_id, ctx):
         ctx["fixture_inventory"] = fixture_inventory(task)
@@ -284,7 +284,7 @@ async def test_native_run_fails_when_it_deletes_a_fixture_file(tmp_path, monkeyp
                 200, json=dict(daemon_version="1", provider="mock", model="mock", memory_enabled=False)
             )
         body = json.loads(req.content)
-        (root / "deftly_reports").mkdir()
+        (root / "handiwork_reports").mkdir()
         (root / "readme.txt").unlink()
         tel = dict(total_latency_ms=1, input_tokens=0, output_tokens=0, vlm_calls=0, cost_usd=0)
         result = dict(run_id=body["run_id"], arm=body["arm"], task_id=task.id, ok=True, steps=[])
@@ -309,7 +309,7 @@ async def test_native_run_fails_when_it_deletes_a_fixture_file(tmp_path, monkeyp
 # ----- 23: the stand-in confirms only the exact operation the task asks for -------------------
 def test_stand_in_never_confirms_a_broader_operation():
     def steps(line):
-        return parse_awaiting("[deftly info] plan awaiting Space id=p: " + line)[1]
+        return parse_awaiting("[handiwork info] plan awaiting Space id=p: " + line)[1]
 
     replace = [{"label": "Replace"}]
     assert expected(steps("s6 click 'Replace' marked by the core"), replace)
@@ -379,8 +379,8 @@ async def test_wait_predictions_are_graded_and_summarised(grounding, tmp_path):
 
 
 async def test_unpriced_model_counts_against_the_budget(grounding, tmp_path):
-    from deftly_core.vlm.anthropic import AnthropicProvider
-    from deftly_core.vlm.provider import Reply, Usage
+    from handiwork_core.vlm.anthropic import AnthropicProvider
+    from handiwork_core.vlm.provider import Reply, Usage
 
     for _ in range(3):
         _dump(tmp_path, _label())

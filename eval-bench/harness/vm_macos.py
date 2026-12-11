@@ -257,7 +257,7 @@ def same_shortcut(a, b):
 
 
 # Notification banners stack over the top right of the screen (software update, "What's new",
-# a browser asking to send notifications). Deftly refuses to click a target hidden under one,
+# a browser asking to send notifications). Handiwork refuses to click a target hidden under one,
 # so a run must not start with banners up. Only Close and Clear All are pressed: a banner's other
 # buttons (Allow, Don't Allow) answer its question.
 DISMISS_NOTIFICATIONS = """
@@ -391,7 +391,7 @@ class GuestMacOS(MacOS):
         # `open -a` waits on macOS's prompt for a downloaded app opened the first time; the
         # app's own binary starts without it (as Chrome does here). Its own profile skips VS Code's
         # welcome page and workspace-trust question.
-        profile = Path(tempfile.gettempdir()) / "deftly-vscode-profile"
+        profile = Path(tempfile.gettempdir()) / "handiwork-vscode-profile"
         accessible_editor(profile)
         flags = ["--disable-workspace-trust", "--skip-welcome", "--skip-release-notes"]
         self.spawn([VSCODE, *flags, f"--user-data-dir={profile}", str(path)])
@@ -688,7 +688,7 @@ end repeat""",
         # recover them now?". The clone's own are set aside for undo; a run's own are discarded.
         # The state is recorded only once that is done, so an undo after an earlier failure
         # leaves the folder alone.
-        autosave, kept = self.shotcut_support / "autosave", self.shotcut_support / "autosave.deftly-kept"
+        autosave, kept = self.shotcut_support / "autosave", self.shotcut_support / "autosave.handiwork-kept"
         if "shotcut_autosave" in ctx or kept.exists():
             # A setup ran before (this run's, or one whose undo never came): what is there now
             # was auto-saved during the runs, and the clone's own, if any, is kept already.
@@ -713,7 +713,7 @@ end repeat""",
         # Only when the setup set the folder aside, and only once (a second undo leaves the restored
         # folder alone).
         state = ctx.get("shotcut_autosave")
-        autosave, kept = self.shotcut_support / "autosave", self.shotcut_support / "autosave.deftly-kept"
+        autosave, kept = self.shotcut_support / "autosave", self.shotcut_support / "autosave.handiwork-kept"
         if state is not None and autosave.exists():
             shutil.rmtree(autosave)  # the run's own
         if state == "kept" and kept.exists():

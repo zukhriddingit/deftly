@@ -1,6 +1,6 @@
 """A stand-in user for the confirmations a task's own prompt asks for (VM runs only).
 
-Deftly waits for Space before a destructive step (Replace overwrites a file) and before a Return
+Handiwork waits for Space before a destructive step (Replace overwrites a file) and before a Return
 that could run or send something (a browser page, a console). In the benchmark nobody sits at the
 guest, so such a run could only time out. A task may list the confirmations its prompt asks for
 (`stand_in_confirms`). With `--stand-in-confirm`, this watcher reads the daemon's

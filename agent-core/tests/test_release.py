@@ -7,17 +7,17 @@ from conftest import local_client
 from test_harness_api import finished, start, until
 from test_service import Daemon, receive, send
 
-from deftly_core import paths, settings
-from deftly_core.main import Service
-from deftly_core.memory.episodic_store import Store
-from deftly_core.observation import summary, tidy
-from deftly_core.vlm.anthropic import AnthropicProvider
-from deftly_core.vlm.provider import PRICES
-from deftly_core.vlm.router import Router
+from handiwork_core import paths, settings
+from handiwork_core.main import Service
+from handiwork_core.memory.episodic_store import Store
+from handiwork_core.observation import summary, tidy
+from handiwork_core.vlm.anthropic import AnthropicProvider
+from handiwork_core.vlm.provider import PRICES
+from handiwork_core.vlm.router import Router
 
 
 def test_private_database_and_token_on_first_start(monkeypatch, caplog):
-    for key in ("DEFTLY_API_TOKEN", "DEFTLY_DB_PATH"):
+    for key in ("HANDIWORK_API_TOKEN", "HANDIWORK_DB_PATH"):
         monkeypatch.delenv(key)
     db, token = paths.default_db(), paths.token_file()
     assert not db.exists() and not token.exists()
@@ -33,23 +33,23 @@ def test_private_database_and_token_on_first_start(monkeypatch, caplog):
 
 def test_load_settings_order(monkeypatch):
     seen = []
-    monkeypatch.setenv("DEFTLY_PORT", "19001")
+    monkeypatch.setenv("HANDIWORK_PORT", "19001")
 
     def load(path, *, override):
         assert not override
         seen.append(path)
-        os.environ.setdefault("DEFTLY_PORT", "19002")
-        os.environ.setdefault("DEFTLY_VLM", "none" if path == paths.core_env_file() else "auto")
+        os.environ.setdefault("HANDIWORK_PORT", "19002")
+        os.environ.setdefault("HANDIWORK_VLM", "none" if path == paths.core_env_file() else "auto")
 
-    monkeypatch.delenv("DEFTLY_VLM")
+    monkeypatch.delenv("HANDIWORK_VLM")
     monkeypatch.setattr(settings, "load_dotenv", load)
     settings.load_settings()
     assert seen == [paths.core_env_file(), Path(settings.__file__).resolve().parents[2] / ".env"]
-    assert os.environ["DEFTLY_PORT"] == "19001" and os.environ["DEFTLY_VLM"] == "none"
+    assert os.environ["HANDIWORK_PORT"] == "19001" and os.environ["HANDIWORK_VLM"] == "none"
 
 
 def test_configured_bind_address(monkeypatch):
-    monkeypatch.setenv("DEFTLY_HOST", "192.168.64.1")
+    monkeypatch.setenv("HANDIWORK_HOST", "192.168.64.1")
     with local_client() as client:
         assert client.get("/health", headers={"Host": "192.168.64.1:18420"}).status_code == 200
         assert client.get("/health", headers={"Host": "192.168.64.2:18420"}).status_code == 403
@@ -146,7 +146,7 @@ def test_skill_learned_without_a_site_waits_on_any_web_page(client, observation,
 
 
 def test_browsers_and_their_web_apps_count_as_browsers():
-    from deftly_core.observation import web_browser
+    from handiwork_core.observation import web_browser
 
     for bundle in ("com.google.Chrome", "com.google.Chrome.app.kjgfgldnnfoeklkmfkjfagphfepbbdan",
                    "com.microsoft.edgemac.app.abc", "com.apple.Safari.WebApp.1A2B", "org.mozilla.firefox"):
@@ -221,7 +221,7 @@ def test_saved_recording_takes_the_site_of_its_clicks():
 
 @pytest.mark.parametrize("mode", ["none", "auto"])
 async def test_model_not_configured(monkeypatch, mode):
-    monkeypatch.setenv("DEFTLY_VLM", mode)
+    monkeypatch.setenv("HANDIWORK_VLM", mode)
     monkeypatch.delenv("LOCAL_VLM_URL", raising=False)
     if mode == "none":
         monkeypatch.setenv("LOCAL_VLM_URL", "http://localhost:8080/v1")
@@ -231,14 +231,14 @@ async def test_model_not_configured(monkeypatch, mode):
 
 
 def test_health_no_model(monkeypatch):
-    monkeypatch.setenv("DEFTLY_VLM", "none")
+    monkeypatch.setenv("HANDIWORK_VLM", "none")
     with local_client() as client:
         health = client.get("/health").json()
         assert health["provider"] == "none" and health["model"] is None
 
 
 def test_default_model_has_pricing(monkeypatch):
-    monkeypatch.delenv("DEFTLY_ANTHROPIC_MODEL", raising=False)
+    monkeypatch.delenv("HANDIWORK_ANTHROPIC_MODEL", raising=False)
     model = AnthropicProvider().model
     assert model == "claude-haiku-5-5" and PRICES[model] == [0.10, 0.50]
 

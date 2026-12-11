@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 import pytest
 from test_full35_replay import node
 
-from deftly_core.compiler import skill_executor
-from deftly_core.compiler.skill_executor import SkillExecutor
+from handiwork_core.compiler import skill_executor
+from handiwork_core.compiler.skill_executor import SkillExecutor
 
 FRAME = {"x": 0, "y": 40, "w": 1024, "h": 700}
 SHEET = ["AXSheet", None, None]
@@ -84,7 +84,7 @@ async def test_a_learned_sheet_already_shown_keeps_the_short_reread(monkeypatch)
 async def test_a_lookalike_shown_before_the_learned_sheet_does_not_end_the_wait(monkeypatch):
     """Codex, on the longer wait: a window's own OK that appears before the learned sheet must not
     be taken for the sheet's OK the step was learned on."""
-    from deftly_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_compiler import selector_for
 
     monkeypatch.setattr(skill_executor, "SELECTOR_WAIT_S", 1.0)
     monkeypatch.setattr(skill_executor, "DIALOG_WAIT_S", 3.0)

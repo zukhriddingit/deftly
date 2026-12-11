@@ -10,10 +10,10 @@ from collections import defaultdict
 from pathlib import Path
 
 import httpx
-from deftly_core.grounding.hybrid_grounder import element_at, global_point, table, window
-from deftly_core.grounding.prompting import render_request
-from deftly_core.vlm.anthropic import AnthropicProvider
-from deftly_core.vlm.provider import PRICES
+from handiwork_core.grounding.hybrid_grounder import element_at, global_point, table, window
+from handiwork_core.grounding.prompting import render_request
+from handiwork_core.vlm.anthropic import AnthropicProvider
+from handiwork_core.vlm.provider import PRICES
 from jsonschema import Draft202012Validator
 
 ARMS = {"a": "arm_a_pure_vlm", "b": "arm_b_hybrid_ax_vlm"}

@@ -13,11 +13,11 @@ from types import SimpleNamespace
 import pytest
 from test_service import Daemon, send
 
-from deftly_core.compiler.skill_compiler import selector_for
-from deftly_core.contracts import CoreError, validator
-from deftly_core.grounding.hybrid_grounder import Target, move_for
-from deftly_core.observation import normalized
-from deftly_core.runner import COMPILED, FIELD_IDENTITY, HYBRID, Run, verified_field
+from handiwork_core.compiler.skill_compiler import selector_for
+from handiwork_core.contracts import CoreError, validator
+from handiwork_core.grounding.hybrid_grounder import Target, move_for
+from handiwork_core.observation import normalized
+from handiwork_core.runner import COMPILED, FIELD_IDENTITY, HYBRID, Run, verified_field
 
 SEARCH = {"x": 812, "y": 96, "w": 220, "h": 28}
 EMAIL = {"x": 812, "y": 300, "w": 220, "h": 28}

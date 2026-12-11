@@ -389,7 +389,7 @@ def make_pdf(path, pages: int = 3) -> None:
         d = ImageDraw.Draw(img)
         d.text(
             (80, 80),
-            f"Deftly benchmark sample, page {i + 1} of {pages}",
+            f"Handiwork benchmark sample, page {i + 1} of {pages}",
             fill="black",
             font=ImageFont.load_default(size=32),
         )

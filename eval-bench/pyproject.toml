@@ -1,7 +1,7 @@
 [project]
-name = "deftly-eval"
+name = "handiwork-eval"
 version = "0.1.0"
-description = "Deftly ablation harness: drift sandboxes, 3-arm runner, analysis"
+description = "Handiwork ablation harness: drift sandboxes, 3-arm runner, analysis"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "httpx>=0.27",

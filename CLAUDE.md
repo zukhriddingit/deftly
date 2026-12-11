@@ -1,7 +1,7 @@
-# Deftly — Self-Compiling Living-Cursor OS Agent
+# Handiwork — Self-Compiling Living-Cursor OS Agent
 
 ## Mission
-Deftly is a macOS cursor agent that learns a task once and replays it locally:
+Handiwork is a macOS cursor agent that learns a task once and replays it locally:
 1. **Sees structurally first**: Reads the live macOS Accessibility Tree (`AXUIElement`) under `(x, y)` continuously at 0 token cost, escalating to cropped + full-window `ScreenCaptureKit` vision only on trigger.
 2. **Previews before acting ("Flight Path")**: Draws a numbered, click-through neon trajectory (`1 -> 2 -> 3`) over target UI elements before moving the cursor. `Space` executes; `Esc` or any physical mouse movement > 18 points immediately aborts.
 3. **Compiles skills ("Watch Once, Compile Forever")**: Converts successful VLM traces into deterministic local DAG macros bound to AX selectors + visual anchor hashes. Replays with 0 tokens; wakes the VLM only as a self-healing fallback on UI drift, one step at a time.
@@ -9,9 +9,9 @@ Deftly is a macOS cursor agent that learns a task once and replays it locally:
 
 ## Monorepo Layout (Strict Boundaries)
 - `/macos-daemon` — Native Swift 6 (SwiftPM) menu bar agent (`LSUIElement`), AX observer, `ScreenCaptureKit` capture, click-through `NSPanel` Flight Path & Hover HUD, `CGEvent` executor, hardware kill-switch, frustration detector.
-- `/agent-core` — Python 3.12 (`uv`), FastAPI + WebSocket IPC server, Hybrid Grounder, Skill Compiler & Executor, Episodic Memory (`sqlite3` + FTS5), VLM Router (cloud Anthropic or OpenAI, a local OpenAI-compatible server such as `mlx-vlm` or Ollama, or none for replay only), and the `deftly` CLI.
+- `/agent-core` — Python 3.12 (`uv`), FastAPI + WebSocket IPC server, Hybrid Grounder, Skill Compiler & Executor, Episodic Memory (`sqlite3` + FTS5), VLM Router (cloud Anthropic or OpenAI, a local OpenAI-compatible server such as `mlx-vlm` or Ollama, or none for replay only), and the `handiwork` CLI.
 - `/eval-bench` — Controlled Agentic AI ablation harness comparing (A) Pure VLM, (B) Hybrid AX+VLM, and (C) Compiled Skill + VLM Self-Healing across latency, token cost, success rate, and UI-drift recovery.
-- `/plugins/deftly` — Plugin for coding agents (Claude Code, Codex, any MCP client): the `deftly-mcp` stdio server (Python 3.12, `uv`), which only calls the core's REST API, plus the `deftly` skill and the plugin manifests. It never talks to the daemon directly.
+- `/plugins/handiwork` — Plugin for coding agents (Claude Code, Codex, any MCP client): the `handiwork-mcp` stdio server (Python 3.12, `uv`), which only calls the core's REST API, plus the `handiwork` skill and the plugin manifests. It never talks to the daemon directly.
 - `/shared/schemas` — Canonical JSON schemas for IPC messages, Compiled Skill DAGs, and the run API. NEVER duplicate schema definitions manually across Swift and Python without updating `/shared/schemas` first.
 
 ## Cross-Plane IPC Contract (Localhost WebSocket `ws://127.0.0.1:18420/ws`)
@@ -46,17 +46,17 @@ Rules that are easy to miss:
 - Every `execute_step` gets exactly one `execution_result`, including a malformed one (`BAD_REQUEST`). `error` is only for messages whose ids cannot be read.
 - Browsers often put a control's name in `description` and leave `title` empty. The core treats `description` as the name when `title` is empty.
 
-The Python core also serves a small REST API, defined in `shared/schemas/run.schema.json`: `POST /api/run` (blocking, for the eval harness), and for agent harnesses `POST /api/runs` (202, then poll `GET /api/runs/{id}`), `POST /api/runs/{id}/abort`, and `POST /api/record/start|stop`. One run or recording at a time; a second gets 409 `BUSY`. Every request needs the API token (`~/.config/deftly/token`, or `DEFTLY_API_TOKEN`), sent only in the `x-deftly-token` header; only loopback `Host` names are accepted, and browser origins are refused.
+The Python core also serves a small REST API, defined in `shared/schemas/run.schema.json`: `POST /api/run` (blocking, for the eval harness), and for agent harnesses `POST /api/runs` (202, then poll `GET /api/runs/{id}`), `POST /api/runs/{id}/abort`, and `POST /api/record/start|stop`. One run or recording at a time; a second gets 409 `BUSY`. Every request needs the API token (`~/.config/handiwork/token`, or `HANDIWORK_API_TOKEN`), sent only in the `x-handiwork-token` header; only loopback `Host` names are accepted, and browser origins are refused.
 
 ## Coordinates (one rule, everywhere)
 Every coordinate that crosses IPC or is stored in a skill is in **global top-left logical points** (the CoreGraphics / Accessibility space: origin at the top-left of the primary display, y grows downward, secondary displays may have negative x or y). Never pixels, never AppKit bottom-left. Images carry their own frame (`window_frame`, `crop_frame`) so pixels can be mapped back to points.
 
 ## Hard Rules (Falsifiable — Enforced)
-1. **Zero focus theft**: Overlay panels MUST use `NSPanel` with `.nonactivatingPanel` and `ignoresMouseEvents = true` by default; activating Deftly must never deactivate the user's foreground app.
+1. **Zero focus theft**: Overlay panels MUST use `NSPanel` with `.nonactivatingPanel` and `ignoresMouseEvents = true` by default; activating Handiwork must never deactivate the user's foreground app.
 2. **Hardware kill-switch is sacred**: Any physical mouse movement > 18 points during `executing` state MUST abort execution within 50ms inside `macos-daemon` without waiting for Python IPC.
 3. **Destructive action gate**: Any step labeled `risk_level: "destructive"` (delete, send, pay, overwrite, terminal `rm`) MUST require explicit `Space` confirmation even in autopilot mode.
 4. **All async network/VLM calls require explicit timeouts**: Local VLM timeout = 8s; cloud VLM timeout = 15s; IPC step ACK timeout = 5s.
-5. **No secrets in repo**: API keys are read from the environment, `~/.config/deftly/core.env` or the gitignored `agent-core/.env` (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `LOCAL_VLM_URL`). Never print or log a key or the API token.
+5. **No secrets in repo**: API keys are read from the environment, `~/.config/handiwork/core.env` or the gitignored `agent-core/.env` (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `LOCAL_VLM_URL`). Never print or log a key or the API token.
 6. **Sub-directory specs rule**: Before editing files in `/macos-daemon`, `/agent-core`, or `/eval-bench`, read that directory's local `CLAUDE.md`.
 7. **Schemas first**: a change to a message or the run API starts in `shared/schemas/` (with a fixture), in the same pull request as the code on both sides. If you work on one subsystem and need a field you cannot add yourself, write the request in `<subsystem>/SCHEMA_REQUESTS.md`.
 8. **Keep changes focused**: a change to one subsystem touches that subsystem's directory, plus the schemas and docs it needs.

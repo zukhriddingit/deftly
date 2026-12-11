@@ -1,4 +1,4 @@
-from deftly_core.grounding.hybrid_grounder import least_sharing
+from handiwork_core.grounding.hybrid_grounder import least_sharing
 
 
 def button(title, x):
@@ -39,7 +39,7 @@ def test_other_clicks_and_screens_without_a_choice_are_untouched():
 
 
 def test_empty_is_destructive_only_when_it_empties_something():
-    from deftly_core.grounding.hybrid_grounder import DESTRUCTIVE
+    from handiwork_core.grounding.hybrid_grounder import DESTRUCTIVE
 
     for label in ("Empty Trash", "empty the bin", "Empty Cache", "Trash"):
         assert DESTRUCTIVE.search(label), label

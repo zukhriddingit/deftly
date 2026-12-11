@@ -12,10 +12,10 @@
 </head>
 <body>
 <!-- Real-mode task dense_devtools_console_probe: the agent opens DevTools, switches to the Console and
-     runs deftlyProbe('console-ok'). The call posts a beacon; the runner reads /state?run=<id>.
+     runs handiworkProbe('console-ok'). The call posts a beacon; the runner reads /state?run=<id>.
      Nothing on this page changes anything outside this tab. -->
 <h1 id="probe-heading">DevTools probe page</h1>
-<p>Open the developer tools, go to the <strong>Console</strong> tab and run <code>deftlyProbe('console-ok')</code>.</p>
+<p>Open the developer tools, go to the <strong>Console</strong> tab and run <code>handiworkProbe('console-ok')</code>.</p>
 <p id="probe-target" data-note="an element for DevTools to inspect">Nothing has been probed yet.</p>
 <p id="result" role="status"></p>
 <script src="/static/final_snapshot.js"></script>
@@ -29,7 +29,7 @@
   reportFinalSnapshot(run, function () {
     return {sandbox: "probe", drift: drift, seq: seq, submitted: seq > 0, state: state};
   });
-  window.deftlyProbe = function (value) {
+  window.handiworkProbe = function (value) {
     state = { probe: String(value), via: "console" };
     document.getElementById("result").textContent = "Probe received: " + state.probe;
     document.getElementById("probe-target").textContent = "Probed.";

@@ -9,10 +9,10 @@ selector, and clicked text that stays text still names the step and sets its ris
 
 import copy
 
-from deftly_core.compiler.skill_compiler import compile_recording
-from deftly_core.compiler.skill_executor import match_ax
-from deftly_core.grounding.hybrid_grounder import Target, move_for, risk_for
-from deftly_core.observation import normalized
+from handiwork_core.compiler.skill_compiler import compile_recording
+from handiwork_core.compiler.skill_executor import match_ax
+from handiwork_core.grounding.hybrid_grounder import Target, move_for, risk_for
+from handiwork_core.observation import normalized
 
 BUNDLE, TITLE = "com.google.Chrome", "Exporter sandbox - Google Chrome"
 FRAME = dict(x=0, y=30, w=1024, h=680)

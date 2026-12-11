@@ -1,7 +1,7 @@
 """Start, health-check and stop an agent-core process.
 
-Default command (from eval-bench/): `uv run --project ../agent-core python -m deftly_core`, with
-DEFTLY_PORT, DEFTLY_DB_PATH and, in sim mode, DEFTLY_VLM=mock and DEFTLY_MOCK_SCRIPT. The
+Default command (from eval-bench/): `uv run --project ../agent-core python -m handiwork_core`, with
+HANDIWORK_PORT, HANDIWORK_DB_PATH and, in sim mode, HANDIWORK_VLM=mock and HANDIWORK_MOCK_SCRIPT. The
 command is replaceable (`--core-cmd`) so the harness can be exercised against a fake core.
 """
 
@@ -21,12 +21,12 @@ import httpx
 from harness.paths import AGENT_CORE_DIR, EVAL_ROOT
 
 # The core's API token (agent-core reads the same variable). Sent only to the core, never printed.
-TOKEN_ENV = "DEFTLY_API_TOKEN"
-TOKEN_HEADER = "X-Deftly-Token"
+TOKEN_ENV = "HANDIWORK_API_TOKEN"
+TOKEN_HEADER = "X-Handiwork-Token"
 
 
 class CoreToken(httpx.Auth):
-    """Add X-Deftly-Token to requests for the core's base URL, read when each request is sent
+    """Add X-Handiwork-Token to requests for the core's base URL, read when each request is sent
     (the managed core's URL is known only after it starts). The sandbox server never sees it."""
 
     def __init__(self, runner, token: str):
@@ -41,7 +41,7 @@ class CoreToken(httpx.Auth):
         yield request
 
 
-DEFAULT_CORE_CMD = ["uv", "run", "--project", str(AGENT_CORE_DIR), "python", "-m", "deftly_core"]
+DEFAULT_CORE_CMD = ["uv", "run", "--project", str(AGENT_CORE_DIR), "python", "-m", "handiwork_core"]
 
 
 def free_port() -> int:
@@ -79,7 +79,7 @@ class CoreProcess:
             f"\n=== start {time.strftime('%H:%M:%S')}: {shlex.join(self.cmd)} port={self.port}\n".encode()
         )
         self._log.flush()
-        env = {**os.environ, **self.env, "DEFTLY_PORT": str(self.port)}
+        env = {**os.environ, **self.env, "HANDIWORK_PORT": str(self.port)}
         self.proc = subprocess.Popen(
             self.cmd,
             cwd=self.cwd,

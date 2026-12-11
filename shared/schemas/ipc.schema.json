@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://deftly.local/schemas/ipc.schema.json",
-  "title": "Deftly IPC envelope",
+  "$id": "https://handiwork.local/schemas/ipc.schema.json",
+  "title": "Handiwork IPC envelope",
   "description": "Every WebSocket message between macos-daemon (client) and agent-core (server). All coordinates are global top-left logical points (CoreGraphics/Accessibility space).",
   "type": "object",
   "required": [

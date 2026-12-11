@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://deftly.local/schemas/run.schema.json",
-  "title": "Deftly run API and benchmark rows",
-  "description": "The REST contract between agent-core and its callers: eval-bench (POST http://127.0.0.1:18420/api/run, which blocks until the run ends) and harness integrations such as the deftly MCP server (POST /api/runs, which returns at once; GET /api/runs/{run_id}; POST /api/runs/{run_id}/abort; POST /api/record/start and /stop). Also the row format of eval-bench/results/runs.jsonl.",
+  "$id": "https://handiwork.local/schemas/run.schema.json",
+  "title": "Handiwork run API and benchmark rows",
+  "description": "The REST contract between agent-core and its callers: eval-bench (POST http://127.0.0.1:18420/api/run, which blocks until the run ends) and harness integrations such as the handiwork MCP server (POST /api/runs, which returns at once; GET /api/runs/{run_id}; POST /api/runs/{run_id}/abort; POST /api/record/start and /stop). Also the row format of eval-bench/results/runs.jsonl.",
   "$defs": {
     "arm": {
       "enum": [
@@ -587,7 +587,7 @@
         },
         "benchmark_database": {
           "type": "boolean",
-          "description": "True only when DEFTLY_BENCHMARK_DB=1 and DEFTLY_DB_PATH names a file other than the default personal database. POST /api/reset and DELETE /api/skills (all) answer 409 otherwise; deleting one skill or the memory works on any database."
+          "description": "True only when HANDIWORK_BENCHMARK_DB=1 and HANDIWORK_DB_PATH names a file other than the default personal database. POST /api/reset and DELETE /api/skills (all) answer 409 otherwise; deleting one skill or the memory works on any database."
         },
         "busy": {
           "type": "boolean",

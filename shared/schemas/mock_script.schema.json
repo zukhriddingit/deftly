@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://deftly.local/schemas/mock_script.schema.json",
-  "title": "Deftly mock-model script",
-  "description": "Tells agent-core's `mock` provider how to solve each task, so the whole pipeline can run with no model. eval-bench writes this file from its task specs and passes its path to the core in the DEFTLY_MOCK_SCRIPT environment variable. Simulation only: it stands in for a perfect model and says nothing about real model accuracy.",
+  "$id": "https://handiwork.local/schemas/mock_script.schema.json",
+  "title": "Handiwork mock-model script",
+  "description": "Tells agent-core's `mock` provider how to solve each task, so the whole pipeline can run with no model. eval-bench writes this file from its task specs and passes its path to the core in the HANDIWORK_MOCK_SCRIPT environment variable. Simulation only: it stands in for a perfect model and says nothing about real model accuracy.",
   "type": "object",
   "required": [
     "tasks"

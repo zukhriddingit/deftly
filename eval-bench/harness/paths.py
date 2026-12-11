@@ -7,7 +7,7 @@ from pathlib import Path
 
 EVAL_ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = EVAL_ROOT.parent
-SCHEMAS_DIR = Path(os.environ.get("DEFTLY_SCHEMAS_DIR", REPO_ROOT / "shared" / "schemas"))
+SCHEMAS_DIR = Path(os.environ.get("HANDIWORK_SCHEMAS_DIR", REPO_ROOT / "shared" / "schemas"))
 AGENT_CORE_DIR = REPO_ROOT / "agent-core"
 
 SANDBOX_DIR = EVAL_ROOT / "drift_sandboxes"

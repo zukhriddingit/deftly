@@ -47,22 +47,22 @@ jobs:
       - name: The release app bundle builds and verifies
         run: |
           scripts/make-app.sh --release
-          codesign --verify --strict build/Deftly.app
-          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' build/Deftly.app/Contents/Info.plist | grep -qx "$(cat VERSION)"
-      - name: The deftly command installs as users get it
+          codesign --verify --strict build/Handiwork.app
+          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' build/Handiwork.app/Contents/Info.plist | grep -qx "$(cat VERSION)"
+      - name: The handiwork command installs as users get it
         run: |
           pins="$RUNNER_TEMP/pins.txt"
           uv export --quiet --project agent-core --frozen --no-dev --no-emit-project --no-hashes --format requirements-txt -o "$pins"
           UV_TOOL_DIR="$RUNNER_TEMP/tools" UV_TOOL_BIN_DIR="$RUNNER_TEMP/bin" \
             uv tool install --python 3.12 --constraints "$pins" ./agent-core
-          "$RUNNER_TEMP/bin/deftly" --version | grep -q "$(cat VERSION)"
-          "$RUNNER_TEMP/bin/deftly" --help >/dev/null
+          "$RUNNER_TEMP/bin/handiwork" --version | grep -q "$(cat VERSION)"
+          "$RUNNER_TEMP/bin/handiwork" --help >/dev/null
       - name: The core's wheel carries every schema
         run: |
           out="$RUNNER_TEMP/wheel"
           (cd agent-core && uv build --wheel --out-dir "$out")
           for schema in ipc run skill; do
-            unzip -l "$out"/deftly_core-*.whl | grep -q "deftly_core/schemas/$schema.schema.json"
+            unzip -l "$out"/handiwork_core-*.whl | grep -q "handiwork_core/schemas/$schema.schema.json"
           done
       - name: Installer scripts parse
         run: bash -n install.sh && bash -n scripts/make-app.sh

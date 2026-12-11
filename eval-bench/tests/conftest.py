@@ -112,7 +112,7 @@ def fake_core_transport(loopback_allowed, monkeypatch):
         core.hello = r.sim.hello()
 
         async def dispatch(req):
-            if req.url.path != "/health" and req.headers.get("x-deftly-token") != core.token:
+            if req.url.path != "/health" and req.headers.get("x-handiwork-token") != core.token:
                 return httpx.Response(401)
             code, payload = await core.http(req.method, req.url.path, req.content)
             return httpx.Response(code, json=payload)

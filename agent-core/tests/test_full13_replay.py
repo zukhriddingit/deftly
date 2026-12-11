@@ -7,14 +7,14 @@ from pathlib import Path
 import pytest
 from test_service import Daemon
 
-from deftly_core.compiler.skill_compiler import coordinate_control, toggle_state
-from deftly_core.compiler.skill_executor import repair_hit
-from deftly_core.grounding.hybrid_grounder import Target, center, fractions, nodes, table
-from deftly_core.vlm.mock import MockProvider
+from handiwork_core.compiler.skill_compiler import coordinate_control, toggle_state
+from handiwork_core.compiler.skill_executor import repair_hit
+from handiwork_core.grounding.hybrid_grounder import Target, center, fractions, nodes, table
+from handiwork_core.vlm.mock import MockProvider
 
 
 def script(monkeypatch, answer, actions, repair):
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
 
     async def complete(self, request, model, usage):
         ctx = request.context

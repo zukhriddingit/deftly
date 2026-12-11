@@ -9,10 +9,10 @@ import pytest
 from test_full13_replay import dispatched, script, wizard_frames
 from test_service import Daemon
 
-from deftly_core.compiler.skill_compiler import Trace, inside, learned_pointer, selector_for
-from deftly_core.compiler.skill_executor import compatible_target
-from deftly_core.grounding.hybrid_grounder import Target, center, nodes, table
-from deftly_core.runner import Run
+from handiwork_core.compiler.skill_compiler import Trace, inside, learned_pointer, selector_for
+from handiwork_core.compiler.skill_executor import compatible_target
+from handiwork_core.grounding.hybrid_grounder import Target, center, nodes, table
+from handiwork_core.runner import Run
 
 COLD = {"action": "click", "label": "Email notifications checkbox", "x": 0.2344, "y": 0.3}
 RENAMED = {"action": "click", "label": "Email notification", "x": 0.2344, "y": 0.2994}
@@ -242,7 +242,7 @@ async def test_a_browser_window_without_its_page_waits_for_it(monkeypatch):
 async def test_the_first_model_call_in_a_browser_waits_for_the_page(monkeypatch, arm):
     """fixes-haiku-20: 24 of 27 first model calls in Chrome saw no page, so the learning run's
     first click went by coordinates and its compiled step had no selector."""
-    from deftly_core.runner import Run as RealRun
+    from handiwork_core.runner import Run as RealRun
 
     waits = []
 

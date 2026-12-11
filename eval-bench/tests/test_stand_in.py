@@ -11,12 +11,12 @@ from harness.tasks import load_tasks, validate_raw
 TASKS = {task.id: task for task in load_tasks()}
 
 RETURN_LINE = (
-    "[deftly info] plan awaiting Space id=p1: s4 hotkey key=Return 'hotkey' at '', "
+    "[handiwork info] plan awaiting Space id=p1: s4 hotkey key=Return 'hotkey' at '', "
     "focus [pid 5 window 'DevTools' AXTextArea 'Console prompt']"
 )
-REPLACE_LINE = "[deftly info] plan awaiting Space id=p2: s6 click 'Replace' marked by the core"
+REPLACE_LINE = "[handiwork info] plan awaiting Space id=p2: s6 click 'Replace' marked by the core"
 TWO_STEPS = (
-    "[deftly info] plan awaiting Space id=p3: s2 click 'Replace' marked by the core; "
+    "[handiwork info] plan awaiting Space id=p3: s2 click 'Replace' marked by the core; "
     "s3 click 'Delete draft' marked by the core"
 )
 
@@ -28,8 +28,8 @@ def test_parse_names_each_step_that_needs_space():
     )
     plan, steps = parse_awaiting(TWO_STEPS)
     assert plan == "p3" and [s["label"] for s in steps] == ["Replace", "Delete draft"]
-    assert parse_awaiting("[deftly info] plan awaiting Space id=p4: autopilot is off") == ("p4", [])
-    assert parse_awaiting("[deftly info] plan preview id=p5 steps=1") is None
+    assert parse_awaiting("[handiwork info] plan awaiting Space id=p4: autopilot is off") == ("p4", [])
+    assert parse_awaiting("[handiwork info] plan preview id=p5 steps=1") is None
 
 
 def test_only_expected_confirmations_are_given():

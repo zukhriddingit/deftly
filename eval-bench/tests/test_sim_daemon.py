@@ -293,7 +293,7 @@ async def test_over_the_wire_with_fake_core(sandbox_server, tmp_path, drift, loo
     from fake_core import FakeCore
 
     script = build_mock_script()
-    monkeypatch.setenv("DEFTLY_API_TOKEN", "sim-fixture")
+    monkeypatch.setenv("HANDIWORK_API_TOKEN", "sim-fixture")
     core = FakeCore(script, tmp_path / "skills.json")
     port = await core.start()
     d = SimDaemon(f"ws://127.0.0.1:{port}/ws", HttpReporter(sandbox_server.base_url), token=core.token)

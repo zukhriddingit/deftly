@@ -538,7 +538,7 @@ def chart_latency(groups: dict[str, list[dict]], out: Path, cohort: Cohort) -> l
         else "Median per task"
     )
     # No speed-up claim on simulated charts: the mock model answers in ~20 ms, so the ratio says nothing
-    # about Deftly and is the one line someone could screenshot out of context.
+    # about Handiwork and is the one line someone could screenshot out of context.
     if cohort.provider != "mock" and "A" in conds and "C warm" in conds and meds[conds.index("C warm")] > 0:
 
         def key(r):
@@ -1082,7 +1082,7 @@ def latex(table: list[dict], mode: Cohort) -> str:
             "\\end{tabular}",
             f"\\caption{{{cap} Latency is median core elapsed time among successful attempts. "
             "A silent failure is a run the agent reported as successful whose end state was wrong.}}",
-            "\\label{tab:deftly-results}",
+            "\\label{tab:handiwork-results}",
             "\\end{table}",
             "",
         ]

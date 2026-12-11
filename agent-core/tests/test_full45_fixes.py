@@ -6,18 +6,18 @@ from unittest.mock import AsyncMock
 import pytest
 from test_full35_replay import node
 
-from deftly_core.compiler import skill_executor
-from deftly_core.compiler.skill_compiler import (
+from handiwork_core.compiler import skill_executor
+from handiwork_core.compiler.skill_compiler import (
     Trace,
     in_view,
     screen_state,
     search_field_context,
     selector_for,
 )
-from deftly_core.compiler.skill_executor import SkillExecutor, content_repair, reads_label, search_field
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target, move_for
-from deftly_core.runner import HYBRID, Run
+from handiwork_core.compiler.skill_executor import SkillExecutor, content_repair, reads_label, search_field
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target, move_for
+from handiwork_core.runner import HYBRID, Run
 
 # --- Finder rename: icons scrolled out of the sidebar flicker in size -----------------------------
 
@@ -237,7 +237,7 @@ def test_a_link_that_starts_with_the_label_is_not_it():
 
 # --- Notes search: a search field with no identifier takes the focus late --------------------------
 
-QUERY = "DEFTLY_BENCH_7731"
+QUERY = "HANDIWORK_BENCH_7731"
 STEP = {"step_id": "s2", "action": "type", "label": "(unnamed)", "text": QUERY}
 
 
@@ -520,7 +520,7 @@ def test_a_title_without_edited_is_enough_evidence_of_a_save(observation):
     and still said not achieved twice, because "the save is not evidenced on screen beyond the
     absence of an edited mark" (NO_PROGRESS; the end state passed). A learning run would have lost
     its skill."""
-    from deftly_core.grounding.prompting import render_request
+    from handiwork_core.grounding.prompting import render_request
 
     options = dict(arm=HYBRID, task_id="t", prompt="Replace amber with violet and save")
     system = render_request(options, observation, [], [], "verify_goal", 3).system
@@ -542,7 +542,7 @@ def test_the_model_sees_which_word_a_double_click_selected(observation):
     """fix45-check-1, TextEdit replace word, arm B: a double-click by point selected "marks", not
     "amber", and the model typed "violet" over it, unable to tell from the screenshot. The daemon
     now reports a focused text input's selection (`selected_text`), and the list shows it."""
-    from deftly_core.grounding.prompting import describe, render_request
+    from handiwork_core.grounding.prompting import describe, render_request
 
     area = node(2, "AXTextArea", (79, 87, 656, 384), 1, identifier="First Text View",
                 value="The amber buoy marks the inlet.", focused=True, selected_text="marks")

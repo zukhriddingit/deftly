@@ -1,4 +1,4 @@
-"""Bundle the shared schemas into the wheel as deftly_core/schemas (finding 33)."""
+"""Bundle the shared schemas into the wheel as handiwork_core/schemas (finding 33)."""
 
 from pathlib import Path
 
@@ -17,4 +17,4 @@ class CustomBuildHook(BuildHookInterface):
         else:
             raise FileNotFoundError("shared/schemas not found next to or inside agent-core")
         for name in SCHEMA_FILES:
-            build_data["force_include"][str(base / name)] = f"deftly_core/schemas/{name}"
+            build_data["force_include"][str(base / name)] = f"handiwork_core/schemas/{name}"

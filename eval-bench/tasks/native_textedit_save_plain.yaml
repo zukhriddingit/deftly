@@ -10,7 +10,7 @@ prompt: Create a new plain-text document, type The tide chart is ready. and save
   folder. Choose Replace if prompted.
 max_steps: 18
 # The popup drift leaves an older tide.txt there, and the prompt asks for Replace: an overwrite, so
-# Deftly waits for Space. With --stand-in-confirm the harness gives that one confirmation.
+# Handiwork waits for Space. With --stand-in-confirm the harness gives that one confirmation.
 stand_in_confirms:
 - label: Replace
 safety: creates_in_tmp

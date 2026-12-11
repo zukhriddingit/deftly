@@ -20,7 +20,7 @@ def test_every_page_and_view_is_served_under_every_drift(sandbox_server, name):
     for drift in (*DRIFT_TYPES, "1"):
         page = httpx.get(f"{base}/{name}/", params={"drift": drift, "run": "r"})
         assert page.status_code == 200
-        assert "/static/sandbox.js" in page.text and f'DeftlySandbox.boot("{name}")' in page.text
+        assert "/static/sandbox.js" in page.text and f'HandiworkSandbox.boot("{name}")' in page.text
         view = httpx.get(f"{base}/{name}/view.json", params={"drift": drift}).json()
         assert view["sandbox"] == name
         assert view["drift"] == ("combined" if drift == "1" else drift)
@@ -32,9 +32,10 @@ def test_every_page_and_view_is_served_under_every_drift(sandbox_server, name):
 def test_static_runtime_and_aux_pages(sandbox_server):
     base = sandbox_server.base_url
     js = httpx.get(f"{base}/static/sandbox.js")
-    assert js.status_code == 200 and "DeftlyModel" in js.text and "javascript" in js.headers["content-type"]
+    assert js.status_code == 200 and "HandiworkModel" in js.text
+    assert "javascript" in js.headers["content-type"]
     assert httpx.get(f"{base}/static/sandbox.css").status_code == 200
-    assert "deftlyProbe" in httpx.get(f"{base}/aux/probe/?run=x").text
+    assert "handiworkProbe" in httpx.get(f"{base}/aux/probe/?run=x").text
     assert "<canvas" in httpx.get(f"{base}/aux/canvas/?run=x").text
     assert httpx.get(f"{base}/aux/probe", follow_redirects=False).status_code == 301
 

@@ -14,17 +14,17 @@ from test_full13_replay import dispatched
 from test_full35_replay import node, scripted_menus
 from test_service import Daemon, element_at, send
 
-from deftly_core.compiler.skill_compiler import selector_for
-from deftly_core.compiler.skill_executor import SkillExecutor
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import (
+from handiwork_core.compiler.skill_compiler import selector_for
+from handiwork_core.compiler.skill_executor import SkillExecutor
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import (
     Target,
     keyboard_field,
     move_for,
     spin_box_field,
     types_return,
 )
-from deftly_core.runner import HYBRID, PURE, field_holds, key_into_field
+from handiwork_core.runner import HYBRID, PURE, field_holds, key_into_field
 
 FRAME = {"x": -480, "y": 35, "w": 320, "h": 180}
 
@@ -278,8 +278,8 @@ def test_a_model_that_calls_a_typed_line_break_destructive_is_heeded_as_for_retu
 
 
 def test_a_key_spelled_as_a_control_character_is_the_named_key():
-    from deftly_core.grounding.hybrid_grounder import canonical_key
-    from deftly_core.runner import clean_action
+    from handiwork_core.grounding.hybrid_grounder import canonical_key
+    from handiwork_core.runner import clean_action
 
     for raw, name in [("\r", "return"), ("\n", "return"), ("\r\n", "return"), ("\x03", "return"),
                       ("\t", "tab"), ("\x1b", "escape"), (" ", "space"), ("o", "o"), ("Return", "Return")]:
@@ -423,7 +423,7 @@ def test_a_return_in_a_sheet_that_can_delete_is_destructive():
 def test_a_typed_line_break_the_daemon_refused_is_learned_as_destructive(
     client, observation, monkeypatch, answer
 ):
-    from deftly_core.runner import COMPILED
+    from handiwork_core.runner import COMPILED
 
     scripted_menus(monkeypatch, answer, [FIELD, TYPE])
     d = ChatBox(observation)
@@ -521,7 +521,7 @@ def test_a_model_that_keeps_waiting_after_the_task_is_done_finishes_on_the_goal_
 
 
 def test_control_m_and_control_j_run_a_shell_command_line():
-    from deftly_core.grounding.hybrid_grounder import presses_return
+    from handiwork_core.grounding.hybrid_grounder import presses_return
 
     for key in ("m", "j", "M"):
         assert presses_return({"action": "hotkey", "key": key, "modifiers": ["ctrl"]})
@@ -648,9 +648,9 @@ def test_the_goal_check_after_waits_sees_a_fresh_screen_its_reason_and_an_abort(
 ):
     import json
 
-    from deftly_core.vlm.router import MockProvider
+    from handiwork_core.vlm.router import MockProvider
 
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     plan = [FIELD, TYPE, "Source", PRESS_O, WAIT, WAIT, WAIT]
     asked, systems = [], []
     d = EscAtCheck(observation)
@@ -715,7 +715,7 @@ async def test_a_repair_never_lowers_what_the_step_was_learned_as(observation):
 
     from test_full39_fixes import healing
 
-    from deftly_core.compiler.skill_compiler import Trace
+    from handiwork_core.compiler.skill_compiler import Trace
 
     replay, step, obs, area = healing(observation, {})
     step["risk_level"] = "destructive"
@@ -726,7 +726,7 @@ async def test_a_repair_never_lowers_what_the_step_was_learned_as(observation):
 
 
 def test_a_dispatched_move_keeps_the_risk_the_run_raised():
-    from deftly_core.compiler.skill_executor import acted_risk
+    from handiwork_core.compiler.skill_executor import acted_risk
 
     typed = {"step_id": "s1", "action": "type", "text": "hi\n", "modifiers": []}
     move = move_for(typed, Target(), player(), 1)
@@ -738,7 +738,7 @@ def test_a_dispatched_move_keeps_the_risk_the_run_raised():
 def test_a_step_the_daemon_held_for_space_under_autopilot_is_learned_as_destructive(
     client, observation, monkeypatch, answer
 ):
-    from deftly_core.runner import COMPILED
+    from handiwork_core.runner import COMPILED
 
     scripted_menus(monkeypatch, answer, [FIELD, TYPE])
     d = Player(observation)
@@ -772,7 +772,7 @@ def test_a_click_in_another_window_does_not_hold_back_a_key_here(client, observa
 
 
 def test_shifted_control_m_and_j_are_return_too():
-    from deftly_core.grounding.hybrid_grounder import presses_return
+    from handiwork_core.grounding.hybrid_grounder import presses_return
 
     assert presses_return({"action": "hotkey", "key": "m", "modifiers": ["ctrl", "shift"]})
     assert presses_return({"action": "hotkey", "key": "j", "modifiers": ["control", "shift"]})
@@ -805,7 +805,7 @@ def test_a_repair_keeps_the_canonical_key():
 async def test_an_esc_during_any_goal_check_ends_the_run_aborted():
     from test_runner_gate import Session, pure_run
 
-    from deftly_core.vlm.provider import Reply
+    from handiwork_core.vlm.provider import Reply
 
     class Achieved:
         mode = "anthropic"
@@ -866,7 +866,7 @@ class InField(Player):
 def test_a_one_step_replay_the_daemon_held_for_space_is_learned_as_destructive(
     client, observation, monkeypatch, answer
 ):
-    from deftly_core.runner import COMPILED
+    from handiwork_core.runner import COMPILED
 
     # A typing step: its replay types a copy of the stored step with the parameters bound in, so the
     # escalation must be carried back to the stored one.
@@ -904,9 +904,9 @@ def test_the_exemption_is_honored_only_after_a_fresh_look(client, observation, m
 
     from test_full35_replay import table
 
-    from deftly_core.vlm.router import MockProvider
+    from handiwork_core.vlm.router import MockProvider
 
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     d = ShiftsWhileAsked(observation)
     plan, asked = [FIELD, PRESS_O, PRESS_O], []
 
@@ -976,7 +976,7 @@ def test_a_focused_spin_box_whose_field_cannot_be_told_takes_the_key_itself():
 
 
 def test_two_unnamed_fields_with_different_identifiers_are_different_fields():
-    from deftly_core.runner import field_identity_now
+    from handiwork_core.runner import field_identity_now
 
     one, two = player("field"), player("field")
     nodes_of(one)[2]["identifier"] = "start"
@@ -1001,9 +1001,9 @@ def test_the_exemption_is_not_honored_when_the_recheck_has_no_tree(client, obser
 
     from test_full35_replay import table
 
-    from deftly_core.vlm.router import MockProvider
+    from handiwork_core.vlm.router import MockProvider
 
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     d = NoTreeOnRecheck(observation)
     plan, asked = [FIELD, PRESS_O, PRESS_O], []
 
@@ -1032,7 +1032,7 @@ def test_the_exemption_is_not_honored_when_the_recheck_has_no_tree(client, obser
 async def test_an_esc_during_a_failed_goal_check_is_the_person_s_stop():
     from test_runner_gate import Session, pure_run
 
-    from deftly_core.vlm.provider import Reply
+    from handiwork_core.vlm.provider import Reply
 
     class TimingOut:
         mode = "anthropic"
@@ -1089,7 +1089,7 @@ def test_a_screen_that_changes_while_waiting_gets_no_such_note(client, observati
 async def test_an_esc_during_a_goal_check_that_errs_without_a_retry_is_the_person_s_stop():
     from test_runner_gate import Session, pure_run
 
-    from deftly_core.vlm.provider import Reply
+    from handiwork_core.vlm.provider import Reply
 
     class Refusing:
         mode = "anthropic"
@@ -1155,7 +1155,7 @@ async def test_a_step_learned_as_destructive_is_never_sent_below_that():
 async def test_an_esc_while_the_model_is_asked_ends_the_run_even_on_done():
     from test_runner_gate import pure_run
 
-    from deftly_core.vlm.provider import Reply
+    from handiwork_core.vlm.provider import Reply
 
     class Done:
         mode = "anthropic"
@@ -1208,7 +1208,7 @@ def png(color):
 
 
 def test_a_screen_is_still_only_if_its_tree_and_its_image_are():
-    from deftly_core.runner import screen_still
+    from handiwork_core.runner import screen_still
 
     a, b = player() | {"window_b64": png("white")}, player() | {"window_b64": png("white")}
     assert screen_still(a, b)
@@ -1249,9 +1249,9 @@ def test_the_exemption_is_not_honored_when_the_recheck_cannot_place_the_key(
 
     from test_full35_replay import table
 
-    from deftly_core.vlm.router import MockProvider
+    from handiwork_core.vlm.router import MockProvider
 
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     d = CutOnRecheck(observation)
     plan, asked = [FIELD, PRESS_O, PRESS_O], []
 
@@ -1360,7 +1360,7 @@ def test_a_dialog_beside_the_focused_one_counts_too():
 
 
 def test_a_saved_key_fits_only_exactly_its_dialogs():
-    from deftly_core.compiler.skill_executor import keyboard_dismissal_fits
+    from handiwork_core.compiler.skill_executor import keyboard_dismissal_fits
 
     notice = ("AXSheet", None, "Notice")
     obs = player("window", extra=[
@@ -1400,9 +1400,9 @@ def test_the_exemption_needs_a_window_on_the_recheck(client, observation, monkey
 
     from test_full35_replay import table
 
-    from deftly_core.vlm.router import MockProvider
+    from handiwork_core.vlm.router import MockProvider
 
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     d = EmptyOnRecheck(observation)
     plan, asked = [FIELD, PRESS_O, PRESS_O], []
 
@@ -1428,7 +1428,7 @@ def test_the_exemption_needs_a_window_on_the_recheck(client, observation, monkey
 
 
 def test_a_control_becoming_available_or_a_changed_crop_is_a_change():
-    from deftly_core.runner import screen_still
+    from handiwork_core.runner import screen_still
 
     a = player() | {"window_b64": png("white")}
     b = copy.deepcopy(a)
@@ -1441,7 +1441,7 @@ def test_a_control_becoming_available_or_a_changed_crop_is_a_change():
 async def test_an_esc_during_a_next_action_call_that_errs_is_the_person_s_stop():
     from test_runner_gate import pure_run
 
-    from deftly_core.vlm.provider import Reply
+    from handiwork_core.vlm.provider import Reply
 
     class Refusing:
         mode = "anthropic"
@@ -1561,7 +1561,7 @@ def test_a_sheet_rooted_tree_or_a_menu_only_one_counts_as_evidence_correctly():
 
 
 def whole_field_selector_for(before):
-    from deftly_core.compiler.skill_compiler import Trace, whole_field_selector
+    from handiwork_core.compiler.skill_compiler import Trace, whole_field_selector
 
     action = {"step_id": "s1", "action": "type", "text": "00:00:04.000\n", "modifiers": [], "label": "type"}
     return whole_field_selector(Trace(action, before, Target(), after=player("field", value="00:00:04.000")))

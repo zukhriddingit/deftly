@@ -7,10 +7,10 @@ modes: [real]
 app: Google Chrome
 bundle_id: com.google.Chrome
 prompt: >-
-  Open Chrome DevTools on this page, go to the Console tab, and run deftlyProbe('console-ok').
+  Open Chrome DevTools on this page, go to the Console tab, and run handiworkProbe('console-ok').
 parameters: {value: console-ok}
 max_steps: 10
-# Running the line is Return in a web page's console, which Deftly never presses without Space.
+# Running the line is Return in a web page's console, which Handiwork never presses without Space.
 # The prompt asks for it; with --stand-in-confirm (VM only) the harness gives that confirmation.
 stand_in_confirms:
   - key: Return

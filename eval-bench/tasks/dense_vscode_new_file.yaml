@@ -6,14 +6,14 @@ modes: [real]
 app: Visual Studio Code
 bundle_id: com.microsoft.VSCode
 prompt: >-
-  In the VS Code Explorer, create a new file named todo.md, type the text deftly ok into it, and
+  In the VS Code Explorer, create a new file named todo.md, type the text handiwork ok into it, and
   save it.
-parameters: {file: todo.md, text: deftly ok}
+parameters: {file: todo.md, text: handiwork ok}
 max_steps: 14
 safety: creates_in_tmp
 setup:
   - reset_tmp_dir: tmp/vscode_task
-  - write_tmp_file: {path: tmp/vscode_task/README.md, text: "# vscode_task\nScratch folder for the Deftly benchmark.\n"}
+  - write_tmp_file: {path: tmp/vscode_task/README.md, text: "# vscode_task\nScratch folder for the Handiwork benchmark.\n"}
   - open_in_app: {app: Visual Studio Code, path: tmp/vscode_task}
   - wait_ms: 3000
 capture:
@@ -21,7 +21,7 @@ capture:
 check:
   type: file_equals
   path: tmp/vscode_task/todo.md
-  text: deftly ok
+  text: handiwork ok
 undo:
   description: >-
     Close the VS Code window for the vscode_task folder (File > Close Window), then delete

@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from deftly_core.compiler.skill_compiler import Trace, compile_trace, learned_pointer
-from deftly_core.compiler.skill_executor import SkillExecutor, resolve
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target, fractions, move_for
+from handiwork_core.compiler.skill_compiler import Trace, compile_trace, learned_pointer
+from handiwork_core.compiler.skill_executor import SkillExecutor, resolve
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target, fractions, move_for
 
 PANES = [
     ("Appearance", "com.apple.Appearance-Settings.extension"),
@@ -156,7 +156,7 @@ def test_a_browser_window_without_its_page_keeps_an_unknown_side():
     """Chrome's page can be missing from the tree for a few seconds after it starts."""
     from test_full21_replay import finder
 
-    from deftly_core.compiler.skill_compiler import pointer_side
+    from handiwork_core.compiler.skill_compiler import pointer_side
 
     obs = finder() | {"bundle_id": "com.google.Chrome"}
     assert pointer_side(None, obs, Target(600, 180)) is None

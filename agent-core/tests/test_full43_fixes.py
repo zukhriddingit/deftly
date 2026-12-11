@@ -11,11 +11,11 @@ from test_full35_replay import node, table
 from test_full39_fixes import BLANK, drawn
 from test_service import Daemon, element_at
 
-from deftly_core.compiler.skill_compiler import Trace, compile_recording, compile_trace, compress
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target
-from deftly_core.grounding.prompting import render_request
-from deftly_core.runner import (
+from handiwork_core.compiler.skill_compiler import Trace, compile_recording, compile_trace, compress
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target
+from handiwork_core.grounding.prompting import render_request
+from handiwork_core.runner import (
     COMPILED,
     HYBRID,
     LISTED_AGAIN,
@@ -109,9 +109,9 @@ def scripted(monkeypatch, answer, daemon, plan, lag=True, verdicts=None):
     place in the screenshot, then done. With `lag`, the tree shows the sheet only once the model
     has answered a point. Goal checks answer `verdicts` in order (True by default), and their
     instructions go to `verdicts.systems`. Returns the prompts."""
-    from deftly_core.vlm.router import MockProvider
+    from handiwork_core.vlm.router import MockProvider
 
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     prompts = []
 
     async def complete(self, request, model, usage):
@@ -250,9 +250,9 @@ def test_arm_a_never_looks_again(client, observation, monkeypatch, answer):
     """The pure-vision arm's tree serves the safety gate only."""
     behind = fake_behind(monkeypatch, iter(lambda: True, None))
     d = HotCorners(observation)
-    from deftly_core.vlm.router import MockProvider
+    from handiwork_core.vlm.router import MockProvider
 
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     x, y = NORMALIZED
     plan = iter([{"action": "click", "label": "Hot Corners…", "ax_id": None, "x": 0.1, "y": 0.25},
                  {"action": "click", "label": "Bottom-right corner dropdown", "ax_id": None, "x": x, "y": y}])
@@ -623,7 +623,7 @@ def test_a_recording_of_two_clicks_known_by_selector_alone_still_compiles():
 def test_accept_clicked_by_its_point_is_swapped_like_one_clicked_by_number():
     """Codex: the consent guard returned at once for an answer with no number, so "Accept all
     cookies" clicked by its place went through as safe."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     buttons = [("Export", 0), ("Accept all cookies", 100), ("Reject all", 200)]
     screen = {
@@ -704,7 +704,7 @@ async def test_an_accept_click_is_held_when_a_refusal_has_come_up_since(monkeypa
     """Codex: the model's look showed only Accept; the next reads showed Accept and Reject, and the
     click went to Accept because nothing under its point had changed. The consent rule is asked
     again on each read, by point or by number."""
-    from deftly_core.grounding.hybrid_grounder import table
+    from handiwork_core.grounding.hybrid_grounder import table
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     seen = banner(("Accept all cookies", -460))
@@ -739,7 +739,7 @@ async def test_a_repair_never_learns_an_accept_button_for_the_step(monkeypatch):
     it) and would have saved it as the step's control."""
     from test_full21_replay import content_executor, heal_answer
 
-    from deftly_core.grounding.hybrid_grounder import table
+    from handiwork_core.grounding.hybrid_grounder import table
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     obs = shop()
@@ -757,7 +757,7 @@ async def test_a_repair_never_learns_an_accept_button_for_the_step(monkeypatch):
 async def test_an_accept_click_by_number_waits_for_a_refusal_that_comes_up(monkeypatch):
     """The model's look listed only "Accept all cookies"; the tree read before the click lists
     "Reject all" too. The click is held, and on the fresh look the consent rule clicks Reject."""
-    from deftly_core.grounding.hybrid_grounder import table
+    from handiwork_core.grounding.hybrid_grounder import table
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     seen = banner(("Accept all cookies", -460))
@@ -924,7 +924,7 @@ async def test_a_lone_accept_button_is_never_a_repair_for_another_step(monkeypat
     """Codex: with no Reject listed, "Accept all cookies" passed as the renamed Continue button."""
     from test_full21_replay import content_executor, heal_answer
 
-    from deftly_core.grounding.hybrid_grounder import table
+    from handiwork_core.grounding.hybrid_grounder import table
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     obs = shop()
@@ -973,7 +973,7 @@ async def test_a_step_that_is_itself_an_accept_button_may_still_be_repaired(monk
     invitation, not a consent prompt) may be repaired onto its renamed "Accept invitation"."""
     from test_full21_replay import content_executor, heal_answer
 
-    from deftly_core.grounding.hybrid_grounder import table
+    from handiwork_core.grounding.hybrid_grounder import table
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     obs = shop()
@@ -997,7 +997,7 @@ def test_the_refusal_comes_from_the_accept_buttons_own_prompt():
     """Codex: a click on "Accept all cookies" was turned into "Decline invitation", the first
     refusal in the tree, though "Reject all" sat in the cookie banner. With no refusal in the
     banner, an invitation's Decline elsewhere is not one either."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     obs = banner(("Accept all cookies", -460), ("Reject all", -360), decline_elsewhere=True)
     assert least_sharing(at_button(obs, "Accept all cookies"), obs)["label"] == "Reject all"
@@ -1073,7 +1073,7 @@ def test_a_sheet_still_filling_in_is_past_the_stale_look_and_the_old_pane_is_not
 def test_a_tab_title_outside_the_page_does_not_make_another_page():
     """Codex: Chrome's tab title gained "Memory usage - 19.5 MB" while the wizard's Next stayed;
     the repeat guard was lifted and both clicks compiled. The page holding Next decides."""
-    from deftly_core.compiler.skill_compiler import owner_state
+    from handiwork_core.compiler.skill_compiler import owner_state
 
     page = shop()
     nxt = page["ax_tree_json"]["nodes"][2]
@@ -1099,7 +1099,7 @@ def test_a_tab_title_outside_the_page_does_not_make_another_page():
 async def test_a_repair_refuses_consent_grants_only(monkeypatch, step_label, button, repaired):
     from test_full21_replay import content_executor, heal_answer
 
-    from deftly_core.grounding.hybrid_grounder import table
+    from handiwork_core.grounding.hybrid_grounder import table
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     obs = shop()
@@ -1125,7 +1125,7 @@ async def test_a_repair_refuses_consent_grants_only(monkeypatch, step_label, but
 
 def test_a_page_with_no_consent_wording_keeps_an_invitations_decline_out():
     """Accept invitation beside Decline invitation, and no privacy text anywhere: no rewrite."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     page = shop()
     tree = page["ax_tree_json"]["nodes"]
@@ -1141,7 +1141,7 @@ def test_a_page_with_no_consent_wording_keeps_an_invitations_decline_out():
 
 
 def test_a_consent_grant_is_known_by_its_label_or_its_prompt():
-    from deftly_core.grounding.hybrid_grounder import consent_prompt
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt
 
     page = shop()
     tree = page["ax_tree_json"]["nodes"]
@@ -1212,7 +1212,7 @@ def consent_page(*groups, notice="We use cookies on this site", flat_text=None):
     ],
 )
 def test_the_refusal_in_a_button_row_beside_the_notice(buttons, notice, expected):
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     page = consent_page(*buttons, notice=notice)
     out = least_sharing(at_button(page, buttons[0]), page)
@@ -1221,7 +1221,7 @@ def test_the_refusal_in_a_button_row_beside_the_notice(buttons, notice, expected
 
 def test_a_consent_grant_is_found_under_any_number_of_wrappers():
     """Codex: "Allow" inside three nested groups, the location explanation just outside them."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt
 
     tree = [node(0, "AXWindow", (0, 0, 800, 600), title="Maps"),
             node(1, "AXStaticText", (10, 10, 400, 20), 0, value="Maps would like to access your location"),

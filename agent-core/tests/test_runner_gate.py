@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target, move_for
-from deftly_core.runner import PURE, Run
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target, move_for
+from handiwork_core.runner import PURE, Run
 
 FRAME = {"x": -1400, "y": 40, "w": 1200, "h": 880}
 
@@ -105,7 +105,7 @@ async def test_no_tree_from_the_daemon_stays_conservative():
 
 async def test_a_different_frontmost_app_stops_the_run(tmp_path, monkeypatch):
     log = tmp_path / "events.jsonl"
-    monkeypatch.setenv("DEFTLY_EVENT_LOG", str(log))
+    monkeypatch.setenv("HANDIWORK_EVENT_LOG", str(log))
     run = pure_run(Session(tree("File name"), bundle="com.other.app"))
     with pytest.raises(CoreError, match="FRONTMOST_APP_CHANGED"):
         await run.focus_for_gate(RETURN)
@@ -125,7 +125,7 @@ class WaitingRouter:
         self.calls = 0
 
     async def call(self, request, model=None):
-        from deftly_core.vlm.provider import Reply
+        from handiwork_core.vlm.provider import Reply
 
         self.calls += 1
         if request.context["purpose"] == "verify_goal":
@@ -157,8 +157,8 @@ async def test_a_model_with_nothing_to_do_yet_looks_again(monkeypatch, waits):
     assert run.router.calls == waits + 1 and len(session.calls) == waits
     assert session.calls[0] == ["window"]  # the pure-vision arm still sees only the screenshot
     # The model is told once that the next screenshot is current, so it stops waiting on a miss.
-    from deftly_core.grounding.prompting import history_lines
-    from deftly_core.runner import LOOKED_AGAIN
+    from handiwork_core.grounding.prompting import history_lines
+    from handiwork_core.runner import LOOKED_AGAIN
 
     assert run.history.count(LOOKED_AGAIN) == 1 and LOOKED_AGAIN in list(history_lines(run.history))
 
@@ -186,7 +186,7 @@ class MixedUnitsRouter:
         self.calls = 0
 
     async def call(self, request, model=None):
-        from deftly_core.vlm.provider import Reply
+        from handiwork_core.vlm.provider import Reply
 
         self.calls += 1
         done = self.calls > self.bad
@@ -218,7 +218,7 @@ class EmptyScrollRouter(MixedUnitsRouter):
     """Answers a scroll with no distance `bad` times, then "done" (Dock autohide, full-haiku-25)."""
 
     async def call(self, request, model=None):
-        from deftly_core.vlm.provider import Reply
+        from handiwork_core.vlm.provider import Reply
 
         self.calls += 1
         done = self.calls > self.bad
@@ -232,8 +232,8 @@ class EmptyScrollRouter(MixedUnitsRouter):
 
 
 async def test_a_scroll_with_no_distance_is_asked_again_once(monkeypatch):
-    from deftly_core.grounding.prompting import history_lines
-    from deftly_core.runner import SCROLL_WITHOUT_DISTANCE
+    from handiwork_core.grounding.prompting import history_lines
+    from handiwork_core.runner import SCROLL_WITHOUT_DISTANCE
 
     monkeypatch.setattr("asyncio.sleep", _no_sleep)
     run = pure_run(ScreenshotSession(None))
@@ -257,7 +257,7 @@ class SlowOnceRouter(WaitingRouter):
         self.slow = set(slow)
 
     async def call(self, request, model=None):
-        from deftly_core.vlm.provider import Reply
+        from handiwork_core.vlm.provider import Reply
 
         reply = await super().call(request, model)
         return Reply(None, error="MODEL_TIMEOUT") if self.calls in self.slow else reply

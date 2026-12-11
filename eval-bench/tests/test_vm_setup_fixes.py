@@ -45,11 +45,11 @@ def test_notes_search_is_found_without_entire_contents():
     # macOS 26 returns an empty `entire contents` for a Notes window; the check walks the tree.
     rec = Recorder({"searchFields": "true"})
     mac = MacOS(run=rec)
-    assert mac.search_field_has("Notes", "DEFTLY_BENCH_7731")
+    assert mac.search_field_has("Notes", "HANDIWORK_BENCH_7731")
     script = rec.commands[-1][-1]
     assert "entire contents" not in script
     assert 'subrole of el is "AXSearchField" and role of el is "AXTextField"' in script
-    assert '"DEFTLY_BENCH_7731"' in script
+    assert '"HANDIWORK_BENCH_7731"' in script
     mac.do_step("reset_notes_search", True, {})
     reset = rec.commands[-1][-1]
     assert 'set value of f to ""' in reset and "entire contents" not in reset
@@ -242,7 +242,7 @@ def test_vs_code_starts_with_its_editor_exposed_to_accessibility(monkeypatch, tm
     from harness import vm_macos
 
     monkeypatch.setattr(vm_macos.tempfile, "gettempdir", lambda: str(tmp_path))
-    settings = tmp_path / "deftly-vscode-profile" / "User" / "settings.json"
+    settings = tmp_path / "handiwork-vscode-profile" / "User" / "settings.json"
     settings.parent.mkdir(parents=True)
     settings.write_text(json.dumps({"files.autoSave": "off"}))
     started = []

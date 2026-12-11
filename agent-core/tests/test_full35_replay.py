@@ -7,10 +7,10 @@ import pytest
 from test_full13_replay import Toggle, dispatched, toggle_ui
 from test_service import Daemon, element_at, send
 
-from deftly_core.compiler.skill_compiler import Trace, compile_trace, compress
-from deftly_core.grounding.hybrid_grounder import Target, center, fractions, nodes, table
-from deftly_core.runner import HYBRID
-from deftly_core.vlm.mock import MockProvider
+from handiwork_core.compiler.skill_compiler import Trace, compile_trace, compress
+from handiwork_core.grounding.hybrid_grounder import Target, center, fractions, nodes, table
+from handiwork_core.runner import HYBRID
+from handiwork_core.vlm.mock import MockProvider
 
 
 def node(idx, role, frame, parent=-1, **fields):
@@ -156,7 +156,7 @@ class PopupToggle(Toggle):
 
 
 def popup_model(monkeypatch, answer, observation):
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     frame = observation["window_frame"]
     control = nodes(observation)[1]
     purposes = []
@@ -262,7 +262,7 @@ class Menus(Daemon):
 
 
 def menu_model(monkeypatch, answer, titles):
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
 
     async def complete(self, request, model, usage):
         ctx = request.context
@@ -338,8 +338,8 @@ def test_a_window_named_like_the_label_does_not_veto_the_control_found_after():
 
 
 def menu_run(obs, arm=HYBRID, steps=0, max_steps=20):
-    from deftly_core.grounding.hybrid_grounder import move_for
-    from deftly_core.runner import Run
+    from handiwork_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.runner import Run
 
     run = Run(dict(arm=arm, task_id="menus", max_steps=max_steps), None, None, None)
     run.obs = obs
@@ -367,7 +367,7 @@ def menus_open(observation, web=False):
 
 
 def test_escape_only_for_an_open_native_menu_and_never_in_arm_a(observation):
-    from deftly_core.runner import PURE
+    from handiwork_core.runner import PURE
 
     run, move = menu_run(menus_open(observation))
     assert run.menu_in_the_way(move).step["key"] == "escape"
@@ -380,7 +380,7 @@ def test_escape_only_for_an_open_native_menu_and_never_in_arm_a(observation):
 def test_the_last_step_is_not_spent_on_the_escape(observation):
     import asyncio
 
-    from deftly_core.contracts import CoreError
+    from handiwork_core.contracts import CoreError
 
     run, move = menu_run(menus_open(observation), steps=19, max_steps=20)
     with pytest.raises(CoreError, match="MAX_STEPS"):
@@ -533,7 +533,7 @@ def test_the_click_after_the_escape_goes_where_the_title_is_now(client, observat
 
 
 def test_the_open_menu_note_is_for_native_menus_only(observation):
-    from deftly_core.grounding.prompting import control_sections
+    from handiwork_core.grounding.prompting import control_sections
 
     def note(obs):
         return any(s.startswith("A menu is open") for s in control_sections(obs))
@@ -561,7 +561,7 @@ class HashedMenus(Menus):
 
 
 def test_a_repeated_shortcut_is_skipped_once_with_a_note(client, observation, monkeypatch, answer):
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     copy_keys = {"action": "hotkey", "key": "c", "modifiers": ["cmd"], "ax_id": None, "label": None}
     # File opens and closes its menu (a known screen hash, as the click on draft.txt gave live).
     plan = ["File", "File", copy_keys, copy_keys, "Tools", "Adjust Size…"]
@@ -597,7 +597,7 @@ def test_a_repeated_shortcut_is_skipped_once_with_a_note(client, observation, mo
 def scripted_menus(monkeypatch, answer, plan, verdicts=()):
     """The model answers `plan` in order (menu titles by number, dicts as given, then done);
     goal checks answer `verdicts` in order, then False."""
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     prompts, verdicts = [], list(verdicts)
 
     async def complete(self, request, model, usage):
@@ -630,7 +630,7 @@ def test_done_right_after_a_negative_verdict_is_checked_again(
     """Codex: the goal check said "not achieved", nothing was carried out since, and the model said
     done. The goal check decides again (a pane may have finished updating meanwhile). In a cold
     arm C run a "done" it refuses compiles nothing."""
-    from deftly_core.runner import COMPILED
+    from handiwork_core.runner import COMPILED
 
     scripted_menus(monkeypatch, answer, ["File", "File", COPY, COPY, DONE], verdicts=[False, second])
     d = HashedMenus(observation)

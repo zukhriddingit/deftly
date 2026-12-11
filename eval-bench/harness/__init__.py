@@ -1,1 +1,1 @@
-"""Shared building blocks of the Deftly benchmark harness (paths, schemas, tasks, metrics, processes)."""
+"""Shared building blocks of the Handiwork benchmark harness (paths, schemas, tasks, metrics, processes)."""

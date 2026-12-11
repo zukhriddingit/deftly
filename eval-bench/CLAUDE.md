@@ -61,7 +61,7 @@ A Python WebSocket client that speaks the daemon side of `ipc.schema.json` again
 - Supports all drift types, so healing can be exercised end to end.
 
 ### Mock-model script
-In sim mode the core runs its `mock` provider, which needs to be told how to solve each task. Before starting the core, the runner writes one script file covering every task, shaped by `shared/schemas/mock_script.schema.json` (example: `shared/schemas/fixtures/mock_script_example.json`), generated from each sandbox's `spec.json`, and passes its path to the core in `DEFTLY_MOCK_SCRIPT` along with `DEFTLY_VLM=mock` and a temporary `DEFTLY_DB_PATH`. The mock stands in for a perfect model, so simulated success rates mean nothing; sim mode exists to prove the pipeline and the charts work.
+In sim mode the core runs its `mock` provider, which needs to be told how to solve each task. Before starting the core, the runner writes one script file covering every task, shaped by `shared/schemas/mock_script.schema.json` (example: `shared/schemas/fixtures/mock_script_example.json`), generated from each sandbox's `spec.json`, and passes its path to the core in `HANDIWORK_MOCK_SCRIPT` along with `HANDIWORK_VLM=mock` and a temporary `HANDIWORK_DB_PATH`. The mock stands in for a perfect model, so simulated success rates mean nothing; sim mode exists to prove the pipeline and the charts work.
 
 ### Runner (`runner.py`)
 - `--mode sim` (simulated daemon + the core's `mock` provider) or `--mode real` (real daemon, real browser, real model).

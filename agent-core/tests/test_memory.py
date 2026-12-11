@@ -1,7 +1,7 @@
 import json
 
-from deftly_core.contracts import SCHEMAS
-from deftly_core.memory.episodic_store import Store
+from handiwork_core.contracts import SCHEMAS
+from handiwork_core.memory.episodic_store import Store
 
 
 async def test_fts_scope_persistence_and_confidence(tmp_path):
@@ -32,7 +32,7 @@ async def test_fts_scope_persistence_and_confidence(tmp_path):
 
 
 def test_lifetime_replay_savings_include_older_runs(tmp_path):
-    from deftly_core.runner import COMPILED, HYBRID
+    from handiwork_core.runner import COMPILED, HYBRID
 
     store = Store(tmp_path / "db")
 

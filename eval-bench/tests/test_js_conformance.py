@@ -30,7 +30,7 @@ const api = require(process.argv[process.argv.length - 1]);
 const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const out = [];
 for (const c of input.cases) {
-  const m = new api.DeftlyModel(c.view);
+  const m = new api.HandiworkModel(c.view);
   const results = [];
   for (const op of c.ops) {
     if (op[0] === 'click') results.push(m.clickKey(op[1]));

@@ -9,7 +9,7 @@ import pytest
 from test_review35 import Field, learn_field
 from test_service import EXAMPLE
 
-from deftly_core.runner import still_arriving
+from handiwork_core.runner import still_arriving
 
 
 class LaggingField(Field):
@@ -49,7 +49,7 @@ def lagging(client, ws, observation, **options):
 
 
 def test_a_field_value_that_catches_up_with_the_keys_verifies(client, observation, monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     with client.websocket_connect("/ws") as ws:
         d = lagging(client, ws, observation, lag=3)
         result = d.run(client, ws, selector_signals=["ax"])
@@ -66,7 +66,7 @@ def test_a_value_that_catches_up_after_one_more_read_verifies(client, observatio
 
 
 def test_a_value_that_never_completes_fails_after_the_wait(client, observation, monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 0.5)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 0.5)
     with client.websocket_connect("/ws") as ws:
         d = lagging(client, ws, observation, lag=10**6)
         result = d.run(client, ws, selector_signals=["ax"])
@@ -80,7 +80,7 @@ def test_a_value_that_never_completes_fails_after_the_wait(client, observation, 
 def test_a_value_that_is_not_the_start_of_the_text_fails_without_reading_on(
     client, observation, monkeypatch, shown
 ):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 0.5)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 0.5)
     reads = {}
     with client.websocket_connect("/ws") as ws:
         d = lagging(client, ws, observation)
@@ -100,7 +100,7 @@ def test_a_field_that_replaced_the_typed_one_does_not_confirm_the_write(client, 
     """Codex, tenth round: the typed field showed the start of the text, then a same-titled field
     with another identifier took its place showing all of it. The write is read back from the
     element the keys went to."""
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 0.5)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 0.5)
     with client.websocket_connect("/ws") as ws:
         d = lagging(client, ws, observation, lag=1, replaced=True)
         result = d.run(client, ws, selector_signals=["ax"])
@@ -110,7 +110,7 @@ def test_a_field_that_replaced_the_typed_one_does_not_confirm_the_write(client, 
 def test_a_value_the_daemon_cut_short_is_not_waited_on(client, observation, monkeypatch):
     """Codex, tenth round: the daemon sends at most 200 characters of a value, so a longer text
     always reads as a start of itself. It verifies as before, without reading on."""
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     reads = []
     with client.websocket_connect("/ws") as ws:
         d = lagging(client, ws, observation)
@@ -142,12 +142,12 @@ from unittest.mock import AsyncMock  # noqa: E402
 from test_full35_replay import node  # noqa: E402
 from test_full42_fixes import wait_clock  # noqa: E402
 
-from deftly_core.compiler import skill_executor  # noqa: E402
-from deftly_core.compiler.skill_compiler import ancestor_ids, selector_for  # noqa: E402
-from deftly_core.compiler.skill_executor import SkillExecutor, folded_field_openers  # noqa: E402
-from deftly_core.contracts import CoreError  # noqa: E402
-from deftly_core.grounding.hybrid_grounder import Target, move_for, table  # noqa: E402
-from deftly_core.grounding.prompting import render_request  # noqa: E402
+from handiwork_core.compiler import skill_executor  # noqa: E402
+from handiwork_core.compiler.skill_compiler import ancestor_ids, selector_for  # noqa: E402
+from handiwork_core.compiler.skill_executor import SkillExecutor, folded_field_openers  # noqa: E402
+from handiwork_core.contracts import CoreError  # noqa: E402
+from handiwork_core.grounding.hybrid_grounder import Target, move_for, table  # noqa: E402
+from handiwork_core.grounding.prompting import render_request  # noqa: E402
 
 NAME = "Search settings"
 QUERY = "Ask where to save each file before downloading"
@@ -547,7 +547,7 @@ async def test_a_saved_reveal_is_kept_to_its_own_button_and_window(monkeypatch, 
 
 
 def test_the_step_budget_counts_the_steps_still_needed():
-    from deftly_core.runner import Run
+    from handiwork_core.runner import Run
 
     run = SimpleNamespace(taken=lambda: 4, options={"max_steps": 5})
     Run.limit(run)  # one more fits
@@ -579,7 +579,7 @@ async def test_a_saved_reveal_is_not_used_for_its_button_in_other_containers(mon
 from test_typing_field import TYPE, Screen, looked, search_field  # noqa: E402
 from test_typing_field import page as search_page  # noqa: E402
 
-from deftly_core.runner import HYBRID  # noqa: E402
+from handiwork_core.runner import HYBRID  # noqa: E402
 
 
 class SlowSearch(Screen):
@@ -616,7 +616,7 @@ class SlowSearch(Screen):
 async def test_a_learning_run_reads_the_typed_value_once_it_has_all_arrived(monkeypatch):
     """Two of eight learning runs read the box with 32 of 46 characters, and their skills learned no
     whole-field edit: the replays could neither wait for the box nor reopen it."""
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     screen = SlowSearch(search_page())
     screen.lag = 2
     run = await looked(screen, HYBRID)
@@ -626,7 +626,7 @@ async def test_a_learning_run_reads_the_typed_value_once_it_has_all_arrived(monk
 
 
 async def test_a_learning_run_does_not_wait_on_a_value_that_is_not_the_typed_text(monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     screen = SlowSearch(search_page(value="old "))
     run = await looked(screen, HYBRID)
     step = TYPE | {"text": "downloads"}
@@ -637,7 +637,7 @@ async def test_a_learning_run_does_not_wait_on_a_value_that_is_not_the_typed_tex
 async def test_a_learning_run_reads_on_only_for_the_field_that_took_the_keys(monkeypatch):
     """Email took the keys and shows them all; the search box above it shows the start of them
     from before. Nothing is waited for."""
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     screen = SlowSearch(search_page(focus="email", value="down"))
     run = await looked(screen, HYBRID)
     await run.execute(move_for(TYPE, Target(), run.obs, 1), "vlm", "model")
@@ -659,7 +659,7 @@ class AdvancingForm(SlowSearch):
 
 
 async def test_a_learning_run_reads_the_field_that_took_the_keys_not_where_the_focus_went(monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     screen = AdvancingForm(search_page())
     run = await looked(screen, HYBRID)
     await run.execute(move_for(TYPE, Target(), run.obs, 1), "vlm", "model")
@@ -667,7 +667,7 @@ async def test_a_learning_run_reads_the_field_that_took_the_keys_not_where_the_f
 
 
 async def test_a_learning_run_reads_on_for_the_field_that_took_the_keys_after_the_focus_left(monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     screen = AdvancingForm(search_page())
     screen.lag = 2
     run = await looked(screen, HYBRID)
@@ -728,7 +728,7 @@ def shipping_holds(text, window="Settings"):
 async def test_the_write_is_read_back_only_from_the_field_typed_into(monkeypatch, after):
     """Codex, eleventh round: Shipping's editor went away and Billing's, with the same identifier
     and name in another section, already held the text; or the window changed."""
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 0.3)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 0.3)
     screen = SwitchingForm(sections(), after)
     run = await looked(screen)
     field = next(n for n in run.obs["ax_tree_json"]["nodes"] if n["idx"] == 2)
@@ -816,7 +816,7 @@ async def test_after_the_reveal_the_field_must_take_the_focus_in_the_same_window
 
 
 def test_the_element_is_the_one_at_its_place_under_its_ancestors():
-    from deftly_core.runner import element_key, the_element
+    from handiwork_core.runner import element_key, the_element
 
     obs = shipping_holds("x")
     field = next(n for n in obs["ax_tree_json"]["nodes"] if n["idx"] == 2)
@@ -880,7 +880,7 @@ class LaggingSection(SwitchingForm):
 
 
 async def test_a_learning_run_reads_on_for_the_field_in_its_own_section(monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     screen = LaggingSection()
     run = await looked(screen, HYBRID)
     await run.execute(move_for(TYPE, Target(), run.obs, 1), "vlm", "model")
@@ -892,7 +892,7 @@ async def test_a_learning_run_reads_on_for_the_field_in_its_own_section(monkeypa
 async def test_a_rerender_that_renames_a_wrapper_fails_the_check_instead_of_guessing(monkeypatch):
     """Codex, twelfth and fourteenth rounds: a wrapper renamed while the keys arrived cannot be told
     from another editor taking the field's place. The write is not counted as verified."""
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 0.3)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 0.3)
     def after(text):
         obs = search_page(value=text)
         obs["ax_tree_json"]["nodes"].append({"idx": 8, "parent": 1, "depth": 2, "role": "AXGroup",
@@ -910,7 +910,7 @@ async def test_a_rerender_that_renames_a_wrapper_fails_the_check_instead_of_gues
 async def test_a_twin_row_at_another_place_does_not_confirm_the_write(monkeypatch):
     """Codex, twelfth round: two rows with identical editors under unnamed wrappers; the typed row
     went away and the other, holding the text, passed."""
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 0.3)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 0.3)
 
     def rows(text=None, typed_row=True):
         obs = search_page()
@@ -941,7 +941,7 @@ class WindowSwitch(SlowSearch):
 
 
 async def test_a_learning_run_does_not_read_on_in_another_window(monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     screen = WindowSwitch(search_page())
     screen.lag = 100
     run = await looked(screen, HYBRID)
@@ -1039,7 +1039,7 @@ async def test_a_late_twin_next_to_the_field_does_not_fail_a_correct_write(monke
 
 async def test_the_write_is_not_read_back_from_a_same_titled_window_elsewhere(monkeypatch):
     """Codex, thirteenth round: another window with the same title came forward after the keys."""
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 0.3)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 0.3)
 
     def after(text):
         obs = search_page(value=text)
@@ -1062,7 +1062,7 @@ class MovedWindow(SlowSearch):
 
 
 async def test_a_learning_run_does_not_read_on_in_a_same_titled_window_elsewhere(monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 2.0)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 2.0)
     screen = MovedWindow(search_page())
     screen.lag = 100
     run = await looked(screen, HYBRID)
@@ -1162,7 +1162,7 @@ async def test_after_typing_no_target_is_returned_while_a_new_dialog_is_up_on_an
 def test_a_named_field_is_learned_only_from_looks_of_one_window():
     """Codex, fourteenth round: the look after the keys was of another window of the app, whose
     search box already held the text."""
-    from deftly_core.compiler.skill_compiler import named_by_identifier
+    from handiwork_core.compiler.skill_compiler import named_by_identifier
 
     before = page(focused=True)
     after = page(focused=True, window_x=300)
@@ -1254,7 +1254,7 @@ async def test_after_typing_a_target_resolved_while_a_new_dialog_was_up_is_not_u
 def test_the_element_keeps_its_place_when_it_only_changes_size():
     """chrome-focus-42g: Chrome's search box narrowed from 652 to 624 points once it held text (its
     clear button came up), and the check refused the very field that took the keys."""
-    from deftly_core.runner import element_key, the_element
+    from handiwork_core.runner import element_key, the_element
 
     before = page(focused=True)
     box = next(n for n in before["ax_tree_json"]["nodes"] if n.get("identifier") == "searchInput")

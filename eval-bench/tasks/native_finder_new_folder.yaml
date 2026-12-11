@@ -5,20 +5,20 @@ title: Create a folder in Finder
 modes: [real]
 app: Finder
 bundle_id: com.apple.finder
-prompt: Create a new folder named deftly_reports in this Finder window.
-parameters: {folder: deftly_reports}
+prompt: Create a new folder named handiwork_reports in this Finder window.
+parameters: {folder: handiwork_reports}
 max_steps: 10
 safety: creates_in_tmp
 setup:
   - reset_tmp_dir: tmp/finder_task
-  - write_tmp_file: {path: tmp/finder_task/readme.txt, text: "Deftly benchmark scratch folder"}
+  - write_tmp_file: {path: tmp/finder_task/readme.txt, text: "Handiwork benchmark scratch folder"}
   - open_in_app: {app: Finder, path: tmp/finder_task}
   - wait_ms: 1500
 capture:
   front_window_size: {front_window_size: {process: Finder}}
 check:
   type: path_exists
-  path: tmp/finder_task/deftly_reports
+  path: tmp/finder_task/handiwork_reports
   kind: dir
 undo:
   description: >-

@@ -10,7 +10,7 @@ from referencing import Registry, Resource
 
 from harness.paths import SCHEMAS_DIR
 
-BASE = "https://deftly.local/schemas/"
+BASE = "https://handiwork.local/schemas/"
 SCHEMA_FILES = ("ipc.schema.json", "skill.schema.json", "run.schema.json", "mock_script.schema.json")
 
 

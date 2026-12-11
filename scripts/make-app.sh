@@ -1,12 +1,12 @@
 #!/bin/bash
-# Build Deftly's menu-bar app bundle.
+# Build Handiwork's menu-bar app bundle.
 #
-#   scripts/make-app.sh                          debug build, to build/Deftly.app
-#   scripts/make-app.sh --release                release build, to build/Deftly.app
-#   scripts/make-app.sh --release --install DIR  then copy it to DIR/Deftly.app
+#   scripts/make-app.sh                          debug build, to build/Handiwork.app
+#   scripts/make-app.sh --release                release build, to build/Handiwork.app
+#   scripts/make-app.sh --release --install DIR  then copy it to DIR/Handiwork.app
 #
 # Why a bundle: macOS grants Accessibility and Screen Recording per app. A bare binary started from
-# a shell is filed under whatever launched the shell. As its own app, started with `open`, Deftly
+# a shell is filed under whatever launched the shell. As its own app, started with `open`, Handiwork
 # gets its own entry in System Settings > Privacy & Security.
 #
 # Signing is ad hoc (no paid Apple Developer ID). macOS ties the permission to the exact binary,
@@ -16,9 +16,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # The one place the bundle ID is set. The CLI reads it back from the installed app's Info.plist.
-BUNDLE_ID="${DEFTLY_BUNDLE_ID:-io.github.zukhriddingit.deftly}"
-NAME="Deftly"
-EXECUTABLE="DeftlyDaemon"
+BUNDLE_ID="${HANDIWORK_BUNDLE_ID:-io.github.zukhriddingit.handiwork}"
+NAME="Handiwork"
+EXECUTABLE="HandiworkDaemon"
 VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
 CONFIG="debug"
 INSTALL_DIR=""
@@ -47,7 +47,7 @@ APP="$ROOT/build/$NAME.app"
 DEST="$APP/Contents/MacOS/$EXECUTABLE"
 # A stable signing identity (see CONTRIBUTING.md) keeps macOS permissions across rebuilds;
 # the default ad hoc signature changes with every build.
-SIGN_IDENTITY="${DEFTLY_SIGN_IDENTITY:--}"
+SIGN_IDENTITY="${HANDIWORK_SIGN_IDENTITY:--}"
 PLIST_TEXT="$(cat <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -118,11 +118,11 @@ ditto "$APP" "$TARGET"
 echo "Installed $TARGET."
 if [ "$UPDATED" = 1 ] && [ "$SIGN_IDENTITY" = "-" ]; then
   echo "The app changed, so macOS will ask for Accessibility and Screen Recording again."
-  echo "If Deftly is already listed in System Settings > Privacy & Security, remove it there (select it,"
+  echo "If Handiwork is already listed in System Settings > Privacy & Security, remove it there (select it,"
   echo "press the minus button) and turn it on again when asked."
 fi
 if [ "$RUNNING" = 1 ]; then
-  LOGS="${DEFTLY_LOGS_DIR:-$HOME/Library/Logs/Deftly}"
+  LOGS="${HANDIWORK_LOGS_DIR:-$HOME/Library/Logs/Handiwork}"
   (umask 077 && mkdir -p "$LOGS")
   [ -f "$LOGS/app.log" ] && mv -f "$LOGS/app.log" "$LOGS/app.previous.log"
   open -g -a "$TARGET" --stdout /dev/null --stderr "$LOGS/app.log"

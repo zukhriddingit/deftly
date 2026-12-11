@@ -10,8 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw
 
-from deftly_core.contracts import SCHEMAS
-from deftly_core.main import create_app
+from handiwork_core.contracts import SCHEMAS
+from handiwork_core.main import create_app
 
 FX = Path(__file__).parent / "fixtures"
 
@@ -24,22 +24,22 @@ def offline(monkeypatch, tmp_path):
     # AnyIO uses a local socketpair for its internal event-loop wakeup.
     monkeypatch.setattr(socket.socket, "connect", forbidden)
     monkeypatch.setattr(socket.socket, "bind", forbidden)
-    monkeypatch.setenv("DEFTLY_CONFIG_DIR", str(tmp_path / "config"))
-    monkeypatch.setenv("DEFTLY_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("DEFTLY_API_TOKEN", secrets.token_urlsafe(32))
-    monkeypatch.setenv("DEFTLY_PORT", "18420")
+    monkeypatch.setenv("HANDIWORK_CONFIG_DIR", str(tmp_path / "config"))
+    monkeypatch.setenv("HANDIWORK_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("HANDIWORK_API_TOKEN", secrets.token_urlsafe(32))
+    monkeypatch.setenv("HANDIWORK_PORT", "18420")
     monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
-    monkeypatch.setenv("DEFTLY_DB_PATH", str(tmp_path / "test.db"))
-    monkeypatch.setenv("DEFTLY_VLM", "mock")
-    monkeypatch.setenv("DEFTLY_MOCK_SCRIPT", str(SCHEMAS / "fixtures/mock_script_example.json"))
+    monkeypatch.setenv("HANDIWORK_DB_PATH", str(tmp_path / "test.db"))
+    monkeypatch.setenv("HANDIWORK_VLM", "mock")
+    monkeypatch.setenv("HANDIWORK_MOCK_SCRIPT", str(SCHEMAS / "fixtures/mock_script_example.json"))
     for key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     # A replay rereads a late tree for up to a second. Tests keep exactly one reread.
-    monkeypatch.setattr("deftly_core.compiler.skill_executor.SELECTOR_WAIT_S", 0.05)
-    monkeypatch.setattr("deftly_core.compiler.skill_executor.DIALOG_WAIT_S", 0.05)
-    monkeypatch.setattr("deftly_core.compiler.skill_executor.FOCUS_WAIT_S", 0.05)
-    monkeypatch.setattr("deftly_core.runner.POSTCONDITION_WAIT_S", 0.05)
-    monkeypatch.setattr("deftly_core.compiler.skill_executor.TYPED_RESULT_WAIT_S", 0.05)
+    monkeypatch.setattr("handiwork_core.compiler.skill_executor.SELECTOR_WAIT_S", 0.05)
+    monkeypatch.setattr("handiwork_core.compiler.skill_executor.DIALOG_WAIT_S", 0.05)
+    monkeypatch.setattr("handiwork_core.compiler.skill_executor.FOCUS_WAIT_S", 0.05)
+    monkeypatch.setattr("handiwork_core.runner.POSTCONDITION_WAIT_S", 0.05)
+    monkeypatch.setattr("handiwork_core.compiler.skill_executor.TYPED_RESULT_WAIT_S", 0.05)
 
 
 @pytest.fixture
@@ -64,7 +64,7 @@ def answer():
 
 
 def client_headers():
-    return {"Host": "127.0.0.1:18420", "x-deftly-token": os.environ["DEFTLY_API_TOKEN"]}
+    return {"Host": "127.0.0.1:18420", "x-handiwork-token": os.environ["HANDIWORK_API_TOKEN"]}
 
 
 def local_client():
@@ -80,6 +80,6 @@ def client():
 @pytest.fixture
 def bench_client(monkeypatch):
     """A core on a dedicated benchmark database, where reset and delete routes are allowed."""
-    monkeypatch.setenv("DEFTLY_BENCHMARK_DB", "1")
+    monkeypatch.setenv("HANDIWORK_BENCHMARK_DB", "1")
     with local_client() as client:
         yield client

@@ -1,15 +1,15 @@
 # macos-daemon — Native Swift 6 Sensor, Overlay & Actuator
 
 ## Stack & Target
-- macOS 15+ (Apple Silicon M-series), Swift 6 (`Package.swift` executable target `DeftlyDaemon`).
+- macOS 15+ (Apple Silicon M-series), Swift 6 (`Package.swift` executable target `HandiworkDaemon`).
 - Frameworks: `AppKit`, `SwiftUI`, `ApplicationServices` (AXUIElement), `ScreenCaptureKit`, `CoreGraphics`, `Carbon` (global hotkeys), `Combine`.
 - Menu-bar only agent (`NSApplication.shared.setActivationPolicy(.accessory)` / `LSUIElement = YES`).
 - **No third-party packages.** WebSocket uses `URLSessionWebSocketTask`.
 
 ## Package Layout
-- Library target `DeftlyKit` (`Sources/DeftlyKit/`): everything testable. IPC models, coordinate mapping, kill-switch decision logic, frustration scoring, AX-to-JSON conversion, selector building, tree hashing.
-- Executable target `DeftlyDaemon` (`Sources/DeftlyDaemon/`): AppKit bootstrap, panels, event taps, hotkeys. Keep it thin.
-- Test target `DeftlyKitTests` (`Tests/DeftlyKitTests/`): Swift Testing (`import Testing`). XCTest is not installed on this machine.
+- Library target `HandiworkKit` (`Sources/HandiworkKit/`): everything testable. IPC models, coordinate mapping, kill-switch decision logic, frustration scoring, AX-to-JSON conversion, selector building, tree hashing.
+- Executable target `HandiworkDaemon` (`Sources/HandiworkDaemon/`): AppKit bootstrap, panels, event taps, hotkeys. Keep it thin.
+- Test target `HandiworkKitTests` (`Tests/HandiworkKitTests/`): Swift Testing (`import Testing`). XCTest is not installed on this machine.
 
 ## Module Architecture
 1. `App/DaemonApp.swift`: Bootstraps menu bar status icon (showing live mode + connection state), permission onboarding checks (`AXIsProcessTrusted`, `CGPreflightScreenCaptureAccess`), and WebSocket client to `ws://127.0.0.1:18420/ws`.
@@ -55,7 +55,7 @@
 ## Integration Requirements (the contract with agent-core)
 `shared/schemas/ipc.schema.json` defines every message. `shared/schemas/fixtures/ipc_examples.json` holds one valid example of each. Do not edit anything under `shared/`; if a field is missing, write it in `macos-daemon/SCHEMA_REQUESTS.md` and mention it in your report.
 
-1. **Connect and say hello.** On connect, send `hello` with the daemon version, `AXIsProcessTrusted()`, `CGPreflightScreenCaptureAccess()`, and every screen's frame (in CoreGraphics points) and scale. Reconnect with backoff (0.5s doubling to 5s) forever. The URL comes from the `DEFTLY_WS_URL` environment variable, defaulting to `ws://127.0.0.1:18420/ws`.
+1. **Connect and say hello.** On connect, send `hello` with the daemon version, `AXIsProcessTrusted()`, `CGPreflightScreenCaptureAccess()`, and every screen's frame (in CoreGraphics points) and scale. Reconnect with backoff (0.5s doubling to 5s) forever. The URL comes from the `HANDIWORK_WS_URL` environment variable, defaulting to `ws://127.0.0.1:18420/ws`.
 2. **Answer `observe_request`.** Reply with an `observation` whose `reply_to` is the request's `id`, including only what `include` asks for. Always fill `window_frame`, `window_image_size` and `crop_frame` when the matching image is present; the core cannot map pixels to points without them.
 3. **AX tree contents.** `ax_tree_json.nodes` is a flat DFS pre-order list with `idx`, `parent`, `depth`. Roots are the focused window of the frontmost app **and** that app's menu bar (top-level items, plus the items of any menu that is currently open). Without the menu bar a skill can never click `File`.
 4. **Web content.** Chromium browsers and Electron apps expose no web accessibility tree until asked. Before dumping, set the `AXManualAccessibility` attribute to true on the application element; if that fails, try `AXEnhancedUserInterface`. Use `AXDOMIdentifier` as `identifier` for web nodes when `kAXIdentifierAttribute` is empty. Safari exposes web content without this.
@@ -64,18 +64,18 @@
 7. **`flight_path_preview` and confirmation.** Draw the path, then wait for Space or Esc and send `user_confirm_plan`. When `auto_confirm` is true and no step is destructive, show the path for about 400 ms and send `approved: true, reason: "autopilot"` without waiting. A plan containing any destructive step always waits for Space.
 8. **Space and Esc are only hotkeys while a plan is on screen.** Register them when a preview appears and unregister them the moment it is confirmed, cancelled or cleared. Registering Space globally would break typing in every app.
 9. **No permission, no crash.** With Accessibility missing, the daemon still runs, reports `ax_trusted: false`, returns observations with `ax_tree_json: null`, and answers `execute_step` with `NOT_TRUSTED`. Ask for permission once at launch via `AXIsProcessTrustedWithOptions`, never in a loop.
-10. **Hotkeys.** Set `DEFTLY_PROMPT_HOTKEY` (default `ctrl+alt+space`) or `DEFTLY_RECORD_HOTKEY` (default `alt+shift+r`) to a chord or `none`. Both menu commands remain available. Set `DEFTLY_DOUBLE_TAP_OPTION=1` to enable the optional quick-prompt gesture. **Recorder.** `record_control start/stop` (from the core) and the record toggle (from the user, which sends `user_invoke` with `record_start` / `record_stop`) both drive the recorder. Emit one `recorded_action` per user action, merging consecutive typed characters into a single `type` action.
-11. **Kill switch is local (hard rule 2).** The abort decision never waits on the WebSocket. Put the decision in a pure function in `DeftlyKit` (`expected position, actual position, threshold -> abort?`) and test it.
+10. **Hotkeys.** Set `HANDIWORK_PROMPT_HOTKEY` (default `ctrl+alt+space`) or `HANDIWORK_RECORD_HOTKEY` (default `alt+shift+r`) to a chord or `none`. Both menu commands remain available. Set `HANDIWORK_DOUBLE_TAP_OPTION=1` to enable the optional quick-prompt gesture. **Recorder.** `record_control start/stop` (from the core) and the record toggle (from the user, which sends `user_invoke` with `record_start` / `record_stop`) both drive the recorder. Emit one `recorded_action` per user action, merging consecutive typed characters into a single `type` action.
+11. **Kill switch is local (hard rule 2).** The abort decision never waits on the WebSocket. Put the decision in a pure function in `HandiworkKit` (`expected position, actual position, threshold -> abort?`) and test it.
 
 ## Command-Line Modes (for verification without a human)
-- `DeftlyDaemon --selftest`: print one JSON object with permission status, screens and configured hotkeys, then exit 0.
-- `DeftlyDaemon --emit-fixtures <dir>`: write one example JSON file per outgoing message type (`hello`, `cursor_context_tick`, `user_invoke`, `observation`, `execution_result`, `user_confirm_plan`, `recorded_action`), built with the real encoders, then exit. `make test-swift` validates these files against the schema.
-- `DeftlyDaemon --dump-observation`: print one `observation` envelope for the frontmost window to stdout, then exit.
-- `DeftlyDaemon --no-overlay`: run headless (no panels, no status item) for benchmark runs.
+- `HandiworkDaemon --selftest`: print one JSON object with permission status, screens and configured hotkeys, then exit 0.
+- `HandiworkDaemon --emit-fixtures <dir>`: write one example JSON file per outgoing message type (`hello`, `cursor_context_tick`, `user_invoke`, `observation`, `execution_result`, `user_confirm_plan`, `recorded_action`), built with the real encoders, then exit. `make test-swift` validates these files against the schema.
+- `HandiworkDaemon --dump-observation`: print one `observation` envelope for the frontmost window to stdout, then exit.
+- `HandiworkDaemon --no-overlay`: run headless (no panels, no status item) for benchmark runs.
 - No flags: run as the menu-bar agent.
 
 ## Testing Requirements
-Swift Testing tests in `DeftlyKitTests` for at least:
+Swift Testing tests in `HandiworkKitTests` for at least:
 1. `CoordinateMapper`: AppKit <-> CoreGraphics round trips on a single display, on this Mac's two-display layout, and for a point on the Retina display.
 2. `FrustrationMonitor` scoring: undo bursts, container hovering, app ping-pong, and decay back to 0.
 3. IPC: every example in `shared/schemas/fixtures/ipc_examples.json` whose direction is Python -> Swift decodes into the typed model; every Swift -> Python model encodes to JSON with exactly the schema's key names.

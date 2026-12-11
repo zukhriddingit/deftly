@@ -9,8 +9,8 @@ import pytest
 from conftest import client_headers
 from test_service import EXAMPLE, Daemon, receive, recording_started, send
 
-from deftly_core import runner
-from deftly_core.contracts import (
+from handiwork_core import runner
+from handiwork_core.contracts import (
     SCHEMAS,
     AbortResponse,
     Conflict,
@@ -21,8 +21,8 @@ from deftly_core.contracts import (
     RunProgress,
     RunResult,
 )
-from deftly_core.ipc import Session
-from deftly_core.main import create_app
+from handiwork_core.ipc import Session
+from handiwork_core.main import create_app
 
 
 def body(response, status, model):
@@ -360,7 +360,7 @@ class StubRun:
 
 async def test_an_abort_during_cleanup_keeps_a_completed_run(monkeypatch):
     """The last step has run; abort_run lands while the overlay is being cleared."""
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     app = create_app()
     async with app.router.lifespan_context(app):
         service = app.state.service
@@ -381,7 +381,7 @@ async def test_an_abort_during_cleanup_keeps_a_completed_run(monkeypatch):
 
 
 async def test_a_detached_run_whose_result_cannot_be_stored_ends_in_an_error(monkeypatch):
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
     app = create_app()
     async with app.router.lifespan_context(app):
         service = app.state.service
@@ -487,8 +487,8 @@ def text_tree(*specs):
 
 
 def test_observe_reads_back_visible_text_but_nothing_typed_and_no_controls():
-    from deftly_core.contracts import validator
-    from deftly_core.observation import summary
+    from handiwork_core.contracts import validator
+    from handiwork_core.observation import summary
 
     obs = text_tree(
         (0, -1, "AXWindow", {"frame": {"x": 0, "y": 0, "w": 1000, "h": 800}}),
@@ -537,7 +537,7 @@ def test_observe_reads_back_visible_text_but_nothing_typed_and_no_controls():
 
 
 def test_observe_text_follows_the_tree_by_depth_when_nodes_carry_no_parent():
-    from deftly_core.observation import summary
+    from handiwork_core.observation import summary
 
     nodes = [
         {"role": "AXWindow", "depth": 0},
@@ -550,7 +550,7 @@ def test_observe_text_follows_the_tree_by_depth_when_nodes_carry_no_parent():
 
 
 def test_observe_text_is_capped_in_count_and_in_characters():
-    from deftly_core.observation import summary
+    from handiwork_core.observation import summary
 
     def native(texts):
         nodes = [{"idx": 0, "parent": -1, "role": "AXWindow"}]
@@ -567,7 +567,7 @@ def test_observe_text_is_capped_in_count_and_in_characters():
 def test_observe_text_leaves_out_dates_steppers_lists_and_hidden_editors():
     """Gemini's fifteenth look: typed dates and numbers, chat or mail lists, and an editor marked only by
     its subrole reached the sample; so did a value of invisible characters hiding the node's title."""
-    from deftly_core.observation import summary
+    from handiwork_core.observation import summary
 
     obs = text_tree(
         (0, -1, "AXWindow", {}),
@@ -597,7 +597,7 @@ def test_observe_text_leaves_out_dates_steppers_lists_and_hidden_editors():
 
 
 def test_observe_text_treats_a_browser_as_one_before_its_page_is_in_the_tree():
-    from deftly_core.observation import summary
+    from handiwork_core.observation import summary
 
     obs = text_tree(
         (0, -1, "AXWindow", {}),
@@ -611,7 +611,7 @@ def test_observe_text_treats_a_browser_as_one_before_its_page_is_in_the_tree():
 
 def test_observe_text_keeps_a_list_in_a_page_alert_but_not_in_a_native_sheet():
     """Gemini's sixteenth look: the errors of a form, listed in an alert, were dropped with all lists."""
-    from deftly_core.observation import summary
+    from handiwork_core.observation import summary
 
     obs = text_tree(
         (0, -1, "AXWindow", {}),
@@ -635,7 +635,7 @@ def test_observe_text_keeps_a_list_in_a_page_alert_but_not_in_a_native_sheet():
 
 
 def test_observe_text_knows_browsers_by_name_and_apples_apps_that_show_pages():
-    from deftly_core.observation import summary
+    from handiwork_core.observation import summary
 
     def tree(bundle_id, page):
         specs = [
@@ -690,7 +690,7 @@ def test_a_recording_stopped_while_it_starts_is_not_reported_as_running(client, 
 @pytest.mark.parametrize("reason", ["esc", "timeout", "headless", "busy", "disconnect", "no_reply"])
 def test_recording_consent_refusal_clears_state(client, reason, monkeypatch):
     if reason == "no_reply":
-        monkeypatch.setattr("deftly_core.main.RECORD_CONSENT_S", 0.2)
+        monkeypatch.setattr("handiwork_core.main.RECORD_CONSENT_S", 0.2)
     with ThreadPoolExecutor(1) as pool:
         with client.websocket_connect("/ws") as ws:
             start = pool.submit(client.post, "/api/record/start", json={"name": "Pending"})

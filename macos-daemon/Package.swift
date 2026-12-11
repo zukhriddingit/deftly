@@ -2,16 +2,16 @@
 import PackageDescription
 
 let package = Package(
-    name: "DeftlyDaemon",
+    name: "HandiworkDaemon",
     platforms: [.macOS(.v15)],
     products: [
-        .library(name: "DeftlyKit", targets: ["DeftlyKit"]),
-        .executable(name: "DeftlyDaemon", targets: ["DeftlyDaemon"]),
+        .library(name: "HandiworkKit", targets: ["HandiworkKit"]),
+        .executable(name: "HandiworkDaemon", targets: ["HandiworkDaemon"]),
     ],
     targets: [
         .target(
-            name: "DeftlyKit",
-            path: "Sources/DeftlyKit",
+            name: "HandiworkKit",
+            path: "Sources/HandiworkKit",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("ApplicationServices"),
@@ -22,18 +22,18 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "DeftlyDaemon",
-            dependencies: ["DeftlyKit"],
-            path: "Sources/DeftlyDaemon",
+            name: "HandiworkDaemon",
+            dependencies: ["HandiworkKit"],
+            path: "Sources/HandiworkDaemon",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("Carbon"),
             ]
         ),
         .testTarget(
-            name: "DeftlyKitTests",
-            dependencies: ["DeftlyKit", "DeftlyDaemon"],
-            path: "Tests/DeftlyKitTests"
+            name: "HandiworkKitTests",
+            dependencies: ["HandiworkKit", "HandiworkDaemon"],
+            path: "Tests/HandiworkKitTests"
         ),
     ],
     swiftLanguageModes: [.v6]

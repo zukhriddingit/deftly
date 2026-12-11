@@ -128,7 +128,7 @@ def test_real_mode_commands_are_built_but_not_run(tasks, tmp_path, monkeypatch):
     assert (folder / "readme.txt").exists()
     ok, _ = mac.check(t, "http://127.0.0.1:18431", "r1")
     assert ok is False  # the agent did not run, so no folder was created
-    (folder / "deftly_reports").mkdir()
+    (folder / "handiwork_reports").mkdir()
     assert mac.check(t, "http://127.0.0.1:18431", "r1")[0] is True
     mac.do_steps(t.drift_undo, ctx)
     mac.do_steps(t.undo["steps"], ctx)

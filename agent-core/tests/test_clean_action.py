@@ -1,4 +1,4 @@
-from deftly_core.runner import clean_action
+from handiwork_core.runner import clean_action
 
 
 def test_typing_answer_loses_a_stray_key():

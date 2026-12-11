@@ -4,7 +4,7 @@
 - Python 3.12 managed with `uv` (`pyproject.toml`). Dependencies are already installed in `.venv`; add one only if you truly need it.
 - Core libs: `fastapi`, `uvicorn[standard]`, `pydantic>=2.9`, `httpx`, `pillow`, `imagehash`, `numpy`, `sqlite3`, `anthropic`, `openai`, `jsonschema`, `pytest`, `pytest-asyncio`, `ruff`.
 
-## Directory Structure (`/agent-core/src/deftly_core/`)
+## Directory Structure (`/agent-core/src/handiwork_core/`)
 - `main.py` — FastAPI app, WebSocket hub (`/ws`), health check (`/health`), run API (`/api/run`), skill library REST API (`/api/skills`), memory inspector (`/api/memory`), debug dashboard (`/dashboard`).
 - `vlm/router.py` — Unified async VLM client with **two-tier routing**:
   - **Tier 1 (Local Apple Silicon — Default for fast Hover-Ask & grounding)**: Connects to a local OpenAI-compatible `mlx_vlm.server` (default `http://127.0.0.1:8080/v1`).
@@ -30,7 +30,7 @@
 ## Integration Requirements (the contract with the daemon and eval-bench)
 `shared/schemas/` defines every message and API body: `ipc.schema.json`, `skill.schema.json`, `run.schema.json`, with examples in `shared/schemas/fixtures/`. Do not edit anything under `shared/`; if a field is missing, write it in `agent-core/SCHEMA_REQUESTS.md` and mention it in your report.
 
-1. **Server.** `uv run python -m deftly_core` starts it. Listen on `127.0.0.1:${DEFTLY_PORT:-18420}`. The daemon connects to `/ws` as a client and may disconnect and reconnect at any time. One daemon at a time; a new connection replaces the old one. Validate every inbound envelope against the schema and answer bad ones with an `error` message instead of raising.
+1. **Server.** `uv run python -m handiwork_core` starts it. Listen on `127.0.0.1:${HANDIWORK_PORT:-18420}`. The daemon connects to `/ws` as a client and may disconnect and reconnect at any time. One daemon at a time; a new connection replaces the old one. Validate every inbound envelope against the schema and answer bad ones with an `error` message instead of raising.
 2. **Observations.** A `user_invoke` may carry an `observation`. Whenever the core needs a fresh look (after each executed step in a model loop, and before resolving a skill), send `observe_request` and await the `observation` whose `reply_to` matches, with a 5 second timeout.
 3. **Coordinates.** Everything is global top-left points. To place a mark on `window_b64`: `px = (X - window_frame.x) * window_image_size.w / window_frame.w` (same for y). To turn a model's normalized `(nx, ny)` on the window image into points: `X = window_frame.x + nx * window_frame.w`. Windows can sit at negative x (a display to the left of the main one); never clamp to zero.
 4. **Plans.** Before acting, send `flight_path_preview` and wait for `user_confirm_plan`. Set `auto_confirm` from the request's `autopilot`. If `approved` is false, stop and report. Then send `execute_step` messages one at a time, awaiting each `execution_result` (5 second ack timeout, hard rule 4). Send `confirmed: true` only when the user approved with `reason: "space"`.
@@ -47,23 +47,23 @@
    - `relative_xy`: click the stored fraction of the current window frame, with no verification. Record `resolved_by: "relative_xy"`.
    - If none succeeds or the step's `postcondition_ax_contains` fails afterward: heal with one model call (`resolved_by: "vlm"`, `source: "healed"`), then patch the skill.
 8. **Unexpected dialogs.** If a step's target is missing and the tree now contains a sheet, dialog or alert that was not there at compile time, healing asks the model how to dismiss it first, then retries the original step.
-9. **Storage.** SQLite at `${DEFTLY_DB_PATH:-data/deftly.db}`, created on demand. Tests use temporary files.
+9. **Storage.** SQLite at `${HANDIWORK_DB_PATH:-data/handiwork.db}`, created on demand. Tests use temporary files.
 10. **Dashboard.** `/dashboard` is a single self-contained HTML page (no build step, no CDN) showing connection state, the latest AX tree, the skill library, recent runs with token and time savings, and episodic memory.
 
 ## Model Providers
-Selected by `DEFTLY_VLM`: `mock` | `local` | `anthropic` | `openai` | `auto` (local if reachable, else the first cloud provider with a key). Read keys from the environment (load `agent-core/.env` with `python-dotenv` at startup). Never log a key.
+Selected by `HANDIWORK_VLM`: `mock` | `local` | `anthropic` | `openai` | `auto` (local if reachable, else the first cloud provider with a key). Read keys from the environment (load `agent-core/.env` with `python-dotenv` at startup). Never log a key.
 
 All providers implement one interface that takes text plus zero or more images and a JSON schema, and returns the parsed object plus telemetry.
 
 **`mock` (required, no network).** A deterministic provider for tests and dry runs. Given the prompt and the AX table (arm B) it picks the element whose label best matches the task's next keyword; given only a screenshot (arm A) it returns a fixed plausible point. It reports fake but non-zero token counts and a small simulated latency so downstream math is exercised. It must be good enough to drive a simple multi-step task to completion against a simulated daemon.
 
-**How the mock is told what to do.** eval-bench writes a script file shaped by `shared/schemas/mock_script.schema.json` (example: `shared/schemas/fixtures/mock_script_example.json`) and passes its path in `DEFTLY_MOCK_SCRIPT`. Every provider call receives, next to the rendered prompt and images, a structured `context` (`task_id`, `arm`, `purpose` of `next_action` / `heal` / `explain` / `extract_habit`, the count of steps already completed, the full observation including the AX tree, and for heals the failing step). Real providers ignore `context`. The mock uses it:
+**How the mock is told what to do.** eval-bench writes a script file shaped by `shared/schemas/mock_script.schema.json` (example: `shared/schemas/fixtures/mock_script_example.json`) and passes its path in `HANDIWORK_MOCK_SCRIPT`. Every provider call receives, next to the rendered prompt and images, a structured `context` (`task_id`, `arm`, `purpose` of `next_action` / `heal` / `explain` / `extract_habit`, the count of steps already completed, the full observation including the AX tree, and for heals the failing step). Real providers ignore `context`. The mock uses it:
 - If any `dismiss` target is present in the tree, click it first; that does not advance the script.
 - Otherwise take the next scripted step, find its target in the live tree (identifier, then title, then case-insensitive containment), and answer with the `ax_id` in arm B or the element's normalized center plus `click_noise_px` in arm A. After the last step, answer `done`.
 - For a heal, locate the failing step's target the same way.
 - With no script entry for a task, fall back to keyword matching between the prompt and element labels.
 
-**`anthropic`.** Use the official `anthropic` SDK (`anthropic.AsyncAnthropic()`), model from `DEFTLY_ANTHROPIC_MODEL`, default `claude-opus-5-5`. These shapes come from current documentation; do not substitute remembered ones:
+**`anthropic`.** Use the official `anthropic` SDK (`anthropic.AsyncAnthropic()`), model from `HANDIWORK_ANTHROPIC_MODEL`, default `claude-opus-5-5`. These shapes come from current documentation; do not substitute remembered ones:
 ```python
 import anthropic
 
@@ -98,11 +98,11 @@ usage = response.usage  # .input_tokens, .output_tokens
 - Catch errors most specific first: `anthropic.RateLimitError`, `anthropic.APIStatusError`, `anthropic.APIConnectionError` (timeouts are a subclass). Turn each into a failed call with telemetry, not an unhandled exception.
 - The `fallbacks` request shape has not been exercised from this repo yet. Isolate it in one function so it can be adjusted after the first live call.
 
-**`openai`.** Use the official `openai` SDK (`AsyncOpenAI`), model from `DEFTLY_OPENAI_MODEL` with **no default**. Read the installed package's own types and docstrings for the image-input and structured-output shapes instead of writing them from memory. Same 15 second timeout, same telemetry.
+**`openai`.** Use the official `openai` SDK (`AsyncOpenAI`), model from `HANDIWORK_OPENAI_MODEL` with **no default**. Read the installed package's own types and docstrings for the image-input and structured-output shapes instead of writing them from memory. Same 15 second timeout, same telemetry.
 
-**`local`.** OpenAI-compatible endpoint at `LOCAL_VLM_URL`, model from `DEFTLY_LOCAL_MODEL`, 8 second timeout. If unreachable, `auto` falls through to cloud.
+**`local`.** OpenAI-compatible endpoint at `LOCAL_VLM_URL`, model from `HANDIWORK_LOCAL_MODEL`, 8 second timeout. If unreachable, `auto` falls through to cloud.
 
-**Prices** live in `src/deftly_core/vlm/pricing.toml`, not in code. Seed it with (USD per million tokens, input / output, as of 2026-11-03): `claude-opus-5-5` 4.00 / 20.00, `claude-sonnet-5-5` 2.00 / 10.00, `claude-haiku-5-5` 0.10 / 0.50, `claude-fable-5-2` 8.00 / 40.00. Local and mock cost 0. An unknown model costs 0 and sets a `price_unknown` flag in telemetry rather than guessing.
+**Prices** live in `src/handiwork_core/vlm/pricing.toml`, not in code. Seed it with (USD per million tokens, input / output, as of 2026-11-03): `claude-opus-5-5` 4.00 / 20.00, `claude-sonnet-5-5` 2.00 / 10.00, `claude-haiku-5-5` 0.10 / 0.50, `claude-fable-5-2` 8.00 / 40.00. Local and mock cost 0. An unknown model costs 0 and sets a `price_unknown` flag in telemetry rather than guessing.
 
 ## Testing Requirements
 - Every module MUST have offline unit tests using recorded fixture payloads (`tests/fixtures/` containing sample macOS AX trees, synthetic PNG screenshots, and mocked VLM JSON responses). No test may touch the network or need a key.

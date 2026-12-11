@@ -3,9 +3,9 @@ import json
 import pytest
 from test_service import Daemon, receive, send
 
-from deftly_core.contracts import SCHEMAS, Envelope
-from deftly_core.mood import FRUSTRATED_OFF, FRUSTRATED_ON, StuckTracker, help_only
-from deftly_core.vlm.mock import MockProvider
+from handiwork_core.contracts import SCHEMAS, Envelope
+from handiwork_core.mood import FRUSTRATED_OFF, FRUSTRATED_ON, StuckTracker, help_only
+from handiwork_core.vlm.mock import MockProvider
 
 SECRET = "private-pressed-field-contents"
 EXAMPLE = next(
@@ -94,7 +94,7 @@ def test_help_only(prompt):
 @pytest.mark.parametrize("state", ["calm", "open", "ended"])
 def test_invoke_and_memory(client, observation, answer, monkeypatch, tmp_path, mode, prompt, state):
     path = tmp_path / "events.jsonl"
-    monkeypatch.setenv("DEFTLY_EVENT_LOG", str(path))
+    monkeypatch.setenv("HANDIWORK_EVENT_LOG", str(path))
     requests = []
     daemon = Daemon(observation)
 
@@ -226,8 +226,8 @@ def test_rest_does_not_use_stuck_prompts_and_remembers_task_overlap(
 
 
 def test_explain_disabled_hover_and_lost_memory(observation):
-    from deftly_core.grounding.prompting import render_request
-    from deftly_core.runner import HYBRID
+    from handiwork_core.grounding.prompting import render_request
+    from handiwork_core.runner import HYBRID
 
     tracker = StuckTracker()
     for now, (name, enabled) in enumerate(

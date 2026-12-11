@@ -1,6 +1,6 @@
 """Generate the mock-model script (shared/schemas/mock_script.schema.json) from the sandbox specs.
 
-The core's `mock` provider reads it from DEFTLY_MOCK_SCRIPT. Targets carry the canonical DOM id,
+The core's `mock` provider reads it from HANDIWORK_MOCK_SCRIPT. Targets carry the canonical DOM id,
 the canonical accessible name and the AX role, so the mock's documented matching rule (identifier,
 then title exact, then case-insensitive containment either way) still finds every target after a
 `renamed` or `renamed_id` drift; tests/test_drift.py proves that for every sandbox and drift type.

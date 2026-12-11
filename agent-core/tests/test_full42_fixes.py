@@ -7,11 +7,11 @@ from unittest.mock import AsyncMock
 import pytest
 from test_full35_replay import node
 
-from deftly_core.compiler import skill_executor
-from deftly_core.compiler.skill_compiler import ancestor_ids, named_by_identifier, selector_for
-from deftly_core.compiler.skill_executor import SkillExecutor
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target, move_for
+from handiwork_core.compiler import skill_executor
+from handiwork_core.compiler.skill_compiler import ancestor_ids, named_by_identifier, selector_for
+from handiwork_core.compiler.skill_executor import SkillExecutor
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target, move_for
 
 FRAME = {"x": 0, "y": 25, "w": 1280, "h": 775}
 SHEET = ["AXSheet", None, None]

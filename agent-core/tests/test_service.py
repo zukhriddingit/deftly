@@ -7,9 +7,9 @@ from uuid import uuid4
 
 import pytest
 
-from deftly_core.contracts import SCHEMAS, RunResult, validator
-from deftly_core.grounding.hybrid_grounder import element_at
-from deftly_core.runner import COMPILED, HYBRID, PURE
+from handiwork_core.contracts import SCHEMAS, RunResult, validator
+from handiwork_core.grounding.hybrid_grounder import element_at
+from handiwork_core.runner import COMPILED, HYBRID, PURE
 
 EXAMPLE = json.loads((SCHEMAS / "fixtures/run_examples.json").read_text())["run_request"] | {"run_id": None}
 
@@ -291,17 +291,17 @@ def test_replacing_daemon_cancels_old_run(client, observation):
     ("request_text", "typed"),
     [
         ("Create a new folder named qp_folder", "qp_folder"),
-        ("Create a new folder named deftly_reports", "deftly_reports"),
+        ("Create a new folder named handiwork_reports", "handiwork_reports"),
     ],
 )
 def test_prompt_bar_request_fills_a_matched_skills_parameter(client, observation, request_text, typed):
-    from deftly_core.compiler.skill_compiler import compile_recording
+    from handiwork_core.compiler.skill_compiler import compile_recording
 
     async def store():
         records = [
-            dict(action_type="type", seq=0, bundle_id=observation["bundle_id"], text="deftly_reports")
+            dict(action_type="type", seq=0, bundle_id=observation["bundle_id"], text="handiwork_reports")
         ]
-        skill, defaults = compile_recording("Create a new folder named deftly_reports", records)
+        skill, defaults = compile_recording("Create a new folder named handiwork_reports", records)
         client.app.state.service.store.save(skill, "make_folder", {"defaults": defaults})
 
     client.portal.call(store)
@@ -373,7 +373,7 @@ def test_dashboard_escapes_ui_text(client, observation):
 
 
 def test_stale_replies_time_out(client, observation, monkeypatch):
-    from deftly_core.ipc import Session
+    from handiwork_core.ipc import Session
 
     ask = Session.ask
 
@@ -433,8 +433,8 @@ async def test_session_requires_matching_ack_and_aborts(reason):
     import asyncio
     from unittest.mock import AsyncMock
 
-    from deftly_core.contracts import CoreError
-    from deftly_core.ipc import Session
+    from handiwork_core.contracts import CoreError
+    from handiwork_core.ipc import Session
 
     session = Session(AsyncMock())
     session.active_plan = "plan"
@@ -574,19 +574,19 @@ def test_final_ax_only_capture_without_postcondition(client, observation):
     "key,value", [("LOCAL", "0"), ("CLOUD", "NaN"), ("STEP_ACK", "-1"), ("CONFIRM", "bad")]
 )
 def test_invalid_startup_timeout(monkeypatch, key, value):
-    from deftly_core.main import Service
+    from handiwork_core.main import Service
 
-    monkeypatch.setenv(f"DEFTLY_{key}_TIMEOUT_S", value)
-    with pytest.raises(ValueError, match=f"DEFTLY_{key}_TIMEOUT_S"):
+    monkeypatch.setenv(f"HANDIWORK_{key}_TIMEOUT_S", value)
+    with pytest.raises(ValueError, match=f"HANDIWORK_{key}_TIMEOUT_S"):
         Service()
 
 
 def test_configured_timeouts(monkeypatch):
-    from deftly_core.ipc import Session
-    from deftly_core.main import Service
+    from handiwork_core.ipc import Session
+    from handiwork_core.main import Service
 
     for key, value in (("LOCAL", "1.5"), ("CLOUD", "2.5"), ("STEP_ACK", "0.25"), ("CONFIRM", "3.5")):
-        monkeypatch.setenv(f"DEFTLY_{key}_TIMEOUT_S", value)
+        monkeypatch.setenv(f"HANDIWORK_{key}_TIMEOUT_S", value)
     service = Service()
     try:
         assert service.router.provider("local").timeout == 1.5
@@ -602,7 +602,7 @@ def test_configured_timeouts(monkeypatch):
 def test_pure_cloud_transport_requests_only_window(client, observation):
     from unittest.mock import AsyncMock
 
-    from deftly_core.vlm.provider import Reply
+    from handiwork_core.vlm.provider import Reply
 
     router = client.app.state.service.router
     router.mode = "openai"
@@ -621,7 +621,7 @@ def test_pure_cloud_transport_requests_only_window(client, observation):
 
 
 def test_type_after_tab_rechecks_for_dialogs(client, observation):
-    from deftly_core.compiler.skill_compiler import compile_recording
+    from handiwork_core.compiler.skill_compiler import compile_recording
 
     task = EXAMPLE["task_id"]
 
@@ -649,7 +649,7 @@ def test_type_after_tab_rechecks_for_dialogs(client, observation):
 def test_replayed_return_is_judged_on_a_fresh_tree(client, observation):
     """A saved Return after typing must not be marked destructive just because the core's view
     was cleared after the previous step; it looks again first."""
-    from deftly_core.compiler.skill_compiler import compile_recording
+    from handiwork_core.compiler.skill_compiler import compile_recording
 
     task = EXAMPLE["task_id"]
 
@@ -687,7 +687,7 @@ def test_replayed_return_is_judged_on_a_fresh_tree(client, observation):
 def test_startup_deadlines_stop_unanswered_requests(phase, monkeypatch, observation):
     from conftest import local_client
 
-    monkeypatch.setenv(f"DEFTLY_{phase.upper()}_TIMEOUT_S", "0.12")
+    monkeypatch.setenv(f"HANDIWORK_{phase.upper()}_TIMEOUT_S", "0.12")
     daemon = Daemon(observation)
     stop = "flight_path_preview" if phase == "confirm" else "execute_step"
     expected = "USER_CONFIRM_PLAN" if phase == "confirm" else "EXECUTION_RESULT"
@@ -703,7 +703,7 @@ def test_startup_deadlines_stop_unanswered_requests(phase, monkeypatch, observat
 
 
 def test_unknown_price_reaches_run_telemetry(client, observation):
-    from deftly_core.vlm.provider import Reply, Usage
+    from handiwork_core.vlm.provider import Reply, Usage
 
     router = client.app.state.service.router
 
@@ -914,9 +914,9 @@ def test_observe_diagnostic(client, observation):
 
 @pytest.mark.parametrize("name,value", [("DEPTH", "0"), ("NODES", "-8"), ("NODES", "1.5")])
 def test_invalid_ax_limits(monkeypatch, name, value):
-    from deftly_core.main import Service
+    from handiwork_core.main import Service
 
-    monkeypatch.setenv("DEFTLY_AX_MAX_" + name, value)
+    monkeypatch.setenv("HANDIWORK_AX_MAX_" + name, value)
     with pytest.raises(ValueError, match="positive integer"):
         Service()
 
@@ -924,8 +924,8 @@ def test_invalid_ax_limits(monkeypatch, name, value):
 def test_configured_ax_limits(monkeypatch):
     from conftest import local_client
 
-    monkeypatch.setenv("DEFTLY_AX_MAX_DEPTH", "62")
-    monkeypatch.setenv("DEFTLY_AX_MAX_NODES", "2500")
+    monkeypatch.setenv("HANDIWORK_AX_MAX_DEPTH", "62")
+    monkeypatch.setenv("HANDIWORK_AX_MAX_NODES", "2500")
     with local_client() as c, c.websocket_connect("/ws") as ws, ThreadPoolExecutor() as pool:
         job = pool.submit(c.post, "/api/observe")
         req = receive(ws)
@@ -1079,7 +1079,7 @@ def test_blank_visual_anchor_cannot_override_conflicting_ax_context(client, obse
 def test_repeat_verified_without_dispatch(
     client, observation, monkeypatch, tmp_path, hash_available, goal_achieved
 ):
-    from deftly_core.vlm.mock import MockProvider
+    from handiwork_core.vlm.mock import MockProvider
 
     class FixedPage(Daemon):
         def respond(self, ws, env):
@@ -1120,7 +1120,7 @@ def test_repeat_verified_without_dispatch(
 
     monkeypatch.setattr(MockProvider, "complete", scripted)
     event_log = tmp_path / "progress.jsonl"
-    monkeypatch.setenv("DEFTLY_EVENT_LOG", str(event_log))
+    monkeypatch.setenv("HANDIWORK_EVENT_LOG", str(event_log))
     expected = 2 if hash_available else 3
     with client.websocket_connect("/ws") as ws:
         result = d.run(client, ws, max_steps=expected)
@@ -1149,7 +1149,7 @@ def test_repeat_verified_without_dispatch(
 
 
 def test_guide_instructions_are_words_not_action_names():
-    from deftly_core.main import guide_instruction
+    from handiwork_core.main import guide_instruction
 
     assert guide_instruction({"action": "click", "label": "File"}) == "Click File"
     assert guide_instruction({"action": "type", "label": None, "text": "qp_folder"}) == "Type “qp_folder”"
@@ -1279,7 +1279,7 @@ def test_replay_refocuses_on_refusal_once(client, observation, refusals):
 @pytest.mark.parametrize("arm", [PURE, HYBRID, COMPILED])
 @pytest.mark.parametrize("refusals", [1, 2])
 def test_model_refocus_history_and_bound(client, observation, monkeypatch, arm, refusals):
-    from deftly_core.vlm.mock import MockProvider
+    from handiwork_core.vlm.mock import MockProvider
 
     d = RefusingTypingDaemon(observation)
     d.refusals = refusals
@@ -1354,7 +1354,7 @@ def test_legacy_export_miss_then_duplicate_click(client, observation):
 def test_runtime_return_refusal_requests_space_once(client, observation, confirmation, monkeypatch):
     from dataclasses import replace
 
-    from deftly_core.compiler.skill_compiler import compile_recording
+    from handiwork_core.compiler.skill_compiler import compile_recording
 
     task = EXAMPLE["task_id"]
 

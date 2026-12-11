@@ -162,7 +162,7 @@ def test_a_separate_profile_starts_the_browser_binary_and_never_uses_open():
     ran, spawned = [], []
     mac = MacOS(
         run=lambda c: ran.append(c) or "",
-        profile_dir="/tmp/deftly-profile",
+        profile_dir="/tmp/handiwork-profile",
         window=(40, 40, 1280, 900),
         spawn=spawned.append,
     )
@@ -171,7 +171,7 @@ def test_a_separate_profile_starts_the_browser_binary_and_never_uses_open():
     assert ran == []
     first, second = spawned
     assert first[0] == "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-    assert "--user-data-dir=/tmp/deftly-profile" in first
+    assert "--user-data-dir=/tmp/handiwork-profile" in first
     assert "--window-size=1280,900" in first and "--window-position=40,40" in first
     assert "--no-first-run" in first and "--new-window" in first
     assert first[-1].endswith("run=r")

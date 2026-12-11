@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate JSON against the Deftly schemas.
+"""Validate JSON against the Handiwork schemas.
 
 Usage (from the repo root):
   uv run --project agent-core python shared/schemas/validate.py              # all bundled fixtures
@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 HERE = Path(__file__).resolve().parent
-BASE = "https://deftly.local/schemas/"
+BASE = "https://handiwork.local/schemas/"
 
 
 def _load(name: str) -> dict:

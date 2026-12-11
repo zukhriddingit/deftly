@@ -1,6 +1,6 @@
 """A small fake agent-core for testing the harness without agent-core.
 
-It is NOT Deftly. It implements just enough of the contract to drive the harness end to end:
+It is NOT Handiwork. It implements just enough of the contract to drive the harness end to end:
   GET    /health        run.schema.json#/$defs/health
   POST   /api/run       run_request -> run_result (the request is validated; run_id is echoed;
                         persist_heal=false leaves the stored skill untouched)
@@ -8,8 +8,8 @@ It is NOT Deftly. It implements just enough of the contract to drive the harness
   POST   /api/observe   observation summary like agent-core's (503 without a daemon)
   WS     /ws            the core side of ipc.schema.json (observe_request, flight_path_preview, execute_step)
 on one port, like the real FastAPI core, and it reads the same environment variables:
-DEFTLY_PORT, DEFTLY_MOCK_SCRIPT, DEFTLY_DB_PATH (a JSON file of compiled skills here), and
-DEFTLY_API_TOKEN: every route but GET /health needs the token header, including the /ws upgrade.
+HANDIWORK_PORT, HANDIWORK_MOCK_SCRIPT, HANDIWORK_DB_PATH (a JSON file of compiled skills here), and
+HANDIWORK_API_TOKEN: every route but GET /health needs the token header, including the /ws upgrade.
 
 Its "model" follows the mock-provider rules in agent-core/CLAUDE.md (dismiss targets first, then
 the next scripted step, matched by identifier / title / containment). Arm C compiles the trace into
@@ -24,7 +24,7 @@ run_result that breaks run.schema.json (negative vlm_calls, an unknown field). F
 returns its own run id instead of the request's. FAKE_CORE_OBSERVE_FRAMES=1 adds `frame` to the
 /api/observe interactive sample (the shape proposed in eval-bench/SCHEMA_REQUESTS.md #8).
 
-    python tests/fake_core.py            # uses DEFTLY_PORT (default 18420)
+    python tests/fake_core.py            # uses HANDIWORK_PORT (default 18420)
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def _validator(ref: str) -> Draft202012Validator:
     for name in ("ipc.schema.json", "skill.schema.json", "run.schema.json", "mock_script.schema.json"):
         doc = json.loads((SCHEMAS / name).read_text())
         reg = reg.with_resource(doc["$id"], Resource.from_contents(doc))
-    return Draft202012Validator({"$ref": "https://deftly.local/schemas/" + ref}, registry=reg)
+    return Draft202012Validator({"$ref": "https://handiwork.local/schemas/" + ref}, registry=reg)
 
 
 RUN_REQUEST = _validator("run.schema.json#/$defs/run_request")
@@ -218,7 +218,7 @@ class FakeCore:
             self.skills = json.loads(db_path.read_text())
         self.server: asyncio.base_events.Server | None = None
         self.run_lock = asyncio.Lock()
-        self.token = os.environ.get("DEFTLY_API_TOKEN") or None
+        self.token = os.environ.get("HANDIWORK_API_TOKEN") or None
 
     # ----- server ------------------------------------------------------------------------
     async def start(self, host: str = "127.0.0.1", port: int = 0) -> int:
@@ -244,7 +244,7 @@ class FakeCore:
         }
         path = target.partition("?")[0]
         if not (method == "GET" and path == "/health"):
-            given = headers.get("x-deftly-token", "")
+            given = headers.get("x-handiwork-token", "")
             if not self.token or not hmac.compare_digest(given.encode(), self.token.encode()):
                 writer.write(b"HTTP/1.1 401 X\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
                 with contextlib.suppress(ConnectionError):
@@ -827,9 +827,9 @@ class FakeCore:
 
 
 async def serve_forever() -> None:
-    script_path = os.environ.get("DEFTLY_MOCK_SCRIPT")
+    script_path = os.environ.get("HANDIWORK_MOCK_SCRIPT")
     script = json.loads(Path(script_path).read_text()) if script_path else {"tasks": {}}
-    db = os.environ.get("DEFTLY_DB_PATH")
+    db = os.environ.get("HANDIWORK_DB_PATH")
     core = FakeCore(
         script,
         Path(db) if db else None,
@@ -837,7 +837,7 @@ async def serve_forever() -> None:
         price_in=float(os.environ.get("FAKE_CORE_PRICE_IN", "4.0")),
         price_out=float(os.environ.get("FAKE_CORE_PRICE_OUT", "20.0")),
     )
-    port = await core.start("127.0.0.1", int(os.environ.get("DEFTLY_PORT", "18420")))
+    port = await core.start("127.0.0.1", int(os.environ.get("HANDIWORK_PORT", "18420")))
     print(f"fake core on 127.0.0.1:{port}", flush=True)
     await asyncio.Event().wait()
 

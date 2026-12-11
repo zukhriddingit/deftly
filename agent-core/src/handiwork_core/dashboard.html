@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handiwork · Replay monitor</title>
+<style>
+:root{color-scheme:dark;font:18px/1.45 system-ui,-apple-system,sans-serif;background:#10151b;color:#f5f6f8}
+*{box-sizing:border-box}body{max-width:1680px;margin:auto;padding:clamp(16px,3vw,48px)}
+h1{font-size:clamp(2rem,4vw,3.6rem);margin:0}h2{margin:1.8rem 0 .5rem}p{margin:.4rem 0;color:#c9d4dc}
+#metrics,.library{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:1px;background:#40505c}
+article{background:#19232c;padding:1rem}strong{display:block;font-size:1.65rem;color:#94edd3}
+.scroll,pre{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:.7rem;text-align:left;border-bottom:1px solid #41505c}th,small{color:#c4ccd6}
+.library{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}h3{margin:0}li{margin:.5rem 0}
+details{margin-top:1rem;border-top:1px solid #40505c;padding:1rem 0}summary{cursor:pointer;font-weight:650}
+pre{font-size:.9rem;max-height:45vh}#status{min-height:1.45em}
+</style></head><body>
+<h1>Handiwork replay monitor</h1><p id="status" role="status">Connecting…</p><section id="metrics" aria-label="System and replay totals"></section>
+<p>Replay savings use the previous successful hybrid or cold run for the same app and task.</p>
+<h2>Recent runs</h2><div class="scroll"><table><thead><tr><th>Task</th><th>Arm</th><th>Result</th><th>Steps</th><th>Model calls</th><th>Tokens</th><th>Duration</th><th>Cost</th><th>Step resolution</th></tr></thead><tbody id="runs"></tbody></table></div>
+<h2>Compiled skills</h2><section id="skills" class="library"></section>
+<details><summary>Latest accessibility tree</summary><pre id="tree"></pre></details>
+<details><summary>Episodic memory</summary><pre id="memory"></pre></details>
+<script>
+const byId = id => document.getElementById(id);
+// Read #token=… by hand: URLSearchParams turns a '+' in a custom token into a space.
+const tokenPart = location.hash.slice(1).split('&').find(p => p.startsWith('token='));
+let fragmentToken = null;
+try { fragmentToken = tokenPart ? decodeURIComponent(tokenPart.slice(6)) : null; } catch (e) {}
+// Scrub the address bar every time, so an old ?token= link does not stay in it either.
+history.replaceState(null, '', location.pathname);
+if (fragmentToken) sessionStorage.setItem('handiwork-token', fragmentToken);
+const token = sessionStorage.getItem('handiwork-token');
+const auth = token ? {'X-Handiwork-Token': token} : {};
+function el(tag, value) {
+  const node = document.createElement(tag);
+  if (value != null) node.textContent = value;
+  return node;
+}
+const format = n => Math.round(n).toLocaleString();
+const permission = v => v == null ? 'Unknown' : v ? 'Granted' : 'Denied';
+const arms = {arm_a_pure_vlm:'A · Vision',arm_b_hybrid_ax_vlm:'B · Hybrid',arm_c_compiled_self_heal:'C · Skill'};
+function render(d) {
+  const metrics = [['Daemon', d.connected?'Connected':'Disconnected'],['Accessibility',permission(d.ax_trusted)],
+    ['Screen Recording',permission(d.screen_capture_ok)],['Compiled skills',d.skill_count],
+    ['Model calls avoided',format(d.savings.calls_avoided)],['Tokens saved',format(d.savings.tokens_saved)],
+    ['Time saved',format(d.savings.ms_saved)+' ms']];
+  byId('metrics').replaceChildren(...metrics.map(([label,value]) => {
+    const card=el('article'); card.append(el('small',label),el('strong',value)); return card;
+  }));
+  byId('runs').replaceChildren(...d.runs.map(r => {
+    const t=r.telemetry, row=el('tr');
+    const signals=r.skill_id && !r.compiled ? r.steps.map(s=>s.step_id+' · '+(s.resolved_by || s.action)).join(', ') : '—';
+    for(const value of [r.task_id,arms[r.arm],r.error || 'Completed',r.steps.length,t.vlm_calls,
+        format(t.input_tokens+t.output_tokens),format(t.total_latency_ms)+' ms',
+        (t.price_unknown || r.price_unknown)?'Unknown rate':'$'+t.cost_usd.toFixed(5),signals]) row.append(el('td',value));
+    return row;
+  }));
+  byId('skills').replaceChildren(...d.skills.map(s => {
+    const card=el('article'), list=el('ol');
+    card.append(el('h3',s.name),el('small','Version '+s.version+' · '+s.heals+' repairs'),list);
+    for(const step of s.steps) list.append(el('li',[step.action,step.label,step.signals.join(' / ')].filter(Boolean).join(' · ')));
+    return card;
+  }));
+  byId('tree').textContent=JSON.stringify(d.ax_tree,null,2);
+  byId('memory').textContent=JSON.stringify(d.memory,null,2);
+}
+async function refresh() {
+  try {
+    const response=await fetch('/api/dashboard',{cache:'no-store',signal:AbortSignal.timeout(5000),headers:auth});
+    if (!response.ok) throw new Error();
+    render(await response.json());
+    byId('status').textContent='Updated '+new Date().toLocaleTimeString();
+  } catch { byId('status').textContent='Refresh failed · retrying'; }
+  finally { setTimeout(refresh,2000); }
+}
+refresh();
+</script></body></html>

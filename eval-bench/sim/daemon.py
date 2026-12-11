@@ -49,7 +49,7 @@ from harness.schemas import ipc_problems
 from sim import render
 from sim.render import SimScreen
 
-log = logging.getLogger("deftly.sim")
+log = logging.getLogger("handiwork.sim")
 
 DAEMON_VERSION = "sim-0.1.0"
 CONFIRM_POLICIES = ("space", "esc", "timeout")
@@ -522,7 +522,7 @@ class SimDaemon:
         backoff = 0.05
         while not self._stopping:
             try:
-                headers = {"x-deftly-token": self.token} if self.token else {}
+                headers = {"x-handiwork-token": self.token} if self.token else {}
                 async with connect(
                     self.ws_url, additional_headers=headers, max_size=None, open_timeout=5, ping_interval=None
                 ) as ws:

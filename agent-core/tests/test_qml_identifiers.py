@@ -4,8 +4,8 @@ a selector stored with one by an older build must not match or vouch for a contr
 
 from test_full35_replay import node
 
-from deftly_core.compiler.skill_executor import field_identity, match_ax, repair_identity
-from deftly_core.grounding.hybrid_grounder import selector_candidates, stable_identifier
+from handiwork_core.compiler.skill_executor import field_identity, match_ax, repair_identity
+from handiwork_core.grounding.hybrid_grounder import selector_candidates, stable_identifier
 
 WINDOW = {"x": 0, "y": 30, "w": 1024, "h": 680}
 
@@ -59,9 +59,9 @@ def test_a_replay_types_into_the_qml_field_it_just_clicked():
 
     import pytest
 
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
 
     window = node(0, "AXWindow", (0, 30, 1024, 680), title="Untitled - Automatic - Shotcut")
     window["focused"] = True  # Shotcut names its window as focused

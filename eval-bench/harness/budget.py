@@ -8,7 +8,7 @@ from harness.paths import AGENT_CORE_DIR
 
 @cache
 def model_rates():
-    with (AGENT_CORE_DIR / "src/deftly_core/vlm/pricing.toml").open("rb") as pricing:
+    with (AGENT_CORE_DIR / "src/handiwork_core/vlm/pricing.toml").open("rb") as pricing:
         return tomllib.load(pricing)["models"]
 
 

@@ -3,15 +3,15 @@ import stat
 
 import pytest
 
-from deftly_core import paths
+from handiwork_core import paths
 
 
 @pytest.fixture
 def env(tmp_path):
     return {
-        "DEFTLY_CONFIG_DIR": str(tmp_path / "config" / "deftly"),
-        "DEFTLY_DATA_DIR": str(tmp_path / "data"),
-        "DEFTLY_LOGS_DIR": str(tmp_path / "logs"),
+        "HANDIWORK_CONFIG_DIR": str(tmp_path / "config" / "handiwork"),
+        "HANDIWORK_DATA_DIR": str(tmp_path / "data"),
+        "HANDIWORK_LOGS_DIR": str(tmp_path / "logs"),
     }
 
 
@@ -20,17 +20,17 @@ def mode(path):
 
 
 def test_locations_follow_the_overrides(env, tmp_path):
-    assert paths.token_file(env) == tmp_path / "config" / "deftly" / "token"
-    assert paths.core_env_file(env) == tmp_path / "config" / "deftly" / "core.env"
-    assert paths.default_db(env) == tmp_path / "data" / "deftly.db"
+    assert paths.token_file(env) == tmp_path / "config" / "handiwork" / "token"
+    assert paths.core_env_file(env) == tmp_path / "config" / "handiwork" / "core.env"
+    assert paths.default_db(env) == tmp_path / "data" / "handiwork.db"
     assert paths.logs_dir(env) == tmp_path / "logs"
 
 
 def test_defaults_are_the_documented_places():
     home = os.path.expanduser("~")
-    assert str(paths.config_dir({})) == f"{home}/.config/deftly"
-    assert str(paths.data_dir({})) == f"{home}/Library/Application Support/Deftly"
-    assert str(paths.logs_dir({})) == f"{home}/Library/Logs/Deftly"
+    assert str(paths.config_dir({})) == f"{home}/.config/handiwork"
+    assert str(paths.data_dir({})) == f"{home}/Library/Application Support/Handiwork"
+    assert str(paths.logs_dir({})) == f"{home}/Library/Logs/Handiwork"
 
 
 def test_a_missing_token_is_created_private_and_then_reused(env):
@@ -49,7 +49,7 @@ def test_an_existing_token_is_never_replaced(env):
 
 
 def test_a_token_in_the_environment_wins_and_is_never_written(env):
-    env = env | {"DEFTLY_API_TOKEN": "from-env"}
+    env = env | {"HANDIWORK_API_TOKEN": "from-env"}
     assert paths.ensure_token(env) == "from-env"
     assert not paths.token_file(env).exists()
 
@@ -60,7 +60,7 @@ def test_an_empty_token_file_does_not_count(env):
 
 
 def test_write_private_replaces_atomically_and_tightens_the_folder(env, tmp_path):
-    folder = tmp_path / "config" / "deftly"
+    folder = tmp_path / "config" / "handiwork"
     folder.mkdir(parents=True)
     folder.chmod(0o755)
     target = paths.write_private(folder / "core.env", "A=1\n")

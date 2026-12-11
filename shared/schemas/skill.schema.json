@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://deftly.local/schemas/skill.schema.json",
-  "title": "Deftly compiled skill",
+  "$id": "https://handiwork.local/schemas/skill.schema.json",
+  "title": "Handiwork compiled skill",
   "description": "A versioned, replayable sequence of UI actions bound to accessibility selectors and visual anchors. Stored as JSON in the agent-core SQLite `skills` table.",
   "type": "object",
   "required": ["skill_id", "version", "bundle_id", "intent_triggers", "parameters", "steps", "stats"],

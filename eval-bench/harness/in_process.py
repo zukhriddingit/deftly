@@ -55,7 +55,7 @@ async def attach_sim(app, sim, token):
         type="websocket",
         path="/ws",
         raw_path=b"/ws",
-        headers=[(b"host", b"127.0.0.1:18420"), (b"x-deftly-token", token.encode())],
+        headers=[(b"host", b"127.0.0.1:18420"), (b"x-handiwork-token", token.encode())],
         query_string=b"",
         scheme="ws",
         subprotocols=[],
@@ -90,15 +90,15 @@ async def setup(runner, core_factory=None):
     stack.enter_context(
         patch.dict(
             os.environ,
-            DEFTLY_API_TOKEN=runner.api_token,
-            DEFTLY_PORT="18420",
-            DEFTLY_VLM="mock",
+            HANDIWORK_API_TOKEN=runner.api_token,
+            HANDIWORK_PORT="18420",
+            HANDIWORK_VLM="mock",
             ANTHROPIC_API_KEY="",
             OPENAI_API_KEY="",
-            DEFTLY_DB_PATH=str(runner.tmpdir / f"core-{runner.totals.core_starts}.db"),
-            DEFTLY_MEMORY="off",
-            DEFTLY_BENCHMARK_DB="1",
-            DEFTLY_MOCK_SCRIPT=str(runner.mock_script_path),
+            HANDIWORK_DB_PATH=str(runner.tmpdir / f"core-{runner.totals.core_starts}.db"),
+            HANDIWORK_MEMORY="off",
+            HANDIWORK_BENCHMARK_DB="1",
+            HANDIWORK_MOCK_SCRIPT=str(runner.mock_script_path),
         )
     )
     sandbox = SandboxTransport()
@@ -124,7 +124,7 @@ async def setup(runner, core_factory=None):
         # The eval environment intentionally does not install model SDKs. The core has its own uv environment.
         packages = next((AGENT_CORE_DIR / ".venv/lib").glob("python*/site-packages"))
         site.addsitedir(str(packages))
-        from deftly_core.main import create_app
+        from handiwork_core.main import create_app
 
         app = create_app()
         await stack.enter_async_context(app.router.lifespan_context(app))

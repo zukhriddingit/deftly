@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from test_service import Daemon
 
-from deftly_core.grounding.hybrid_grounder import center, table
-from deftly_core.vlm.mock import MockProvider
+from handiwork_core.grounding.hybrid_grounder import center, table
+from handiwork_core.vlm.mock import MockProvider
 
 TREES = json.loads((Path(__file__).parent / "fixtures/chrome-settings-reveal.json").read_text())
 ASK = "Ask where to save each file before downloading"
@@ -94,8 +94,8 @@ class Chrome(Daemon):
 def chrome(client, observation, monkeypatch, answer, tmp_path):
     daemon = Chrome(observation)
     daemon.log = tmp_path / "events.jsonl"
-    monkeypatch.setenv("DEFTLY_EVENT_LOG", str(daemon.log))
-    monkeypatch.setenv("DEFTLY_MEMORY", "off")
+    monkeypatch.setenv("HANDIWORK_EVENT_LOG", str(daemon.log))
+    monkeypatch.setenv("HANDIWORK_MEMORY", "off")
 
     async def complete(provider, request, model, usage):
         ctx = request.context

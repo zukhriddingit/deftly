@@ -5,38 +5,42 @@ import sys
 
 import pytest
 
-from deftly_core import cli, paths
-from deftly_core.contracts import RunRequest
+from handiwork_core import cli, paths
+from handiwork_core.contracts import RunRequest
 
 
 @pytest.fixture
 def env(tmp_path):
     return {
-        "DEFTLY_CONFIG_DIR": str(tmp_path / "config"),
-        "DEFTLY_DATA_DIR": str(tmp_path / "data"),
-        "DEFTLY_LOGS_DIR": str(tmp_path / "logs"),
-        "DEFTLY_APP": str(tmp_path / "Applications" / "Deftly.app"),
+        "HANDIWORK_CONFIG_DIR": str(tmp_path / "config"),
+        "HANDIWORK_DATA_DIR": str(tmp_path / "data"),
+        "HANDIWORK_LOGS_DIR": str(tmp_path / "logs"),
+        "HANDIWORK_APP": str(tmp_path / "Applications" / "Handiwork.app"),
     }
 
 
 def test_settings_updates_keep_other_lines_and_stay_private(env):
     file = paths.core_env_file(env)
-    paths.write_private(file, "# mine\nDEFTLY_PORT=18500\nANTHROPIC_API_KEY=old\nLOCAL_VLM_URL=http://x\n")
-    cli.update_env_file(file, {"ANTHROPIC_API_KEY": "new", "LOCAL_VLM_URL": None, "DEFTLY_VLM": "anthropic"})
-    assert file.read_text() == "# mine\nDEFTLY_PORT=18500\nANTHROPIC_API_KEY=new\nDEFTLY_VLM=anthropic\n"
+    paths.write_private(file, "# mine\nHANDIWORK_PORT=18500\nANTHROPIC_API_KEY=old\nLOCAL_VLM_URL=http://x\n")
+    cli.update_env_file(
+        file, {"ANTHROPIC_API_KEY": "new", "LOCAL_VLM_URL": None, "HANDIWORK_VLM": "anthropic"}
+    )
+    assert file.read_text() == (
+        "# mine\nHANDIWORK_PORT=18500\nANTHROPIC_API_KEY=new\nHANDIWORK_VLM=anthropic\n"
+    )
     assert stat.S_IMODE(os.stat(file).st_mode) == 0o600
     assert cli.read_env_file(file) == {
-        "DEFTLY_PORT": "18500",
+        "HANDIWORK_PORT": "18500",
         "ANTHROPIC_API_KEY": "new",
-        "DEFTLY_VLM": "anthropic",
+        "HANDIWORK_VLM": "anthropic",
     }
 
 
 def test_a_new_settings_file_gets_a_header(env):
     file = paths.core_env_file(env)
-    cli.update_env_file(file, {"DEFTLY_VLM": "none"})
+    cli.update_env_file(file, {"HANDIWORK_VLM": "none"})
     lines = file.read_text().splitlines()
-    assert lines[0].startswith("#") and lines[1:] == ["DEFTLY_VLM=none"]
+    assert lines[0].startswith("#") and lines[1:] == ["HANDIWORK_VLM=none"]
 
 
 def test_reading_settings_tolerates_quotes_exports_and_junk(tmp_path):
@@ -49,11 +53,11 @@ def test_reading_settings_tolerates_quotes_exports_and_junk(tmp_path):
 @pytest.mark.parametrize(
     ("values", "summary"),
     [
-        ({"DEFTLY_VLM": "anthropic", "ANTHROPIC_API_KEY": "k"}, "Anthropic, claude-haiku-5-5"),
+        ({"HANDIWORK_VLM": "anthropic", "ANTHROPIC_API_KEY": "k"}, "Anthropic, claude-haiku-5-5"),
         ({"ANTHROPIC_API_KEY": "k"}, "Anthropic, claude-haiku-5-5"),
-        ({"DEFTLY_VLM": "openai", "DEFTLY_OPENAI_MODEL": "m"}, "OpenAI, m"),
+        ({"HANDIWORK_VLM": "openai", "HANDIWORK_OPENAI_MODEL": "m"}, "OpenAI, m"),
         ({"LOCAL_VLM_URL": "http://h:1/v1"}, "local server at http://h:1/v1"),
-        ({"DEFTLY_VLM": "none", "ANTHROPIC_API_KEY": "k"}, "none (replays learned tasks only)"),
+        ({"HANDIWORK_VLM": "none", "ANTHROPIC_API_KEY": "k"}, "none (replays learned tasks only)"),
         ({}, "none (replays learned tasks only)"),
     ],
 )
@@ -64,8 +68,8 @@ def test_the_model_summary_names_the_choice_and_never_a_key(values, summary):
 
 def test_the_core_runs_from_this_python_and_logs_to_the_logs_folder(env):
     plist = cli.core_plist(at_login=True, env=env)
-    assert plist["Label"] == "io.github.zukhriddingit.deftly.core"
-    assert plist["ProgramArguments"] == [sys.executable, "-m", "deftly_core"]
+    assert plist["Label"] == "io.github.zukhriddingit.handiwork.core"
+    assert plist["ProgramArguments"] == [sys.executable, "-m", "handiwork_core"]
     assert plist["RunAtLoad"] is True
     assert plist["KeepAlive"] == {"SuccessfulExit": False}
     assert plist["StandardErrorPath"].endswith("logs/core.log")
@@ -75,30 +79,30 @@ def test_the_core_runs_from_this_python_and_logs_to_the_logs_folder(env):
 
 def test_the_app_starts_at_login_through_open(env):
     plist = cli.app_plist(env)
-    assert plist["ProgramArguments"][:4] == ["/usr/bin/open", "-g", "-a", env["DEFTLY_APP"]]
+    assert plist["ProgramArguments"][:4] == ["/usr/bin/open", "-g", "-a", env["HANDIWORK_APP"]]
     assert plist["LimitLoadToSessionType"] == "Aqua"
 
 
 def test_the_bundle_id_comes_from_the_installed_app(env):
-    assert cli.bundle_id(env) == "io.github.zukhriddingit.deftly"
+    assert cli.bundle_id(env) == "io.github.zukhriddingit.handiwork"
     contents = cli.app_path(env) / "Contents"
     contents.mkdir(parents=True)
     with open(contents / "Info.plist", "wb") as handle:
-        plistlib.dump({"CFBundleIdentifier": "io.example.deftly"}, handle)
-    assert cli.bundle_id(env) == "io.example.deftly"
-    assert cli.core_label(env) == "io.example.deftly.core"
+        plistlib.dump({"CFBundleIdentifier": "io.example.handiwork"}, handle)
+    assert cli.bundle_id(env) == "io.example.handiwork"
+    assert cli.core_label(env) == "io.example.handiwork.core"
 
 
 def test_the_port_comes_from_the_environment_then_the_settings_file(env):
     assert cli.core_url(env) == "http://127.0.0.1:18420"
-    paths.write_private(paths.core_env_file(env), "DEFTLY_PORT=18501\n")
+    paths.write_private(paths.core_env_file(env), "HANDIWORK_PORT=18501\n")
     assert cli.core_url(env) == "http://127.0.0.1:18501"
-    assert cli.core_url(env | {"DEFTLY_PORT": "18502"}) == "http://127.0.0.1:18502"
+    assert cli.core_url(env | {"HANDIWORK_PORT": "18502"}) == "http://127.0.0.1:18502"
 
 
 def test_status_says_what_to_do_when_nothing_runs():
     assert cli.status_lines(None, False, "none") == [
-        "Core              not running (start it with `deftly start`)"
+        "Core              not running (start it with `handiwork start`)"
     ]
 
 
@@ -121,29 +125,30 @@ def test_status_reports_permissions_model_and_autopilot():
 
 
 def test_connecting_installs_the_plugin_from_the_given_source():
-    assert cli.connect_commands("claude", "/src/deftly") == [
-        ["claude", "plugin", "marketplace", "add", "/src/deftly"],
-        ["claude", "plugin", "install", "deftly@deftly"],
+    assert cli.connect_commands("claude", "/src/handiwork") == [
+        ["claude", "plugin", "marketplace", "add", "/src/handiwork"],
+        ["claude", "plugin", "install", "handiwork@handiwork"],
     ]
-    assert cli.connect_commands("codex", "owner/deftly")[1] == ["codex", "plugin", "add", "deftly@deftly"]
+    codex_install = cli.connect_commands("codex", "owner/handiwork")[1]
+    assert codex_install == ["codex", "plugin", "add", "handiwork@handiwork"]
     with pytest.raises(ValueError):
         cli.connect_commands("cursor", "x")
 
 
 def test_the_printed_mcp_config_points_at_the_plugin_server_and_holds_no_token(env):
     paths.write_private(paths.token_file(env), "secret-token\n")
-    config = cli.mcp_config("/src/deftly")
-    server = config["mcpServers"]["deftly"]
-    assert server["args"][-3:] == ["--project", "/src/deftly/plugins/deftly/server", "deftly-mcp"]
+    config = cli.mcp_config("/src/handiwork")
+    server = config["mcpServers"]["handiwork"]
+    assert server["args"][-3:] == ["--project", "/src/handiwork/plugins/handiwork/server", "handiwork-mcp"]
     assert "secret-token" not in repr(config)
 
 
 def test_the_source_is_the_recorded_checkout_only_if_it_has_the_plugin(env, tmp_path):
     assert cli.source_dir(env) is None
-    checkout = tmp_path / "deftly"
+    checkout = tmp_path / "handiwork"
     paths.write_private(paths.config_dir(env) / "source", f"{checkout}\n")
     assert cli.source_dir(env) is None
-    (checkout / "plugins" / "deftly").mkdir(parents=True)
+    (checkout / "plugins" / "handiwork").mkdir(parents=True)
     assert cli.source_dir(env) == checkout
 
 
@@ -159,7 +164,7 @@ def test_requests_send_the_token_header_and_explain_an_unreachable_core(env, mon
     monkeypatch.setattr(cli.urllib.request, "urlopen", fake_urlopen)
     with pytest.raises(cli.CoreError, match="not reachable at http://127.0.0.1:18420"):
         cli.request("GET", "/api/skills", env)
-    assert seen["headers"]["x-deftly-token"] == "t0k"
+    assert seen["headers"]["x-handiwork-token"] == "t0k"
     assert "t0k" not in seen["url"]
 
 
@@ -309,7 +314,7 @@ def test_record_needs_a_name_to_start_and_says_how_to_replay(monkeypatch, capsys
     assert core.calls[-1] == ("POST", "/api/record/start", {"name": "Export"})
     assert cli.cmd_record(cli.parser().parse_args(["record", "stop"])) == 0
     assert core.calls[-1] == ("POST", "/api/record/stop", {"name": None})
-    assert "deftly run --skill k9 --param file=…" in capsys.readouterr().out
+    assert "handiwork run --skill k9 --param file=…" in capsys.readouterr().out
 
 
 def test_record_start_waits_for_the_users_answer_and_explains_a_decline(monkeypatch, capsys):
@@ -385,8 +390,8 @@ class Done:
 
 def test_the_core_agent_keeps_folder_overrides_launchd_would_not_inherit(env):
     plist = cli.core_plist(False, env)
-    assert plist["EnvironmentVariables"]["DEFTLY_CONFIG_DIR"] == env["DEFTLY_CONFIG_DIR"]
-    assert "DEFTLY_APP" not in plist["EnvironmentVariables"]
+    assert plist["EnvironmentVariables"]["HANDIWORK_CONFIG_DIR"] == env["HANDIWORK_CONFIG_DIR"]
+    assert "HANDIWORK_APP" not in plist["EnvironmentVariables"]
     assert "EnvironmentVariables" not in cli.core_plist(False, {})
 
 
@@ -397,9 +402,11 @@ def test_the_app_logs_stderr_to_its_own_file(env):
 
 
 def test_app_processes_match_the_exact_executable_path(env, monkeypatch):
-    exe = f"{env['DEFTLY_APP']}/Contents/MacOS/DeftlyDaemon"
+    exe = f"{env['HANDIWORK_APP']}/Contents/MacOS/HandiworkDaemon"
     listing = (
-        f"  12 {exe}\n  13 {exe}-helper\n  14 /other/Deftly.app/Contents/MacOS/DeftlyDaemon\n 15 {exe}\n"
+        f"  12 {exe}\n  13 {exe}-helper\n"
+        "  14 /other/Handiwork.app/Contents/MacOS/HandiworkDaemon\n"
+        f" 15 {exe}\n"
     )
     monkeypatch.setattr(cli, "run", lambda args, **kw: Done(stdout=listing))
     assert cli.app_pids(env) == [12, 15]
@@ -466,9 +473,9 @@ def test_autopilot_on_needs_a_person_at_a_terminal(monkeypatch, capsys):
 
 
 def test_purge_removes_data_settings_logs_and_the_apps_defaults(env, monkeypatch):
-    info = paths.Path(env["DEFTLY_APP"]) / "Contents"
+    info = paths.Path(env["HANDIWORK_APP"]) / "Contents"
     info.mkdir(parents=True)
-    (info / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "org.example.deftly"}))
+    (info / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "org.example.handiwork"}))
     for folder in (paths.data_dir(env), paths.config_dir(env), paths.logs_dir(env)):
         folder.mkdir(parents=True)
     calls = []
@@ -478,8 +485,8 @@ def test_purge_removes_data_settings_logs_and_the_apps_defaults(env, monkeypatch
     monkeypatch.setattr(cli, "run", lambda args, **kw: calls.append(args) or Done())
     assert cli.cmd_uninstall(cli.parser().parse_args(["uninstall", "--purge"]), env) == 0
     assert not any(f.exists() for f in (paths.data_dir(env), paths.config_dir(env), paths.logs_dir(env)))
-    assert ["defaults", "delete", "org.example.deftly"] in calls
-    assert not paths.Path(env["DEFTLY_APP"]).exists()
+    assert ["defaults", "delete", "org.example.handiwork"] in calls
+    assert not paths.Path(env["HANDIWORK_APP"]).exists()
 
 
 def test_skills_show_lists_steps_with_typed_text_and_the_space_gate(monkeypatch, capsys):
@@ -511,9 +518,9 @@ def test_skills_show_lists_steps_with_typed_text_and_the_space_gate(monkeypatch,
 
 def test_connect_print_needs_a_local_checkout_and_names_uv_by_path(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli.shutil, "which", lambda name: f"/opt/bin/{name}")
-    args = cli.parser().parse_args(["connect", "print", "--source", "someone/deftly"])
+    args = cli.parser().parse_args(["connect", "print", "--source", "someone/handiwork"])
     assert cli.cmd_connect(args) == 1
-    (tmp_path / "plugins" / "deftly" / "server").mkdir(parents=True)
+    (tmp_path / "plugins" / "handiwork" / "server").mkdir(parents=True)
     args = cli.parser().parse_args(["connect", "print", "--source", str(tmp_path)])
     assert cli.cmd_connect(args) == 0
     assert '"command": "/opt/bin/uv"' in capsys.readouterr().out
@@ -524,4 +531,4 @@ def test_a_question_with_no_terminal_says_what_it_decided(monkeypatch, capsys):
     assert cli.ask_yes("Remove it?") is False
     assert "Remove it? no (no terminal to answer in" in capsys.readouterr().out
     assert cli.cmd_uninstall(cli.parser().parse_args(["uninstall", "--purge"])) == 1
-    assert "Stop Deftly and remove the app" in capsys.readouterr().out
+    assert "Stop Handiwork and remove the app" in capsys.readouterr().out

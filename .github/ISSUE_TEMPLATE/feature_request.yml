@@ -1,11 +1,11 @@
 name: Feature or app request
-description: Something Deftly should do, or an app it should handle better.
+description: Something Handiwork should do, or an app it should handle better.
 labels: [enhancement]
 body:
   - type: textarea
     id: want
     attributes:
-      label: What would you like Deftly to do?
+      label: What would you like Handiwork to do?
     validations:
       required: true
   - type: textarea

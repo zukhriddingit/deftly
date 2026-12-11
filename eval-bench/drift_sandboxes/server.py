@@ -145,7 +145,7 @@ def _valid_rect(r: Any) -> bool:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "DeftlySandbox/1.0"
+    server_version = "HandiworkSandbox/1.0"
     store: RunStore
     root: Path
 
@@ -314,8 +314,8 @@ class Handler(BaseHTTPRequestHandler):
             rows.append(f"<li><strong>{name}</strong>: {links}</li>")
         aux = " ".join(f'<a href="/aux/{p}/?run=manual-{p}">{p}</a>' for p in AUX_PAGES)
         return (
-            "<!doctype html><meta charset=utf-8><title>Deftly drift sandboxes</title>"
-            "<body style='font-family:sans-serif;padding:32px'><h1>Deftly drift sandboxes</h1>"
+            "<!doctype html><meta charset=utf-8><title>Handiwork drift sandboxes</title>"
+            "<body style='font-family:sans-serif;padding:32px'><h1>Handiwork drift sandboxes</h1>"
             f"<ul>{''.join(rows)}</ul><p>Auxiliary pages: {aux}</p></body>"
         )
 

@@ -9,7 +9,7 @@ Everything comes from `drift_sandboxes/<name>/spec.json`:
   fetched from `/<name>/view.json?drift=...`, so the page and the simulation cannot disagree about
   ids, labels or positions.
 * `SandboxModel(view)` is the interaction state machine. `static/sandbox.js` contains a line-by-line
-  port (`DeftlyModel`); `tests/test_js_conformance.py` runs both on the same operations and
+  port (`HandiworkModel`); `tests/test_js_conformance.py` runs both on the same operations and
   compares the results.
 
 Frames are viewport coordinates in CSS pixels, which equal points at 100 % browser zoom.
@@ -246,7 +246,7 @@ DIALOG = "__dialog__"
 class SandboxModel:
     """Interaction state machine of one sandbox page under one drift setting.
 
-    Keep this in step with `DeftlyModel` in static/sandbox.js (the conformance test enforces it).
+    Keep this in step with `HandiworkModel` in static/sandbox.js (the conformance test enforces it).
     """
 
     def __init__(self, view: dict[str, Any]):

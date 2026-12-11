@@ -1,4 +1,4 @@
-# Deftly — one place for every build, test and run command.
+# Handiwork — one place for every build, test and run command.
 # Run from the repo root.
 
 SHELL := /bin/bash
@@ -12,7 +12,7 @@ SWIFT_TEST_FLAGS := -Xswiftc -F$(CLT_FW) -Xlinker -F$(CLT_FW) -Xlinker -rpath -X
 endif
 
 VALIDATE := uv run --project agent-core python shared/schemas/validate.py
-DAEMON   := macos-daemon/.build/debug/DeftlyDaemon
+DAEMON   := macos-daemon/.build/debug/HandiworkDaemon
 
 .PHONY: help
 help:
@@ -21,13 +21,13 @@ help:
 	@echo "make test-swift         build, unit-test and contract-check the daemon"
 	@echo "make test-core          unit-test and lint the Python core"
 	@echo "make test-eval          unit-test and lint the benchmark harness"
-	@echo "make test-mcp           unit-test and lint the MCP server for coding agents (plugins/deftly)"
+	@echo "make test-mcp           unit-test and lint the MCP server for coding agents (plugins/handiwork)"
 	@echo "make test               all of the above"
 	@echo "make core               run the Python core (port 18420)"
 	@echo "make daemon             run the macOS daemon (menu bar)"
-	@echo "make app                package the daemon as build/Deftly.app (its own permission entry)"
-	@echo "make app-run            start build/Deftly.app; logs go to build/daemon.log"
-	@echo "make app-stop           stop build/Deftly.app"
+	@echo "make app                package the daemon as build/Handiwork.app (its own permission entry)"
+	@echo "make app-run            start build/Handiwork.app; logs go to build/daemon.log"
+	@echo "make app-stop           stop build/Handiwork.app"
 	@echo "make dev                run core and daemon together; Ctrl-C stops both"
 	@echo "make eval-sim           full benchmark against the simulated daemon and mock model, then charts"
 	@echo "make eval               real benchmark (needs the daemon running, permissions and a model key)"
@@ -59,42 +59,42 @@ test-eval:
 
 .PHONY: test-mcp
 test-mcp:
-	cd plugins/deftly/server && uv sync -q && uv run pytest -q && uv run ruff check && uv run ruff format --check
+	cd plugins/handiwork/server && uv sync -q && uv run pytest -q && uv run ruff check && uv run ruff format --check
 
 .PHONY: test
 test: validate-schemas test-swift test-core test-eval test-mcp
 
 .PHONY: core
 core:
-	cd agent-core && uv run python -m deftly_core
+	cd agent-core && uv run python -m handiwork_core
 
 .PHONY: daemon
 daemon: build-swift
 	$(DAEMON)
 
-APP := build/Deftly.app
+APP := build/Handiwork.app
 
 .PHONY: app
 app: build-swift
 	scripts/make-app.sh
 
 # `open` starts the app through the system launcher, so macOS files its
-# permissions under DeftlyDaemon itself and not under the shell that ran make.
+# permissions under HandiworkDaemon itself and not under the shell that ran make.
 .PHONY: app-run
 app-run: app
-	@pkill -x DeftlyDaemon 2>/dev/null || true
+	@pkill -x HandiworkDaemon 2>/dev/null || true
 	@mkdir -p build
 	open -n -g "$(APP)" --stdout "$(CURDIR)/build/daemon.log" --stderr "$(CURDIR)/build/daemon.log"
-	@echo "Deftly started. Log: build/daemon.log"
+	@echo "Handiwork started. Log: build/daemon.log"
 
 .PHONY: app-stop
 app-stop:
-	@pkill -x DeftlyDaemon 2>/dev/null && echo "stopped" || echo "not running"
+	@pkill -x HandiworkDaemon 2>/dev/null && echo "stopped" || echo "not running"
 
 .PHONY: dev
 dev: build-swift
 	@trap 'kill 0' INT TERM EXIT; \
-	(cd agent-core && uv run python -m deftly_core) & \
+	(cd agent-core && uv run python -m handiwork_core) & \
 	sleep 1.5; $(DAEMON) & \
 	wait
 

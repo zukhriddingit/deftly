@@ -4,10 +4,10 @@ to its left, a click missed in a tree read mid-switch, and an open menu that swa
 
 import asyncio
 
-from deftly_core.compiler.skill_compiler import Trace, compress, same_label
-from deftly_core.grounding.hybrid_grounder import Target, menu_alternates, row_labels, table
-from deftly_core.grounding.prompting import caption, control_sections
-from deftly_core.runner import Run, pane_signature, sidebar_at
+from handiwork_core.compiler.skill_compiler import Trace, compress, same_label
+from handiwork_core.grounding.hybrid_grounder import Target, menu_alternates, row_labels, table
+from handiwork_core.grounding.prompting import caption, control_sections
+from handiwork_core.runner import Run, pane_signature, sidebar_at
 
 
 def node(idx, role, frame, parent=-1, **fields):
@@ -196,7 +196,7 @@ def application_menu():
 
 
 def test_a_scroll_beside_or_without_a_point_goes_to_the_open_menu():
-    from deftly_core.grounding.hybrid_grounder import menu_scroll_target
+    from handiwork_core.grounding.hybrid_grounder import menu_scroll_target
 
     obs = application_menu()
     scroll = {"action": "scroll", "ax_id": None, "dx": 0, "dy": 300}
@@ -209,8 +209,8 @@ def test_a_scroll_beside_or_without_a_point_goes_to_the_open_menu():
 
 
 def test_a_learned_menu_scroll_replays_onto_the_menu():
-    from deftly_core.compiler.skill_compiler import compile_trace
-    from deftly_core.compiler.skill_executor import resolve
+    from handiwork_core.compiler.skill_compiler import compile_trace
+    from handiwork_core.compiler.skill_executor import resolve
 
     obs = application_menu()
     scroll = Trace({"action": "scroll", "dy": 300, "label": "Application menu"}, obs, Target(667.5, 479.0))
@@ -223,7 +223,7 @@ def test_a_learned_menu_scroll_replays_onto_the_menu():
 
 def test_a_click_read_before_its_sheet_appeared_takes_the_control_found_after():
     """fix-1: the read after Hot Corners… still held the pane; the next read had the sheet."""
-    from deftly_core.compiler.skill_compiler import compile_trace
+    from handiwork_core.compiler.skill_compiler import compile_trace
 
     stale = obs_of(node(0, "AXWindow", (150, 57, 723, 625), title="Desktop & Dock"))
     sheet = node(0, "AXSheet", (197, 273, 630, 193))

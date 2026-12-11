@@ -1,5 +1,5 @@
 """Dry runs of runner.py in sim mode against tests/fake_core.py, launched exactly like the real core
-(as a subprocess reading DEFTLY_PORT, DEFTLY_MOCK_SCRIPT, DEFTLY_DB_PATH). No agent-core needed.
+(as a subprocess reading HANDIWORK_PORT, HANDIWORK_MOCK_SCRIPT, HANDIWORK_DB_PATH). No agent-core needed.
 The fake core validates every run request against run.schema.json, so these tests also prove the
 harness sends schema-valid requests (run_id, persist_heal, ...)."""
 

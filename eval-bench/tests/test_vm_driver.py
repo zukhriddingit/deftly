@@ -25,9 +25,9 @@ op = args[0]
 if op == "clone" and (state / "exists").exists():
     sys.exit(1)
 if op == "run":
-    share = Path(next(a.split(":", 1)[1][:-3] for a in args if a.startswith("--dir=deftly:")))
+    share = Path(next(a.split(":", 1)[1][:-3] for a in args if a.startswith("--dir=handiwork:")))
     assert (share / "eval-bench/runner.py").is_file()
-    assert (share / "agent-core/src/deftly_core/vlm/pricing.toml").is_file()
+    assert (share / "agent-core/src/handiwork_core/vlm/pricing.toml").is_file()
     assert (share / "shared/schemas/run.schema.json").is_file()
     assert not list(share.rglob(".env*"))
     (state / "mounted").write_text(next(a.split(":",1)[1] for a in args if a.startswith("--dir=results:")))
@@ -68,7 +68,7 @@ def test_fake_tart_lifecycle(tmp_path, monkeypatch, case, capsys):
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
     monkeypatch.setenv("ANTHROPIC_API_KEY", "never-share-this-test-value")
     monkeypatch.setenv("OPENAI_API_KEY", "never-share-this-test-value")
-    monkeypatch.setenv("DEFTLY_API_TOKEN", TOKEN)
+    monkeypatch.setenv("HANDIWORK_API_TOKEN", TOKEN)
     monkeypatch.setattr(
         sys,
         "argv",
@@ -103,13 +103,13 @@ def test_fake_tart_lifecycle(tmp_path, monkeypatch, case, capsys):
     assert ["exec", "trial1", "rsync", "-a", driver.SHARE + "/", driver.GUEST + "/"] in commands
     benchmark = next(c for c in commands if "runner.py" in c)
     assert benchmark[:4] == ["exec", "-i", "trial1", "/bin/sh"] and benchmark[6] == "runner"
-    assert 'export DEFTLY_API_TOKEN; exec "$@"' in benchmark[5]
+    assert 'export HANDIWORK_API_TOKEN; exec "$@"' in benchmark[5]
     stdin = dict(json.loads(line) for line in (tmp_path / "stdin").read_text().splitlines())
     assert stdin == {"daemon": TOKEN + "\n", "runner": TOKEN + "\n"}
     benchmark = benchmark[5:]
     assert benchmark[2:8] == [
         "env",
-        "DEFTLY_VM_RUN_NAME=trial1",
+        "HANDIWORK_VM_RUN_NAME=trial1",
         "/opt/homebrew/bin/uv",
         "run",
         "--frozen",
@@ -124,10 +124,10 @@ def test_fake_tart_lifecycle(tmp_path, monkeypatch, case, capsys):
         "http://192.168.64.1:18420",
     ]
     assert benchmark[-2:] == ["--tasks", "dense_safari_export_csv"]
-    daemon = next(c for c in commands if "/Users/admin/deftly/bin/DeftlyDaemon" in " ".join(c))
-    assert "DEFTLY_BENCHMARK_AUTOPILOT=1 " in daemon[5]
+    daemon = next(c for c in commands if "/Users/admin/handiwork/bin/HandiworkDaemon" in " ".join(c))
+    assert "HANDIWORK_BENCHMARK_AUTOPILOT=1 " in daemon[5]
     assert daemon[-1] == "ws://192.168.64.1:18420/ws"
-    assert 'DEFTLY_API_TOKEN="$secret" DEFTLY_WS_URL="$1"' in daemon[5]
+    assert 'HANDIWORK_API_TOKEN="$secret" HANDIWORK_WS_URL="$1"' in daemon[5]
     assert commands[-3][-1] == driver.EXPORT + "/"
     assert (repo / "eval-bench/results/vm/trial1/runs.jsonl").is_file()
 
@@ -142,7 +142,7 @@ def _drive(tmp_path, monkeypatch, *extra):
     fake.write_text(FAKE)
     fake.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
-    monkeypatch.setenv("DEFTLY_API_TOKEN", TOKEN)
+    monkeypatch.setenv("HANDIWORK_API_TOKEN", TOKEN)
     monkeypatch.setattr(sys, "argv", ["run_in_vm.py", "prepared", "--run-name", "trial1", *extra])
     return repo
 
@@ -150,7 +150,7 @@ def _drive(tmp_path, monkeypatch, *extra):
 def test_guest_requires_benchmark_build(tmp_path, monkeypatch):
     _drive(tmp_path, monkeypatch)
     (tmp_path / "missing_marker").touch()
-    with pytest.raises(RuntimeError, match="DDEFTLY_BENCHMARK"):
+    with pytest.raises(RuntimeError, match="DHANDIWORK_BENCHMARK"):
         driver.main()
     commands = [json.loads(line) for line in (tmp_path / "commands").read_text().splitlines()]
     assert not any("runner.py" in args for args in commands)
@@ -183,7 +183,7 @@ def test_clone_is_kept_when_results_or_recording_are_missing(tmp_path, monkeypat
     if case == "export_failure":
         reason = "copying the results"
     assert f"KEPT clone trial1: {reason}" in printed
-    copy = "tart exec trial1 rsync -a --omit-dir-times --no-perms /Users/admin/deftly/results/trial1/"
+    copy = "tart exec trial1 rsync -a --omit-dir-times --no-perms /Users/admin/handiwork/results/trial1/"
     assert copy in printed
     assert "tart stop trial1 && tart delete trial1" in printed
     assert TOKEN not in printed
@@ -191,10 +191,10 @@ def test_clone_is_kept_when_results_or_recording_are_missing(tmp_path, monkeypat
 
 def test_driver_needs_the_core_token(tmp_path, monkeypatch, capsys):
     _drive(tmp_path, monkeypatch)
-    monkeypatch.delenv("DEFTLY_API_TOKEN")
+    monkeypatch.delenv("HANDIWORK_API_TOKEN")
     with pytest.raises(SystemExit):
         driver.main()
-    assert "DEFTLY_API_TOKEN" in capsys.readouterr().err
+    assert "HANDIWORK_API_TOKEN" in capsys.readouterr().err
     assert not (tmp_path / "commands").exists()  # no clone was made
 
 

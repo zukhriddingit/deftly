@@ -8,7 +8,7 @@ skipped select-all and the value check), and a parameter named "position" never 
 from test_full35_replay import node
 from test_typed_keys import nodes_of, player
 
-from deftly_core.compiler.skill_compiler import (
+from handiwork_core.compiler.skill_compiler import (
     Trace,
     bind_parameters,
     bind_text,
@@ -16,7 +16,7 @@ from deftly_core.compiler.skill_compiler import (
     single_line_holds,
     whole_field_selector,
 )
-from deftly_core.grounding.hybrid_grounder import Target
+from handiwork_core.grounding.hybrid_grounder import Target
 
 TYPED = "00:00:04.000\n"
 
@@ -109,7 +109,7 @@ def test_the_learned_spin_box_field_is_found_again_at_replay():
     selector = whole_field_selector(typing(before, after))
     from types import SimpleNamespace
 
-    from deftly_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.compiler.skill_executor import SkillExecutor
 
     executor = SkillExecutor(SimpleNamespace(obs=player(value="00:00:00.000")), {}, {}, "trim")
     assert executor.focused_field(selector) is nodes_of(executor.run.obs)[2]

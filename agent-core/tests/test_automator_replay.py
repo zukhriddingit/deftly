@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deftly_core.compiler.skill_executor import SkillExecutor
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target, move_for
+from handiwork_core.compiler.skill_executor import SkillExecutor
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target, move_for
 
 SHEET = {"x": 289, "y": 319, "w": 423, "h": 100}
 NAME_FIELD = {"role": "AXTextField", "ancestor_roles": ["AXSheet"], "ancestor_titles": [None], "index": 0}

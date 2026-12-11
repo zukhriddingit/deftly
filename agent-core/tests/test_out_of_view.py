@@ -1,7 +1,7 @@
 """Controls scrolled out of a pane or a menu get no number; the prompt names them with a direction."""
 
-from deftly_core.grounding.hybrid_grounder import scrolled_away, table
-from deftly_core.grounding.prompting import control_sections
+from handiwork_core.grounding.hybrid_grounder import scrolled_away, table
+from handiwork_core.grounding.prompting import control_sections
 
 
 def node(idx, role, frame, parent=-1, title=None):
@@ -55,7 +55,7 @@ def test_the_prompt_names_scrolled_away_controls_with_a_direction():
 
 
 def test_the_rules_give_the_sign_of_a_scroll():
-    from deftly_core.grounding.prompting import RULES
+    from handiwork_core.grounding.prompting import RULES
 
     assert "dy > 0 shows what is further down, dy < 0 what is further up" in RULES
     # full-haiku-35, Preview resize: every run typed 800 after the width it found ("1600800").
@@ -104,7 +104,7 @@ def test_a_menu_hanging_below_its_window_is_in_view():
 
 
 def test_a_scroll_takes_neither_the_name_nor_the_risk_of_the_item_under_it():
-    from deftly_core.grounding.hybrid_grounder import Target, move_for
+    from handiwork_core.grounding.hybrid_grounder import Target, move_for
 
     obs = {
         "bundle_id": "com.google.Chrome",

@@ -7,9 +7,9 @@ import pytest
 from test_full13_replay import dispatched, script, wizard_frames
 from test_service import Daemon
 
-from deftly_core.compiler.skill_executor import SkillExecutor, repair_identity
-from deftly_core.grounding.hybrid_grounder import Target, center, nodes, table
-from deftly_core.grounding.prompting import control_sections
+from handiwork_core.compiler.skill_executor import SkillExecutor, repair_identity
+from handiwork_core.grounding.hybrid_grounder import Target, center, nodes, table
+from handiwork_core.grounding.prompting import control_sections
 
 
 class SandboxPage(Daemon):

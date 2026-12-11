@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deftly_core.compiler import skill_executor
-from deftly_core.compiler.skill_executor import SkillExecutor
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import Target, center, move_for
+from handiwork_core.compiler import skill_executor
+from handiwork_core.compiler.skill_executor import SkillExecutor
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import Target, center, move_for
 
 WINDOW = {"x": 0, "y": 25, "w": 1200, "h": 800}
 SEARCH = "Search files by name (append : to go to line or @ to go to symbol), or paste a link"
@@ -160,8 +160,8 @@ def test_finder_icons_are_numbered_so_a_click_lands_on_their_center():
     """full-haiku-30, Finder move, arm B runs 1 and 2: icons had no number, so the model clicked
     draft.txt by position at y=222.8, just below its 158-222 frame. Nothing was selected, the
     copy was empty, and the run looped until it stopped."""
-    from deftly_core.grounding.hybrid_grounder import model_target, table
-    from deftly_core.grounding.prompting import describe
+    from handiwork_core.grounding.hybrid_grounder import model_target, table
+    from handiwork_core.grounding.prompting import describe
 
     obs = finder_items()
     numbered = table(obs)
@@ -204,7 +204,7 @@ def test_unnamed_controls_are_listed_by_the_caption_beside_them():
     """full-haiku-30, Preview export, arm B run 2: both pop-ups were listed as "_NS:120" and
     "_NS:162", so the model clicked Format by position, opened Quartz Filter each time and ran
     out of steps."""
-    from deftly_core.grounding.prompting import control_sections
+    from handiwork_core.grounding.prompting import control_sections
 
     assert next(control_sections(export_sheet())).splitlines()[1:] == [
         '[1] pop-up menu "Where:" value="preview_task"',
@@ -252,8 +252,8 @@ def settings_pane(pane):
 
 
 def stale_click(label):
-    from deftly_core.compiler.skill_compiler import Trace
-    from deftly_core.grounding.hybrid_grounder import element_at
+    from handiwork_core.compiler.skill_compiler import Trace
+    from handiwork_core.grounding.hybrid_grounder import element_at
 
     before = settings_pane("general")
     x, y = 815.16, 396.375  # the model's point, on the switch in the screenshot
@@ -266,7 +266,7 @@ def test_a_position_click_read_from_a_stale_tree_compiles_to_the_switch_it_turne
     tree was still General, so the click compiled to the Storage button under the point. The
     replay then refused the repair onto the switch (kind_or_side) and failed with
     HEAL_ACTION_CHANGED. The same stale binding is in the full-haiku-24 and -25 dumps."""
-    from deftly_core.compiler.skill_compiler import compile_trace
+    from handiwork_core.compiler.skill_compiler import compile_trace
 
     skill, _ = compile_trace("dock", "Turn on Dock hiding", [stale_click(AUTO_HIDE)])
     selector = skill["steps"][0]["ax_selector"]
@@ -281,7 +281,7 @@ def test_a_position_click_read_from_a_stale_tree_compiles_to_the_switch_it_turne
     ],
 )
 def test_a_position_click_binds_only_what_its_label_names(label, role):
-    from deftly_core.compiler.skill_compiler import compile_trace
+    from handiwork_core.compiler.skill_compiler import compile_trace
 
     skill, _ = compile_trace("dock", "Turn on Dock hiding", [stale_click(label)])
     selector = skill["steps"][0]["ax_selector"]
@@ -292,7 +292,7 @@ def test_a_position_click_binds_only_what_its_label_names(label, role):
 def test_the_prompt_shows_the_quick_open_field_focused(focus, shown):
     """full-haiku-30, Quick Open, arm B moved run: the field never read as focused, so the model
     clicked it twice, the repeat was blocked, and the run ended NO_PROGRESS."""
-    from deftly_core.grounding.prompting import control_sections
+    from handiwork_core.grounding.prompting import control_sections
 
     lines = next(control_sections(vscode(quick_open=True, focus=focus))).splitlines()
     field = next(line for line in lines if "text field" in line)
@@ -322,7 +322,7 @@ def test_a_wrong_number_that_changed_nothing_is_dropped(changed, kept):
     """fixes-haiku-31, exporter, combined setup run: "Save" was answered with the File name
     field's number, then retried with the button's. Both clicks were compiled, and under drift
     the replay's repair of the first one onto "Save file" was refused (wrong kind)."""
-    from deftly_core.compiler.skill_compiler import Trace, compile_trace
+    from handiwork_core.compiler.skill_compiler import Trace, compile_trace
 
     obs = exporter_form()
     field, button = obs["ax_tree_json"]["nodes"][2:]
@@ -346,7 +346,7 @@ def json_editor():
     nodes = [
         {"idx": 0, "parent": -1, "depth": 0, "role": "AXWindow", "title": "survey.json", "frame": frame},
         {"idx": 1, "parent": 0, "depth": 1, "role": "AXWebArea", "frame": frame},
-        {"idx": 2, "parent": 1, "depth": 2, "role": "AXGroup", "title": "~/deftly",
+        {"idx": 2, "parent": 1, "depth": 2, "role": "AXGroup", "title": "~/handiwork",
          "frame": {"x": 173, "y": 98, "w": 54, "h": 22}},
         {"idx": 3, "parent": 1, "depth": 2, "role": "AXTextArea", "title": "survey.json",
          "value": '{"station":"west","depth":12}', "focused": True,
@@ -367,7 +367,7 @@ def test_a_miss_the_next_click_retargets_is_dropped(retry_label, steps):
     """full-haiku-32, VS Code edit JSON, arm C learning run: the first double-click on "west" hit
     the breadcrumb bar above the editor. The next click went into the text area. The miss was
     compiled with no selector, so the moved replay's repair of it was refused (no_stored_role)."""
-    from deftly_core.compiler.skill_compiler import Trace, compile_trace
+    from handiwork_core.compiler.skill_compiler import Trace, compile_trace
 
     obs = json_editor()
     area = obs["ax_tree_json"]["nodes"][3]
@@ -387,7 +387,7 @@ async def test_a_replay_waits_for_the_pane_a_click_opened(monkeypatch):
     """full-haiku-32, Dock, arm C run 2: right after the Desktop & Dock click the tree still
     showed General, so the switch was missing and the step went to a repair, which the stale
     tree then refused (it read Storage under the model's point). The tree arrives a moment later."""
-    from deftly_core.compiler import skill_executor
+    from handiwork_core.compiler import skill_executor
 
     monkeypatch.setattr(skill_executor, "SELECTOR_WAIT_S", 1.0)
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
@@ -409,7 +409,7 @@ async def test_a_postcondition_is_read_again_before_it_fails(monkeypatch, late, 
     """full-haiku-32, Settings Dark, arm C run 2 and the moved verify run: the click opened
     Appearance, but the one read after it still lacked "Dark" (POSTCONDITION_FAILED). The repair
     call's observation a moment later showed it."""
-    from deftly_core import runner
+    from handiwork_core import runner
 
     monkeypatch.setattr(runner, "POSTCONDITION_WAIT_S", 1.0)
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
@@ -454,7 +454,7 @@ def test_a_numbered_text_area_click_keeps_the_point_on_the_word(x, y, expected):
     """full-haiku-32, TextEdit replace word, arm B run 1: "double-click amber" came with the text
     area's number and a point on the word. The center of the 384-point-tall area lies below the
     line, so nothing was selected and "violet" was typed at the end."""
-    from deftly_core.grounding.hybrid_grounder import model_target
+    from handiwork_core.grounding.hybrid_grounder import model_target
 
     target = model_target({"action": "double_click", "ax_id": 1, "x": x, "y": y}, textedit())
     assert (round(target.x, 2), round(target.y, 2), target.signal) == (*expected, "ax")
@@ -470,7 +470,7 @@ def test_the_prompt_says_what_the_close_up_shows(crop, said):
 
     from PIL import Image
 
-    from deftly_core.grounding.prompting import CLOSE_UP, render_request
+    from handiwork_core.grounding.prompting import CLOSE_UP, render_request
 
     def png(size):
         buf = io.BytesIO()
@@ -516,7 +516,7 @@ async def test_an_unbound_step_is_repaired_onto_the_one_control_named_its_label(
     Dark button was refused (no_stored_role)."""
     from test_full25_replay import repair
 
-    from deftly_core.compiler.skill_compiler import Trace
+    from handiwork_core.compiler.skill_compiler import Trace
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     stale = appearance(())  # nothing under the learned point yet

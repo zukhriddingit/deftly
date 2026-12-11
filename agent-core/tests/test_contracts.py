@@ -4,9 +4,9 @@ from unittest.mock import ANY, patch
 import pytest
 from pydantic import ValidationError
 
-from deftly_core.__main__ import main
-from deftly_core.compiler.skill_schema import Skill
-from deftly_core.contracts import SCHEMAS, Envelope, EvalRow, Health, MockScript, RunRequest, RunResult
+from handiwork_core.__main__ import main
+from handiwork_core.compiler.skill_schema import Skill
+from handiwork_core.contracts import SCHEMAS, Envelope, EvalRow, Health, MockScript, RunRequest, RunResult
 
 FX = SCHEMAS / "fixtures"
 
@@ -46,10 +46,10 @@ def test_dependencies():
 
 
 def test_entrypoint(monkeypatch):
-    monkeypatch.setenv("DEFTLY_PORT", "18333")
-    with patch("deftly_core.__main__.uvicorn.run") as run:
+    monkeypatch.setenv("HANDIWORK_PORT", "18333")
+    with patch("handiwork_core.__main__.uvicorn.run") as run:
         main()
-    run.assert_called_once_with("deftly_core.main:app", host="127.0.0.1", port=18333, log_config=ANY)
+    run.assert_called_once_with("handiwork_core.main:app", host="127.0.0.1", port=18333, log_config=ANY)
     # The token-redacting filter is on every uvicorn handler.
     config = run.call_args.kwargs["log_config"]
     assert all("redact_tokens" in handler["filters"] for handler in config["handlers"].values())

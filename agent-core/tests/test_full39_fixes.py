@@ -15,17 +15,17 @@ from test_full35_replay import Menus, node, scripted_menus
 from test_runner_gate import FRAME, Session, WaitingRouter, _no_sleep, pure_run
 from test_service import Daemon, element_at
 
-from deftly_core.compiler.skill_compiler import Trace, offset_point, text_offset
-from deftly_core.compiler.skill_executor import MissingPostcondition, SkillExecutor
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import (
+from handiwork_core.compiler.skill_compiler import Trace, offset_point, text_offset
+from handiwork_core.compiler.skill_executor import MissingPostcondition, SkillExecutor
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import (
     Target,
     center,
     fractions,
     move_for,
     table,
 )
-from deftly_core.runner import HYBRID, IMAGE_RETRIES
+from handiwork_core.runner import HYBRID, IMAGE_RETRIES
 
 
 class LateImageSession(Session):
@@ -44,7 +44,7 @@ class LateImageSession(Session):
 
 def blind_run(session, monkeypatch, tmp_path):
     monkeypatch.setattr("asyncio.sleep", _no_sleep)
-    monkeypatch.setenv("DEFTLY_EVENT_LOG", str(tmp_path / "events.jsonl"))
+    monkeypatch.setenv("HANDIWORK_EVENT_LOG", str(tmp_path / "events.jsonl"))
     run = pure_run(session)
     run.obs = {k: v for k, v in run.obs.items() if k != "window_b64"}
     run.router = WaitingRouter(0)
@@ -246,7 +246,7 @@ async def test_a_missed_control_is_never_clicked_again(monkeypatch):
 
 
 def test_a_color_change_of_equal_brightness_is_a_change():
-    from deftly_core.compiler.skill_executor import pixels_changed
+    from handiwork_core.compiler.skill_executor import pixels_changed
 
     def solid(color):
         return {"window_b64": b64(Image.new("RGB", (8, 8), color))}
@@ -525,7 +525,7 @@ HIDE = {"action": "hotkey", "key": "h", "modifiers": ["cmd"], "ax_id": None, "la
 def test_keys_that_leave_the_app_are_known(key, mods, left):
     # Codex, eighth and ninth reviews: the goal's wording is no permission ("hide and show the
     # Dock", "lock the screen", "do not quit TextEdit"); these keys are never sent.
-    from deftly_core.runner import leaves_app
+    from handiwork_core.runner import leaves_app
 
     assert leaves_app({"action": "hotkey", "key": key, "modifiers": mods}) == left
     assert leaves_app({"action": "click", "key": key, "modifiers": mods}) is None
@@ -608,7 +608,7 @@ def downloads_click(obs):
 async def test_a_dialog_the_replay_opened_is_not_in_the_way(monkeypatch):
     # The repair after a missed Downloads click saw the drawer (opened by the replay's own reveal)
     # as a blocking dialog, and answered a plain click: DIALOG_REQUIRES_DISMISSAL.
-    from deftly_core.compiler.skill_executor import revealing_owners
+    from handiwork_core.compiler.skill_executor import revealing_owners
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     obs = drawer_settings()
@@ -624,7 +624,7 @@ async def test_a_dialog_the_replay_opened_is_not_in_the_way(monkeypatch):
 async def test_only_the_dialog_around_the_revealed_target_is_exempt(monkeypatch):
     # Codex, eighth review: a "Session expiring" sheet that came with the drawer still blocks, and
     # the exemption ends with the drawer it was given to.
-    from deftly_core.compiler.skill_executor import revealing_owners
+    from handiwork_core.compiler.skill_executor import revealing_owners
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     obs = drawer_settings(other=True)
@@ -641,7 +641,7 @@ async def test_only_the_dialog_around_the_revealed_target_is_exempt(monkeypatch)
 def test_an_untitled_dialog_beside_the_drawer_still_blocks():
     # Codex, ninth review: two untitled dialogs share role, subrole and title; only the drawer,
     # by owner, is exempt. A sheet that only mentions "Downloads" is not the revealed target's.
-    from deftly_core.compiler.skill_executor import revealing_owners
+    from handiwork_core.compiler.skill_executor import revealing_owners
 
     obs = drawer_settings()
     tree = obs["ax_tree_json"]["nodes"]
@@ -725,7 +725,7 @@ async def test_a_replacement_sheet_does_not_certify_the_click(monkeypatch):
     ],
 )
 def test_a_toggle_named_replace_is_not_destructive(role, title, label, risk):
-    from deftly_core.grounding.hybrid_grounder import risk_for
+    from handiwork_core.grounding.hybrid_grounder import risk_for
 
     node = {"role": role, "title": title} if role else None
     assert risk_for({"action": "click", "label": label}, node) == risk
@@ -734,7 +734,7 @@ def test_a_toggle_named_replace_is_not_destructive(role, title, label, risk):
 def test_the_captured_frame_does_not_split_one_screen_in_two():
     # full-haiku-40, Preview resize: the alert's image frame was its window-list bounds (1 point of
     # border) on one look and its AX frame on the next, so the OK/Return loop was never a cycle.
-    from deftly_core.compiler.skill_compiler import screen_state
+    from handiwork_core.compiler.skill_compiler import screen_state
 
     alert = node(0, "AXWindow", (382, 142, 260, 234), subrole="AXDialog", title="alert")
     ok = node(1, "AXButton", (397, 331, 230, 30), 0, title="OK")
@@ -782,7 +782,7 @@ def focused_on(role):
     ],
 )
 def test_a_plain_delete_in_a_focused_text_field_edits_text(role, mods, future, risk):
-    from deftly_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.grounding.hybrid_grounder import move_for
 
     for key in ("backspace", "delete", "forward_delete"):
         step = {"step_id": "s1", "action": "hotkey", "key": key, "modifiers": mods, "label": None}
@@ -810,14 +810,14 @@ async def test_arm_a_reads_the_tree_for_a_delete_key():
     ],
 )
 def test_only_the_replace_toggle_itself_is_relaxed(role, title, label, risk):
-    from deftly_core.grounding.hybrid_grounder import risk_for
+    from handiwork_core.grounding.hybrid_grounder import risk_for
 
     assert risk_for({"action": "click", "label": label}, {"role": role, "title": title}) == risk
 
 
 def test_a_delete_in_a_combo_box_is_not_a_text_edit():
     # Codex, tenth review: a recipient picker's Backspace removes a token.
-    from deftly_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.grounding.hybrid_grounder import move_for
 
     step = {"step_id": "s1", "action": "hotkey", "key": "backspace", "modifiers": [], "label": None}
     assert move_for(step, Target(), focused_on("AXComboBox"), 1).preview["risk_level"] == "destructive"
@@ -825,7 +825,7 @@ def test_a_delete_in_a_combo_box_is_not_a_text_edit():
 
 def test_a_learned_text_edit_keeps_its_rating_in_the_skill():
     # Codex, tenth review: compiling rated the bare key, so the replay waited for Space.
-    from deftly_core.compiler.skill_compiler import compile_trace
+    from handiwork_core.compiler.skill_compiler import compile_trace
 
     key = {"action": "hotkey", "key": "backspace", "modifiers": [], "label": None}
     skill, _ = compile_trace("t", "Remove a character", [Trace(key, focused_on("AXTextArea"), Target())])
@@ -841,7 +841,7 @@ def test_a_learned_text_edit_keeps_its_rating_in_the_skill():
 def test_a_screen_with_only_a_menu_bar_still_has_a_place():
     # Codex, tenth review: without a framed window in the tree, a window moved 900 points looked
     # unchanged. The captured frame then counts, to the nearest 8 points.
-    from deftly_core.compiler.skill_compiler import screen_state
+    from handiwork_core.compiler.skill_compiler import screen_state
 
     bar = {"bundle_id": "com.apple.Preview", "window_title": "",
            "ax_tree_json": {"nodes": [node(0, "AXMenuBar", (0, 0, 1024, 30))]},
@@ -862,7 +862,7 @@ def test_a_refused_delete_key_asks_for_space_once(client, observation, confirmat
 
     from test_service import EXAMPLE, send
 
-    from deftly_core.compiler.skill_compiler import compile_recording
+    from handiwork_core.compiler.skill_compiler import compile_recording
 
     task = EXAMPLE["task_id"]
 
@@ -921,7 +921,7 @@ def test_a_refused_delete_key_asks_for_space_once(client, observation, confirmat
 
 
 async def test_the_replay_marks_its_select_all_as_a_helper():
-    from deftly_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.grounding.hybrid_grounder import move_for
 
     field = node(1, "AXTextField", (100, 100, 200, 24), 0, title="File name",
                  identifier="input-filename", value="Untitled", focused=True)

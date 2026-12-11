@@ -14,15 +14,15 @@ from starlette.websockets import WebSocketDisconnect
 from test_full13_replay import dispatched, script
 from test_service import EXAMPLE, Daemon, receive, recording_started, send
 
-from deftly_core import paths
-from deftly_core.compiler.skill_compiler import bind_parameters, compile_recording
-from deftly_core.contracts import SCHEMA_FILES, SCHEMAS, schema_dir
-from deftly_core.grounding.hybrid_grounder import center, nodes
-from deftly_core.main import benchmark_database, create_app
-from deftly_core.memory.episodic_store import Store
-from deftly_core.runner import COMPILED, dump_name, field_holds
+from handiwork_core import paths
+from handiwork_core.compiler.skill_compiler import bind_parameters, compile_recording
+from handiwork_core.contracts import SCHEMA_FILES, SCHEMAS, schema_dir
+from handiwork_core.grounding.hybrid_grounder import center, nodes
+from handiwork_core.main import benchmark_database, create_app
+from handiwork_core.memory.episodic_store import Store
+from handiwork_core.runner import COMPILED, dump_name, field_holds
 
-PACKAGE = Path(__file__).resolve().parents[1] / "src" / "deftly_core"
+PACKAGE = Path(__file__).resolve().parents[1] / "src" / "handiwork_core"
 
 
 # Finding 1: a benchmark reset can erase the personal database.
@@ -30,20 +30,20 @@ PACKAGE = Path(__file__).resolve().parents[1] / "src" / "deftly_core"
 
 def test_benchmark_database_needs_an_explicit_disposable_path(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("DEFTLY_BENCHMARK_DB", "1")
-    monkeypatch.delenv("DEFTLY_DB_PATH")
-    assert benchmark_database() is False  # the flag alone: the store opens data/deftly.db
+    monkeypatch.setenv("HANDIWORK_BENCHMARK_DB", "1")
+    monkeypatch.delenv("HANDIWORK_DB_PATH")
+    assert benchmark_database() is False  # the flag alone: the store opens data/handiwork.db
     for personal in (
         str(paths.default_db()),
-        "data/deftly.db",
-        str(tmp_path / "data/deftly.db"),
-        str(PACKAGE.parents[1] / "data/deftly.db"),
+        "data/handiwork.db",
+        str(tmp_path / "data/handiwork.db"),
+        str(PACKAGE.parents[1] / "data/handiwork.db"),
     ):
-        monkeypatch.setenv("DEFTLY_DB_PATH", personal)
+        monkeypatch.setenv("HANDIWORK_DB_PATH", personal)
         assert benchmark_database() is False, personal
-    monkeypatch.setenv("DEFTLY_DB_PATH", str(tmp_path / "bench.db"))
+    monkeypatch.setenv("HANDIWORK_DB_PATH", str(tmp_path / "bench.db"))
     assert benchmark_database() is True
-    monkeypatch.delenv("DEFTLY_BENCHMARK_DB")
+    monkeypatch.delenv("HANDIWORK_BENCHMARK_DB")
     assert benchmark_database() is False
 
 
@@ -67,14 +67,14 @@ def test_health_reports_a_dedicated_benchmark_database(bench_client):
 
 @pytest.fixture
 def token_client(monkeypatch):
-    monkeypatch.setenv("DEFTLY_API_TOKEN", "s3cret-token")
-    monkeypatch.setenv("DEFTLY_BENCHMARK_DB", "1")
+    monkeypatch.setenv("HANDIWORK_API_TOKEN", "s3cret-token")
+    monkeypatch.setenv("HANDIWORK_BENCHMARK_DB", "1")
     with TestClient(create_app(), headers={"Host": "localhost:18420"}) as client:
         yield client
 
 
 def test_token_guards_every_route_but_health(token_client):
-    good = {"X-Deftly-Token": "s3cret-token"}
+    good = {"X-Handiwork-Token": "s3cret-token"}
     assert token_client.get("/health").status_code == 200
     for method, path in (
         ("get", "/api/skills"),
@@ -88,7 +88,7 @@ def test_token_guards_every_route_but_health(token_client):
         ("post", "/api/observe"),
     ):
         assert getattr(token_client, method)(path).status_code == 401, path
-        bad = getattr(token_client, method)(path, headers={"X-Deftly-Token": "wrong"})
+        bad = getattr(token_client, method)(path, headers={"X-Handiwork-Token": "wrong"})
         assert bad.status_code == 401, path
     assert token_client.post("/api/run", json=EXAMPLE).status_code == 401
     assert token_client.get("/api/skills", headers=good).json() == []
@@ -96,19 +96,19 @@ def test_token_guards_every_route_but_health(token_client):
     assert token_client.post("/api/reset", headers=good).status_code == 204
     assert token_client.get("/api/memory", params={"token": "s3cret-token"}).status_code == 401
     page = token_client.get("/dashboard")
-    assert page.status_code == 200 and "X-Deftly-Token" in page.text
+    assert page.status_code == 200 and "X-Handiwork-Token" in page.text
     assert all(s in page.text for s in ["location.hash", "history.replaceState", "sessionStorage"])
     assert "location.search" not in page.text
 
 
 def test_websocket_without_token_cannot_replace_the_daemon(token_client):
-    good = {"x-deftly-token": os.environ["DEFTLY_API_TOKEN"]}
+    good = {"x-handiwork-token": os.environ["HANDIWORK_API_TOKEN"]}
     with token_client.websocket_connect("/ws", headers=good.copy()) as daemon:
         send(
             daemon, "hello", dict(daemon_version="host", ax_trusted=True, screen_capture_ok=True, screens=[])
         )
         for url, headers in (
-            ("/ws", {}), ("/ws", {"x-deftly-token": "wrong"}), ("/ws?token=s3cret-token", {}),
+            ("/ws", {}), ("/ws", {"x-handiwork-token": "wrong"}), ("/ws?token=s3cret-token", {}),
             ("/ws", good | {"Host": "foreign.example:18420"}),
             ("/ws", good | {"Origin": "http://localhost:18420"}),
         ):
@@ -190,7 +190,7 @@ def test_dump_names_stay_inside_the_folder(tmp_path):
 
 def test_dump_with_path_run_id_is_written_inside(client, observation, monkeypatch, tmp_path):
     folder = tmp_path / "dumps" / "inner"
-    monkeypatch.setenv("DEFTLY_OBS_DUMP_DIR", str(folder))
+    monkeypatch.setenv("HANDIWORK_OBS_DUMP_DIR", str(folder))
     with client.websocket_connect("/ws") as ws:
         result = Daemon(observation).run(client, ws, arm="arm_b_hybrid_ax_vlm", run_id="../../outside")
     assert result["ok"]
@@ -429,7 +429,7 @@ class OtherAppFirst(Daemon):
 
 
 def test_run_fails_before_any_model_call_in_the_wrong_app(client, observation, monkeypatch):
-    monkeypatch.setattr("deftly_core.runner.APP_WAIT_S", 0.3)
+    monkeypatch.setattr("handiwork_core.runner.APP_WAIT_S", 0.3)
     d = OtherAppFirst(observation)
     d.wrong_looks = 100
     with client.websocket_connect("/ws") as ws:
@@ -454,7 +454,7 @@ def test_run_waits_briefly_for_the_declared_app(client, observation):
 
 
 def test_schema_dir_prefers_bundled_copy(tmp_path):
-    package = tmp_path / "lib" / "site" / "deftly_core"
+    package = tmp_path / "lib" / "site" / "handiwork_core"
     assert schema_dir(package) == package.parents[2] / "shared" / "schemas"
     (package / "schemas").mkdir(parents=True)
     for name in SCHEMA_FILES:
@@ -464,15 +464,15 @@ def test_schema_dir_prefers_bundled_copy(tmp_path):
 
 
 def test_standalone_package_layout_imports_outside_checkout(tmp_path):
-    """Stage the package as the wheel lays it out (hatch_build.py adds deftly_core/schemas)."""
+    """Stage the package as the wheel lays it out (hatch_build.py adds handiwork_core/schemas)."""
     site = tmp_path / "site"
-    shutil.copytree(PACKAGE, site / "deftly_core", ignore=shutil.ignore_patterns("__pycache__"))
-    (site / "deftly_core" / "schemas").mkdir()
+    shutil.copytree(PACKAGE, site / "handiwork_core", ignore=shutil.ignore_patterns("__pycache__"))
+    (site / "handiwork_core" / "schemas").mkdir()
     for name in SCHEMA_FILES:
-        shutil.copy(SCHEMAS / name, site / "deftly_core" / "schemas" / name)
+        shutil.copy(SCHEMAS / name, site / "handiwork_core" / "schemas" / name)
     code = (
         "import sys; sys.path.insert(0, sys.argv[1]);"
-        "from deftly_core.contracts import RunRequest, SCHEMAS;"
+        "from handiwork_core.contracts import RunRequest, SCHEMAS;"
         "assert str(SCHEMAS).startswith(sys.argv[1]), SCHEMAS;"
         "print(RunRequest.model_validate({'arm': 'arm_b_hybrid_ax_vlm', 'task_id': 't', 'prompt': 'p'})"
         ".options()['max_steps'])"
@@ -491,7 +491,7 @@ def test_standalone_package_layout_imports_outside_checkout(tmp_path):
 def test_wheel_build_bundles_the_schemas():
     hook = (PACKAGE.parents[1] / "hatch_build.py").read_text()
     pyproject = (PACKAGE.parents[1] / "pyproject.toml").read_text()
-    assert '"deftly_core/schemas/' in hook or "deftly_core/schemas/{name}" in hook
+    assert '"handiwork_core/schemas/' in hook or "handiwork_core/schemas/{name}" in hook
     assert 'path = "hatch_build.py"' in pyproject
     for name in SCHEMA_FILES:
         assert f'"../shared/schemas/{name}" = "shared/schemas/{name}"' in pyproject
@@ -518,7 +518,7 @@ def test_uvicorn_logs_never_show_the_api_token():
 
     from uvicorn.logging import AccessFormatter, DefaultFormatter
 
-    from deftly_core.__main__ import RedactTokens, log_config
+    from handiwork_core.__main__ import RedactTokens, log_config
 
     secret = "s3cr3t-token-value"
     access = logging.LogRecord(

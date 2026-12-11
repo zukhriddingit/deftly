@@ -8,12 +8,12 @@ import httpx2
 import openai
 import pytest
 
-from deftly_core.vlm.anthropic import AnthropicProvider
-from deftly_core.vlm.local import LocalProvider
-from deftly_core.vlm.mock import MockProvider
-from deftly_core.vlm.openai import OpenAIProvider
-from deftly_core.vlm.provider import ACTION, Reply, Request, Usage
-from deftly_core.vlm.router import Router
+from handiwork_core.vlm.anthropic import AnthropicProvider
+from handiwork_core.vlm.local import LocalProvider
+from handiwork_core.vlm.mock import MockProvider
+from handiwork_core.vlm.openai import OpenAIProvider
+from handiwork_core.vlm.provider import ACTION, Reply, Request, Usage
+from handiwork_core.vlm.router import Router
 
 
 def request(obs):
@@ -92,7 +92,7 @@ async def test_chat_sdk_serialization(observation, answer, provider_class, timeo
         assert body["model"] == "fixture-model"
         assert body["response_format"] == {
             "type": "json_schema",
-            "json_schema": {"name": "deftly_response", "strict": True, "schema": ACTION},
+            "json_schema": {"name": "handiwork_response", "strict": True, "schema": ACTION},
         }
         image, text = body["messages"][1]["content"]
         assert image["image_url"]["url"].startswith("data:image/png;base64,")
@@ -126,7 +126,7 @@ async def test_chat_sdk_serialization(observation, answer, provider_class, timeo
 
 @pytest.mark.parametrize("error,confidence", [(None, 0.71), ("MODEL_CONNECTION_FAILED", 1.0)])
 async def test_router_escalation(monkeypatch, observation, error, confidence):
-    monkeypatch.setenv("DEFTLY_VLM", "auto")
+    monkeypatch.setenv("HANDIWORK_VLM", "auto")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "offline-fixture")
     router = Router()
     local = Reply({"confidence": confidence}, [Usage("local")], error)
@@ -211,7 +211,7 @@ async def test_invalid_model_and_absent_script(monkeypatch, observation, answer,
     client.with_options.return_value.beta.messages.create = AsyncMock(return_value=anthropic_result(waiting))
     reply = await AnthropicProvider(client).call(request(observation))
     assert reply.error is None and reply.data["action"] is None
-    monkeypatch.setenv("DEFTLY_MOCK_SCRIPT", str(tmp_path / "missing.json"))
+    monkeypatch.setenv("HANDIWORK_MOCK_SCRIPT", str(tmp_path / "missing.json"))
     assert (await Router().call(request(observation))).error == "INVALID_PROVIDER_CONFIGURATION"
 
 
@@ -225,13 +225,13 @@ async def test_scripted_scroll_distances(tmp_path, monkeypatch, observation):
     }
     path = tmp_path / "scroll.json"
     path.write_text(json.dumps(script))
-    monkeypatch.setenv("DEFTLY_MOCK_SCRIPT", str(path))
+    monkeypatch.setenv("HANDIWORK_MOCK_SCRIPT", str(path))
     reply = await MockProvider().call(request(observation))
     assert (reply.data["dx"], reply.data["dy"]) == (-28, 74)
 
 
 def test_refusal_fallback_only_for_fable(observation):
-    from deftly_core.vlm.anthropic import beta_request
+    from handiwork_core.vlm.anthropic import beta_request
 
     fable = beta_request(request(observation), "claude-fable-5-2")
     assert fable["betas"] == ["server-side-fallback-2026-07-01"] and fable["fallbacks"] == "default"
@@ -241,8 +241,8 @@ def test_refusal_fallback_only_for_fable(observation):
 
 
 def test_effort_comes_from_the_environment(monkeypatch, observation):
-    from deftly_core.vlm.anthropic import beta_request
+    from handiwork_core.vlm.anthropic import beta_request
 
     assert beta_request(request(observation), "claude-haiku-5-5")["output_config"]["effort"] == "medium"
-    monkeypatch.setenv("DEFTLY_ANTHROPIC_EFFORT", "low")
+    monkeypatch.setenv("HANDIWORK_ANTHROPIC_EFFORT", "low")
     assert beta_request(request(observation), "claude-haiku-5-5")["output_config"]["effort"] == "low"

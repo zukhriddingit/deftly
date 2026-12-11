@@ -1,7 +1,7 @@
 """Hidden menu alternates (Finder's Edit menu on macOS 26) never get a clickable number."""
 
-from deftly_core.grounding.hybrid_grounder import menu_alternates, table
-from deftly_core.grounding.prompting import control_sections
+from handiwork_core.grounding.hybrid_grounder import menu_alternates, table
+from handiwork_core.grounding.prompting import control_sections
 
 
 def item(idx, title, y, enabled=True, parent=10):

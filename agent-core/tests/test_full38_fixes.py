@@ -4,9 +4,9 @@ import pytest
 from test_full13_replay import dispatched
 from test_full35_replay import COPY, HashedMenus, Menus, node, scripted_menus
 
-from deftly_core.contracts import CoreError
-from deftly_core.grounding.hybrid_grounder import default_scroll_target, model_target
-from deftly_core.runner import HYBRID, TYPE_WITHOUT_TEXT
+from handiwork_core.contracts import CoreError
+from handiwork_core.grounding.hybrid_grounder import default_scroll_target, model_target
+from handiwork_core.runner import HYBRID, TYPE_WITHOUT_TEXT
 
 TYPE_A_KEY = {"action": "type", "text": None, "key": "return", "modifiers": [], "ax_id": None, "label": None}
 TYPE_NOTHING = {"action": "type", "text": None, "key": None, "modifiers": [], "ax_id": None, "label": None}
@@ -112,10 +112,10 @@ def test_a_scroll_with_no_point_is_sent_not_refused(client, observation, monkeyp
 
 
 def test_only_a_type_without_text_becomes_its_key():
-    from deftly_core.runner import clean_action
+    from handiwork_core.runner import clean_action
 
-    typed = clean_action(TYPE_A_KEY | {"text": "deftly_reports"})
-    assert (typed["action"], typed["key"], typed["text"]) == ("type", None, "deftly_reports")
+    typed = clean_action(TYPE_A_KEY | {"text": "handiwork_reports"})
+    assert (typed["action"], typed["key"], typed["text"]) == ("type", None, "handiwork_reports")
     pressed = clean_action(TYPE_A_KEY | {"modifiers": ["shift"]})
     assert (pressed["action"], pressed["key"], pressed["modifiers"]) == ("hotkey", "return", ["shift"])
     assert pressed["text"] is None
@@ -141,7 +141,7 @@ def anchored_obs(fill_at):
 
 
 def test_a_flat_anchor_never_matches_blank_space():
-    from deftly_core.compiler.skill_executor import match_anchor
+    from handiwork_core.compiler.skill_executor import match_anchor
 
     # Canvas, moved: the anchor was the inside of the blue rectangle, a flat patch.
     flat = {"visual_anchor_phash": "8000000000000000"}
@@ -152,8 +152,8 @@ def test_a_flat_anchor_never_matches_blank_space():
 def test_an_anchor_with_structure_still_matches():
     import imagehash
 
-    from deftly_core.compiler.skill_executor import match_anchor
-    from deftly_core.grounding.hybrid_grounder import anchor, decode_image
+    from handiwork_core.compiler.skill_executor import match_anchor
+    from handiwork_core.grounding.hybrid_grounder import anchor, decode_image
 
     obs = anchored_obs((150, 100, 249, 199))
     image = decode_image(obs["window_b64"])
@@ -165,8 +165,8 @@ def test_an_anchor_with_structure_still_matches():
 
 def test_an_edge_anchor_is_not_flat():
     # Codex: a sharp vertical edge or a horizontal rule sets only 3 to 5 bits; still usable.
-    from deftly_core.compiler.skill_executor import flat_anchor, match_anchor
-    from deftly_core.grounding.hybrid_grounder import anchor, decode_image
+    from handiwork_core.compiler.skill_executor import flat_anchor, match_anchor
+    from handiwork_core.grounding.hybrid_grounder import anchor, decode_image
 
     obs = anchored_obs((200, 0, 399, 299))  # the right half is blue: one vertical edge at x 200
     edge = {"visual_anchor_phash": anchor(decode_image(obs["window_b64"]), 200, 150)}
@@ -178,8 +178,8 @@ def test_an_edge_anchor_is_not_flat():
 def test_every_spelling_of_delete_is_destructive(key):
     # Codex: "type" with key backspace and Cmd became a hotkey rated caution; in Finder that is
     # Move to Trash. The daemon now judges the physical key as well.
-    from deftly_core.grounding.hybrid_grounder import risk_for
-    from deftly_core.runner import clean_action
+    from handiwork_core.grounding.hybrid_grounder import risk_for
+    from handiwork_core.runner import clean_action
 
     pressed = clean_action(TYPE_A_KEY | {"key": key, "modifiers": ["cmd"]})
     assert pressed["action"] == "hotkey"
@@ -187,7 +187,7 @@ def test_every_spelling_of_delete_is_destructive(key):
 
 
 def test_an_empty_type_counts_as_no_text():
-    from deftly_core.runner import clean_action, has_text
+    from handiwork_core.runner import clean_action, has_text
 
     assert clean_action(TYPE_A_KEY | {"text": ""})["action"] == "hotkey"
     assert not has_text({"text": ""}) and has_text({"text": " "})  # a space is something to type
@@ -205,7 +205,7 @@ def test_an_empty_type_with_nothing_else_is_asked_again(client, observation, mon
 
 def test_a_repair_scroll_with_no_point_scrolls_where_the_stored_target_was():
     # Codex: revealing "Desktop & Dock" in the Settings sidebar must not scroll the larger pane.
-    from deftly_core.grounding.hybrid_grounder import global_point
+    from handiwork_core.grounding.hybrid_grounder import global_point
 
     sidebar_row = global_point(WINDOW, 0.15, 0.8)  # where the row was when the skill was learned
     target = model_target(SCROLL, settings(), near=sidebar_row)
@@ -216,8 +216,8 @@ def test_a_repair_scroll_with_no_point_scrolls_where_the_stored_target_was():
 
 def test_an_edge_that_moved_away_does_not_match_blank_space():
     # Codex, second review: a stored edge (4 bits) is within 6 bits of a blank patch (1 bit).
-    from deftly_core.compiler.skill_executor import match_anchor
-    from deftly_core.grounding.hybrid_grounder import anchor, decode_image
+    from handiwork_core.compiler.skill_executor import match_anchor
+    from handiwork_core.grounding.hybrid_grounder import anchor, decode_image
 
     before = anchored_obs((200, 0, 399, 299))
     edge = {"visual_anchor_phash": anchor(decode_image(before["window_b64"]), 200, 150)}
@@ -242,7 +242,7 @@ def test_a_three_bit_edge_never_matches_a_flat_patch():
     # A black-on-white vertical edge hashes to 3 bits, 2 from blank: only the flat rule stops it.
     import imagehash
 
-    from deftly_core.compiler.skill_executor import match_anchor
+    from handiwork_core.compiler.skill_executor import match_anchor
 
     edge = {"visual_anchor_phash": "c400000000000000"}
     assert imagehash.hex_to_hash("c400000000000000") - imagehash.hex_to_hash("8000000000000000") == 2
@@ -272,8 +272,8 @@ def test_a_sparse_anchor_must_match_closely():
     # A sparse anchor a few bits from a faint gradient is not that gradient.
     import imagehash
 
-    from deftly_core.compiler.skill_executor import match_anchor
-    from deftly_core.grounding.hybrid_grounder import anchor, decode_image
+    from handiwork_core.compiler.skill_executor import match_anchor
+    from handiwork_core.grounding.hybrid_grounder import anchor, decode_image
 
     obs = gradient_obs()
     image = decode_image(obs["window_b64"])
@@ -289,8 +289,8 @@ def test_a_sparse_anchor_must_match_closely():
 def test_a_blank_patch_at_the_image_edge_is_not_an_edge():
     # Codex, third review: the 128-pixel patch at x 338 of a 400-pixel image runs 2 pixels past the
     # edge, where the crop pads black; a blank patch there looked like an edge.
-    from deftly_core.compiler.skill_executor import match_anchor
-    from deftly_core.grounding.hybrid_grounder import anchor, decode_image
+    from handiwork_core.compiler.skill_executor import match_anchor
+    from handiwork_core.grounding.hybrid_grounder import anchor, decode_image
 
     before = anchored_obs((338, 0, 399, 299))
     edge = {"visual_anchor_phash": anchor(decode_image(before["window_b64"]), 338, 150)}
@@ -302,7 +302,7 @@ def test_a_blank_patch_at_the_image_edge_is_not_an_edge():
 def test_an_identifier_is_a_nameless_fields_identity():
     # Codex, third review: a stored field known only by its identifier accepted a named field with
     # another identifier.
-    from deftly_core.compiler.skill_executor import field_identity
+    from handiwork_core.compiler.skill_executor import field_identity
 
     stored = {"role": "AXTextField", "identifier": "input-project-name"}
     assert not field_identity(stored, {"role": "AXTextField", "description": "Description",
@@ -324,7 +324,7 @@ def test_an_off_screen_popover_does_not_undo_the_sheet():
 
 def test_a_repair_cannot_move_a_nameless_field_to_another():
     # Codex, fourth review: field_identity refused, but repair_identity accepted the named field.
-    from deftly_core.compiler.skill_executor import repair_identity
+    from handiwork_core.compiler.skill_executor import repair_identity
 
     stored = {"role": "AXTextField", "identifier": "input-project-name", "page": False}
     other = node(5, "AXTextField", (400, 200, 200, 24), 0, description="Description",
@@ -339,8 +339,8 @@ def test_a_repair_cannot_move_a_nameless_field_to_another():
 def test_learning_never_stores_the_crops_padding_as_an_anchor():
     # Codex, fourth review: a solid patch at x 338 of a 400-pixel image hashed like an edge, only
     # because the crop pads the outside with black.
-    from deftly_core.compiler.skill_compiler import Trace, signals
-    from deftly_core.grounding.hybrid_grounder import Target
+    from handiwork_core.compiler.skill_compiler import Trace, signals
+    from handiwork_core.grounding.hybrid_grounder import Target
 
     solid = anchored_obs((250, 0, 399, 299))  # blue from x 250 to the right edge
     click = {"action": "click", "label": "Blue", "step_id": "s1"}
@@ -357,8 +357,8 @@ def test_a_faint_divider_inside_the_image_still_matches():
 
     from PIL import Image, ImageDraw
 
-    from deftly_core.compiler.skill_executor import match_anchor
-    from deftly_core.grounding.hybrid_grounder import anchor, decode_image
+    from handiwork_core.compiler.skill_executor import match_anchor
+    from handiwork_core.grounding.hybrid_grounder import anchor, decode_image
 
     image = Image.new("RGB", (400, 300), "white")
     ImageDraw.Draw(image).rectangle((200, 0, 399, 299), fill=(249, 249, 249))
@@ -407,9 +407,9 @@ def test_a_third_round_of_the_same_cycle_gets_a_note_once(client, observation, m
 
 def test_arm_a_never_checks_for_cycles():
     # Codex, fifth review: arm A's trees exist only for the safety gate.
-    from deftly_core.compiler.skill_compiler import Trace
-    from deftly_core.grounding.hybrid_grounder import Target
-    from deftly_core.runner import PURE, Run
+    from handiwork_core.compiler.skill_compiler import Trace
+    from handiwork_core.grounding.hybrid_grounder import Target
+    from handiwork_core.runner import PURE, Run
 
     closed, opened_menu = settings(), settings(node(7, "AXStaticText", (400, 200, 80, 20), 0, value="open"))
     button = node(8, "AXButton", (400, 300, 80, 24), 0, title="File")
@@ -458,8 +458,8 @@ def test_a_run_together_row_still_vetoes_the_tab_it_opened():
     # editor tab that opened under it, and both replays failed (HEAL_ACTION_CHANGED).
     from test_full35_replay import opened, vscode
 
-    from deftly_core.compiler.skill_compiler import Trace, compile_trace, text_reads_label
-    from deftly_core.grounding.hybrid_grounder import Target
+    from handiwork_core.compiler.skill_compiler import Trace, compile_trace, text_reads_label
+    from handiwork_core.grounding.hybrid_grounder import Target
 
     row = node(11, "AXStaticText", (219, 74, 588, 22), 0,
                value="target_module.pysrc/app/corefile results")

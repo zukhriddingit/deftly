@@ -316,7 +316,7 @@ async def test_guest_postconditions_and_undo(guest, task_id):
 async def test_appearance_row_and_metadata_round_trip(guest, monkeypatch, variant):
     task = TASKS["native_textedit_replace_word"]
     cell = runner.Cell(task, runner.ARM_B, 3, "appearance", 0)
-    monkeypatch.setenv("DEFTLY_VM_RUN_NAME", "tahoe-test")
+    monkeypatch.setenv("HANDIWORK_VM_RUN_NAME", "tahoe-test")
 
     def handle(req):
         if req.url.path == "/health":
@@ -909,7 +909,7 @@ def test_a_rewritten_source_clip_fails_the_check(guest):
 def test_a_run_made_autosave_is_never_kept_as_the_clones_own(guest):
     mac = guest.macos
     autosave = mac.shotcut_support / "autosave"
-    kept = mac.shotcut_support / "autosave.deftly-kept"
+    kept = mac.shotcut_support / "autosave.handiwork-kept"
     folder = paths.inside_tmp("tmp/shotcut_x")
     ctx = {}
     mac._reset_shotcut_settings(ctx, folder)  # the clone has no autosave folder

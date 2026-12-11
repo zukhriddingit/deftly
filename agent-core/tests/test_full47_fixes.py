@@ -9,8 +9,8 @@ import pytest
 from PIL import Image
 from test_full35_replay import node
 
-from deftly_core.compiler.skill_compiler import Trace, screen_state
-from deftly_core.grounding.hybrid_grounder import (
+from handiwork_core.compiler.skill_compiler import Trace, screen_state
+from handiwork_core.grounding.hybrid_grounder import (
     BEFORE_BANNER,
     BEFORE_COLOR,
     BEFORE_WIDTH,
@@ -18,8 +18,8 @@ from deftly_core.grounding.hybrid_grounder import (
     before_image,
     table,
 )
-from deftly_core.grounding.prompting import CLOSE_UP, describe, render_request
-from deftly_core.runner import HYBRID, PURE, Run
+from handiwork_core.grounding.prompting import CLOSE_UP, describe, render_request
+from handiwork_core.runner import HYBRID, PURE, Run
 
 GOAL = dict(task_id="native_preview_rotate", prompt="Rotate marker.png left and save it.")
 WIDE = Image.new("RGB", (1280, 720), (240, 240, 240))
@@ -119,7 +119,7 @@ def test_only_the_goal_check_gets_the_start_image(observation):
 async def test_the_run_keeps_its_first_window_image_for_the_goal_check(observation, monkeypatch):
     """The first look with a window image is kept; later looks do not replace it, and a look
     without one (a tree-only read) does not set it."""
-    import deftly_core.runner as runner
+    import handiwork_core.runner as runner
 
     seen = []
 
@@ -246,7 +246,7 @@ def test_a_point_on_a_shared_edge_belongs_to_the_frame_below_it():
     (y 30). Counting edges in, the core gave it to the "Window" menu-bar title (y 0 to 30) and sent
     that frame as the step's box; the daemon (`CGRect.contains`) found the point outside it, refused
     the preview, and the run ended USER_ABORT."""
-    from deftly_core.grounding.hybrid_grounder import element_at, holds_point, model_target, move_for
+    from handiwork_core.grounding.hybrid_grounder import element_at, holds_point, model_target, move_for
 
     look = edge_window()
     assert element_at(look, 512, 30) is None  # not the menu title it only touches
@@ -265,7 +265,7 @@ def test_a_point_on_a_shared_edge_belongs_to_the_frame_below_it():
 def test_a_point_on_a_text_areas_far_edge_clicks_its_middle():
     """A number for a text area with a point on its bottom edge: the daemon would refuse that point
     with the area's box, so the click goes to the area's middle, as for a point outside it."""
-    from deftly_core.grounding.hybrid_grounder import holds_point, model_target
+    from handiwork_core.grounding.hybrid_grounder import holds_point, model_target
 
     look = edge_window()
     ax = next(i for i, n in table(look).items() if n["role"] == "AXTextArea")
@@ -291,17 +291,17 @@ def renaming(value, x, w, y=257, title=None):
 
 
 def test_the_typed_field_is_found_again_where_it_kept_its_centre():
-    """fix47-check-2, Finder new folder, arm C: the replay typed "deftly_reports" into the rename
+    """fix47-check-2, Finder new folder, arm C: the replay typed "handiwork_reports" into the rename
     field, which Finder keeps centred under the icon. It went from x 414, 82 wide, to x 405, 100
     wide; the readback wanted the same origin, found no field, and stopped the replay with
     POSTCONDITION_FAILED before the Return that names the folder."""
-    from deftly_core.runner import element_key, kept_place, the_element
+    from handiwork_core.runner import element_key, kept_place, the_element
 
     before = renaming("untitled folder", 414, 82)
     field = before["ax_tree_json"]["nodes"][2]
     key = element_key(before, field)
-    after = renaming("deftly_reports", 405, 100)
-    assert the_element(after, field, key)["value"] == "deftly_reports"  # the centre kept
+    after = renaming("handiwork_reports", 405, 100)
+    assert the_element(after, field, key)["value"] == "handiwork_reports"  # the centre kept
     assert the_element(renaming("x", 414, 100), field, key) is not None  # the left edge kept
     assert the_element(renaming("x", 396, 100), field, key) is not None  # the right edge kept
     assert the_element(renaming("x", 380, 100), field, key) is None  # nothing kept
@@ -333,8 +333,8 @@ def two_groups(added=False):
 def test_an_added_field_never_shifts_a_learned_fields_index():
     """Codex (high): an editor the daemon added in the first group made the second group's learned
     field (index 0) resolve to the added one, and the replay selected all in it and typed over it."""
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.compiler.skill_executor import match_ax
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_executor import match_ax
 
     learned = two_groups()
     kept = next(n for n in learned["ax_tree_json"]["nodes"] if n["idx"] == 3)
@@ -376,7 +376,7 @@ def click(obs, title):
 def test_a_refusal_that_names_another_decision_is_not_the_banners():
     """Codex (high): with "Accept all cookies" and "Decline invitation" in one row, "cookies" on the
     accept button made the row's refusal count, and the core clicked "Decline invitation"."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing, plain_accept, plain_refusal
+    from handiwork_core.grounding.hybrid_grounder import least_sharing, plain_accept, plain_refusal
 
     look = cookie_banner()
     # Round 30: the banner's own words ask, so the banner is the prompt and its own plain refusal is
@@ -415,7 +415,7 @@ def test_a_privacy_link_elsewhere_in_the_page_is_not_this_prompt():
     """Codex (medium): "Accept invitation" in three plain groups, with a "Privacy policy" link in
     the page's footer, counted as a consent grant, so the repair onto that very button was
     refused. The page is no one prompt: its other text counts only for a plain accept."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     invite = page("Accept invitation", "Decline invitation")
     accept = next(n for n in invite["ax_tree_json"]["nodes"] if n.get("title") == "Accept invitation")
@@ -464,7 +464,7 @@ def test_a_row_out_of_view_or_under_an_accessory_is_not_clicked():
     and a matching row with a pressable accessory group under the point, both passed the row rule."""
     from test_full45_fixes import LABEL, POINT, vscode_row
 
-    from deftly_core.compiler.skill_executor import reads_label
+    from handiwork_core.compiler.skill_executor import reads_label
 
     assert reads_label(vscode_row(), *POINT, LABEL)
     assert not reads_label(clipped_row(), *POINT, LABEL)
@@ -479,7 +479,7 @@ def test_learning_never_takes_a_replacement_for_the_field_that_was_typed_into():
     """Codex (medium): before the typing the focus was an AXTextField "Query" with identifier
     articleFind; after it, an AXSearchField "Query" with no identifier held the text. A unique title
     stopped the narrowing before subrole and identifier, so the replacement was recorded."""
-    from deftly_core.compiler.skill_compiler import (
+    from handiwork_core.compiler.skill_compiler import (
         search_field_context,
         selector_for,
         whole_field_selector,
@@ -525,8 +525,8 @@ async def test_the_search_wait_holds_the_window_the_focus_was_missed_in(monkeypa
     selector when the window lies beyond the selector's five ancestors."""
     from test_full45_fixes import notes_replay
 
-    from deftly_core.compiler.skill_compiler import ancestor_ids, selector_for
-    from deftly_core.contracts import CoreError
+    from handiwork_core.compiler.skill_compiler import ancestor_ids, selector_for
+    from handiwork_core.contracts import CoreError
 
     learned = deep_search("Report A", "focused")
     field = selector_for(learned["ax_tree_json"]["nodes"][-1], learned)
@@ -572,15 +572,15 @@ def test_the_save_rule_needs_the_apps_own_mark(observation):
 def test_a_taller_replacement_at_the_same_centre_is_not_the_typed_field():
     """Codex (medium): a field at (100, 82, 200, 22) matched a replacement at (50, 82, 300, 95) by
     their shared centre."""
-    from deftly_core.runner import element_key, the_element
+    from handiwork_core.runner import element_key, the_element
 
     before = renaming("untitled folder", 414, 82)
     field = before["ax_tree_json"]["nodes"][2]
     key = element_key(before, field)
-    taller = renaming("deftly_reports", 405, 100)
+    taller = renaming("handiwork_reports", 405, 100)
     taller["ax_tree_json"]["nodes"][2]["frame"]["h"] = 40
     assert the_element(taller, field, key) is None
-    assert the_element(renaming("deftly_reports", 405, 100), field, key) is not None
+    assert the_element(renaming("handiwork_reports", 405, 100), field, key) is not None
 
 
 def test_a_cut_selection_says_so():
@@ -608,7 +608,7 @@ def test_a_combo_box_is_numbered_and_shows_its_selection():
 def test_inside_a_cookie_banner_only_a_plain_refusal_is_taken():
     """A banner that says cookies, holding "Accept all cookies" and only "Decline invitation": the
     core leaves the model's answer; it never declines an invitation for the user."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = cookie_banner()
     look["ax_tree_json"]["nodes"] = [n for n in look["ax_tree_json"]["nodes"] if n["idx"] not in (4, 7)]
@@ -620,7 +620,7 @@ def test_inside_a_cookie_banner_only_a_plain_refusal_is_taken():
 def test_buttons_straight_in_a_page_that_mentions_cookies_are_left_to_the_model():
     """The page is no one prompt: "Accept" and "Decline" placed straight in it, on a page that says
     cookies somewhere, are a meeting's, and the core declines nothing."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = page(footer=False)
     nodes_ = look["ax_tree_json"]["nodes"]
@@ -631,7 +631,7 @@ def test_buttons_straight_in_a_page_that_mentions_cookies_are_left_to_the_model(
 
 
 def test_with_no_parent_links_a_refusal_must_be_plain_too():
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     def button(idx, title, x):
         return {"idx": idx, "role": "AXButton", "title": title, "frame": {"x": x, "y": 0, "w": 90, "h": 20}}
@@ -658,14 +658,14 @@ def named(added):
 def test_an_added_editor_never_stands_for_a_walked_field():
     """Codex (high, round 25): the walked Name field was gone, and an added focused Name editor
     took its place in the replay's fallback search, which would select all in it and type."""
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor, named_field
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor, named_field
 
     walked = named(None)
     selector = selector_for(walked["ax_tree_json"]["nodes"][1], walked)
     run = SimpleNamespace(obs=named(True), options={"selector_signals": ["ax"]})
     replay = SkillExecutor(run, {"steps": []}, {}, "form")
-    from deftly_core.contracts import CoreError
+    from handiwork_core.contracts import CoreError
 
     with pytest.raises(CoreError, match="FOCUS_CHANGED"):
         replay.focused_field(selector)
@@ -707,7 +707,7 @@ def dialog_tree(*, outside="Decline", inside=("Reject all",), sheet=False, row=F
 def test_a_refusal_outside_the_dialog_is_never_its_own(sheet):
     """Codex (high, round 25): "Accept all cookies" in a web dialog (or a native sheet), a
     meeting's Decline outside it: the core clicked the meeting's button."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     alone = dialog_tree(inside=(), sheet=sheet)
     assert least_sharing(click(alone, "Accept all cookies"), alone)["label"] == "Accept all cookies"
@@ -722,7 +722,7 @@ def test_a_choice_that_names_another_decision_is_never_redirected():
     """Codex (high, round 25): on a flat page, "Accept invitation" was redirected to a separate
     banner's "Reject all cookies"; and "Decline invitation to Privacy Workshop" passed as plain
     because of "Privacy", while "Reject all and save my preferences" did not."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing, plain_refusal
+    from handiwork_core.grounding.hybrid_grounder import least_sharing, plain_refusal
 
     look = page("Accept invitation", footer=False)
     look["ax_tree_json"]["nodes"] += [
@@ -748,7 +748,7 @@ def test_a_page_wrapper_with_a_privacy_link_never_makes_an_invitation_consent():
     """Codex (medium, round 25): with the privacy link under the page's top content group, the walk
     reached it before the page and refused the invitation's repair. An accept that names another
     decision is never a consent grant."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt
 
     look = page("Accept invitation", "Decline invitation", footer=False)
     # As Chrome lists a link: its words in a text inside it.
@@ -765,7 +765,7 @@ def test_a_pressable_image_on_the_row_is_in_the_way_and_a_hidden_group_is_not():
     a pressable group scrolled out of view above the row stopped a good one."""
     from test_full45_fixes import LABEL, POINT, vscode_row
 
-    from deftly_core.compiler.skill_executor import reads_label
+    from handiwork_core.compiler.skill_executor import reads_label
 
     image = vscode_row()
     image["ax_tree_json"]["nodes"].append(node(410, "AXImage", (262, 78, 16, 16), 289, actions=["AXPress"]))
@@ -781,7 +781,7 @@ def test_a_pressable_image_on_the_row_is_in_the_way_and_a_hidden_group_is_not():
 def test_learning_without_a_focus_read_still_needs_the_same_field():
     """Codex (medium, round 25): with no focus before the typing, a different "Query" search field
     holding the text afterwards was learned, focused or not."""
-    from deftly_core.compiler.skill_compiler import whole_field_selector
+    from handiwork_core.compiler.skill_compiler import whole_field_selector
 
     def look(field):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="doc"), field]
@@ -805,7 +805,7 @@ def test_learning_without_a_focus_read_still_needs_the_same_field():
 
 def test_a_taller_field_at_the_same_origin_is_not_the_typed_one():
     """Codex (medium, round 25): height was checked only for a moved centre or right edge."""
-    from deftly_core.runner import element_key, the_element
+    from handiwork_core.runner import element_key, the_element
 
     before = renaming("untitled folder", 414, 82)
     field = before["ax_tree_json"]["nodes"][2]
@@ -821,8 +821,8 @@ async def test_the_search_wait_tells_two_same_titled_windows_apart(monkeypatch):
     """Codex (medium, round 25): two documents named Untitled at different places."""
     from test_full45_fixes import notes_replay
 
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.contracts import CoreError
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.contracts import CoreError
 
     learned = deep_search("Untitled", "focused")
     field = selector_for(learned["ax_tree_json"]["nodes"][-1], learned)
@@ -858,7 +858,7 @@ def section(*buttons, controls=0, heading="We use cookies on this site"):
 def test_a_section_bigger_than_a_prompt_is_none():
     """A container with more than PROMPT_CONTROLS numbered controls is a page section: its privacy
     heading makes neither a refusal the prompt's own nor an accept a consent grant."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     small = section("Accept all", "Reject all")
     assert least_sharing(click(small, "Accept all"), small)["label"] == "Reject all"
@@ -873,7 +873,7 @@ def test_a_section_bigger_than_a_prompt_is_none():
 def test_a_refusal_beyond_the_prompt_is_not_its_own():
     """The prompt is a banner inside a section: a "Reject all" in the section, outside the banner,
     belongs to something else (say, a document's suggestions)."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = section("Reject all", heading="Suggestions")
     look["ax_tree_json"]["nodes"] += [
@@ -885,7 +885,7 @@ def test_a_refusal_beyond_the_prompt_is_not_its_own():
 
 
 def test_two_refusals_beside_a_cookie_accept_take_the_first():
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = page(footer=False)
     look["ax_tree_json"]["nodes"] += [
@@ -906,7 +906,7 @@ async def test_the_start_closes_when_the_first_step_goes_out():
     from test_typing_field import TYPE, Screen, looked
     from test_typing_field import page as settings
 
-    from deftly_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.grounding.hybrid_grounder import move_for
 
     screen = Screen(settings())
     run = await looked(screen, HYBRID)
@@ -921,8 +921,8 @@ async def test_the_start_closes_when_the_first_step_goes_out():
 
 def test_a_link_in_the_page_wrapper_never_makes_a_meeting_card_a_prompt():
     """Codex (high, round 26): a privacy-policy link's own text, under the page wrapper that also
-    held an invitation card, made Deftly decline the meeting."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    held an invitation card, made Handiwork decline the meeting."""
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     look = page("Accept", "Decline", footer=False)
     look["ax_tree_json"]["nodes"] += [
@@ -937,7 +937,7 @@ def test_a_link_in_the_page_wrapper_never_makes_a_meeting_card_a_prompt():
 def test_a_refusal_of_another_dialog_or_page_is_never_taken():
     """Codex (high, round 26): a cookie banner beside an invitation dialog under one wrapper, and an
     Accept in a page embedded in a dialog with the cookie refusal outside it."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = page(footer=False)
     look["ax_tree_json"]["nodes"] += [
@@ -957,7 +957,7 @@ def test_a_refusal_of_another_dialog_or_page_is_never_taken():
 
 def test_a_permission_dialogs_own_grants_are_plain():
     """Codex (high, round 26): "Allow Once" in a location prompt passed both checks."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     tree = [
         node(0, "AXWindow", (300, 200, 400, 300), subrole="AXDialog", title=""),
@@ -976,7 +976,7 @@ def test_a_permission_dialogs_own_grants_are_plain():
 def test_a_named_cookie_dialog_is_one_prompt_whatever_its_layout():
     """Codex (high, round 26): the notice and Accept in the dialog's body with Reject all in its
     footer; and a "Cookie preferences" dialog with eleven vendor checkboxes."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     tree = [
         node(0, "AXWindow", (0, 30, 900, 600), title="page"),
@@ -1004,7 +1004,7 @@ def test_a_named_cookie_dialog_is_one_prompt_whatever_its_layout():
 def test_learning_without_a_focus_read_needs_a_change_in_the_same_place():
     """Codex (high, round 26): typing "Jane" changed Filter, then Subject, which already held
     Jane, had the focus; and Shipping's Name was replaced by Billing's Name under another parent."""
-    from deftly_core.compiler.skill_compiler import whole_field_selector
+    from handiwork_core.compiler.skill_compiler import whole_field_selector
 
     def look(*fields):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="mail"),
@@ -1034,7 +1034,7 @@ def test_learning_without_a_focus_read_needs_a_change_in_the_same_place():
 def test_a_shared_identifier_is_never_one_field():
     """Codex (medium, round 26): a walked and an added Name shared an identifier; counting after the
     focus_added filter hid the second."""
-    from deftly_core.compiler.skill_executor import named_field
+    from handiwork_core.compiler.skill_executor import named_field
 
     look = named(True)
     look["ax_tree_json"]["nodes"][1]["identifier"] = "nameField"
@@ -1046,7 +1046,7 @@ def test_a_shared_identifier_is_never_one_field():
 
 def test_the_readback_never_takes_an_added_editor_for_the_walked_field():
     """Codex (medium, round 26)."""
-    from deftly_core.runner import element_key, the_element
+    from handiwork_core.runner import element_key, the_element
 
     walked = named(None)
     field = walked["ax_tree_json"]["nodes"][1]
@@ -1060,7 +1060,7 @@ def test_a_blocked_label_is_a_definite_no_and_a_hidden_button_is_not_in_the_way(
     repair's content fallback let it through; a button scrolled out of view stopped a good row."""
     from test_full45_fixes import LABEL, PAGE_STEP, POINT, vscode_row
 
-    from deftly_core.compiler.skill_executor import content_repair, reads_label
+    from handiwork_core.compiler.skill_executor import content_repair, reads_label
 
     image = vscode_row()
     image["ax_tree_json"]["nodes"].append(node(410, "AXImage", (262, 78, 16, 16), 289, actions=["AXPress"]))
@@ -1081,7 +1081,7 @@ async def test_a_named_fields_wait_holds_its_window(monkeypatch):
     a page still loading changes)."""
     from test_full45_fixes import NAMED, PLACE, notes, notes_replay
 
-    from deftly_core.contracts import CoreError
+    from handiwork_core.contracts import CoreError
 
     def moved(reads):
         look = notes(None) if reads < 2 else notes("focused", identifier="search", lists_focused=False)
@@ -1118,7 +1118,7 @@ async def test_a_named_fields_wait_holds_its_window(monkeypatch):
 def test_a_cookie_accepts_label_vouches_only_for_its_own_row():
     """The labels count for a refusal in the accept's own row; elsewhere in a small container with no
     words of its own, a meeting's "Decline" beside a cookie accept is not the banner's."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = page(footer=False)
     look["ax_tree_json"]["nodes"] += [
@@ -1134,7 +1134,7 @@ def test_a_cookie_accepts_label_vouches_only_for_its_own_row():
 
 
 def test_learning_without_a_focus_read_needs_the_same_window():
-    from deftly_core.compiler.skill_compiler import whole_field_selector
+    from handiwork_core.compiler.skill_compiler import whole_field_selector
 
     def look(title, value, focused=False):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title=title),
@@ -1160,7 +1160,7 @@ def test_learning_without_a_focus_read_needs_the_same_window():
 
 def test_a_label_blocked_by_an_image_is_refused_where_nothing_else_would_be():
     """The definite no: with only the image in the way, the content fallback would have taken it."""
-    from deftly_core.compiler.skill_executor import content_repair, reads_label
+    from handiwork_core.compiler.skill_executor import content_repair, reads_label
 
     tree = [
         node(0, "AXWindow", (0, 30, 900, 600), title="board"),
@@ -1179,7 +1179,7 @@ def test_a_label_blocked_by_an_image_is_refused_where_nothing_else_would_be():
 
 def test_a_cookie_dialog_with_many_controls_is_still_a_consent_grant():
     """The repair guard reads a dialog's own words whatever its size (eleven vendor checkboxes)."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt
 
     tree = [
         node(0, "AXWindow", (0, 30, 900, 600), title="page"),
@@ -1203,9 +1203,9 @@ def test_what_lies_under_an_overlay_is_not_in_its_rows_way():
     import json
     from pathlib import Path
 
-    from deftly_core.compiler.skill_executor import content_repair, reads_label
-    from deftly_core.grounding.hybrid_grounder import global_point, window
-    from deftly_core.runner import normalized
+    from handiwork_core.compiler.skill_executor import content_repair, reads_label
+    from handiwork_core.grounding.hybrid_grounder import global_point, window
+    from handiwork_core.runner import normalized
 
     fixture = Path(__file__).parent / "fixtures" / "vscode-palette-over-tabs.json"
     raw = json.loads(fixture.read_text())
@@ -1232,7 +1232,7 @@ async def test_a_wait_that_ran_out_reveals_nothing_in_another_window(monkeypatch
     from test_chrome_focus42 import moved_replay
     from test_chrome_focus42 import page as settings
 
-    from deftly_core.contracts import CoreError
+    from handiwork_core.contracts import CoreError
 
     replay, move, sent, calls, _ = moved_replay(
         monkeypatch, before=lambda s: settings(folded=True, window_x=0 if s["reads"] < 2 else 220))
@@ -1244,7 +1244,7 @@ async def test_a_wait_that_ran_out_reveals_nothing_in_another_window(monkeypatch
 def test_a_sibling_notice_with_its_own_choices_speaks_for_itself():
     """Codex (high, round 27): an invitation card beside a cookie banner with its own buttons, and
     beside a "Cookie preferences" dialog: the card's Accept became its Decline."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     look = page("Accept", "Decline", footer=False)
     look["ax_tree_json"]["nodes"] += [
@@ -1269,7 +1269,7 @@ def test_in_a_dialog_either_label_says_it_and_both_checks_agree():
     """Codex (high, round 27): in a generically titled dialog, "Accept all cookies" in its body and
     "Reject all" in its footer; and "Accept all" with "Reject all cookies", which the override took
     but the repair guard called no consent grant."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     def dialog(accept, refuse):
         tree = [
@@ -1299,7 +1299,7 @@ def test_learning_without_a_focus_read_needs_one_field_and_the_same_named_owners
     """Codex (high and medium, round 27): a prefilled copy of Name appeared after the typing (two
     Names, the focused one index 1); Name moved from a group titled Shipping to one titled Billing,
     neither with an identifier; and an unread earlier value counted as a change."""
-    from deftly_core.compiler.skill_compiler import whole_field_selector
+    from handiwork_core.compiler.skill_compiler import whole_field_selector
 
     def look(*fields, titles=("Shipping", "Billing")):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="order"),
@@ -1326,7 +1326,7 @@ def test_learning_without_a_focus_read_needs_one_field_and_the_same_named_owners
 def test_the_window_frame_of_a_wait_is_the_trees():
     """Codex (medium, round 27): a look with a screenshot reports the captured frame, a point off the
     tree's; the wait refused the same window between the two."""
-    from deftly_core.compiler.skill_executor import scope_keys, window_scope
+    from handiwork_core.compiler.skill_executor import scope_keys, window_scope
 
     tree_frame = {"x": 0, "y": 30, "w": 900, "h": 600}
     shot = {"bundle_id": "com.apple.Notes", "window_title": "Notes",
@@ -1352,8 +1352,8 @@ def test_the_palettes_whole_label_is_the_row():
     import json
     from pathlib import Path
 
-    from deftly_core.compiler.skill_executor import reads_label
-    from deftly_core.runner import normalized
+    from handiwork_core.compiler.skill_executor import reads_label
+    from handiwork_core.runner import normalized
 
     fixture = Path(__file__).parent / "fixtures" / "vscode-palette-over-tabs.json"
     look = normalized(json.loads(fixture.read_text()))
@@ -1366,7 +1366,7 @@ def test_an_accessory_on_the_first_part_is_in_its_way():
     part later in the tree: compared with the last part, the image passed."""
     from test_full45_fixes import LABEL, vscode_row
 
-    from deftly_core.compiler.skill_executor import reads_label
+    from handiwork_core.compiler.skill_executor import reads_label
 
     look = vscode_row()
     tree = look["ax_tree_json"]["nodes"]
@@ -1385,7 +1385,7 @@ def test_an_accessory_on_the_first_part_is_in_its_way():
 def test_a_blocked_row_padding_is_a_definite_no():
     """Codex (medium, round 27): a pressable image beside a label, in its short row's padding: the
     row rule refused it and the content fallback took it."""
-    from deftly_core.compiler.skill_executor import content_repair, reads_label
+    from handiwork_core.compiler.skill_executor import content_repair, reads_label
 
     tree = [
         node(0, "AXWindow", (0, 30, 900, 600), title="board"),
@@ -1415,8 +1415,8 @@ async def test_a_repair_onto_the_palette_row_keeps_no_node_under_it(monkeypatch)
 
     from test_full21_replay import content_executor, heal_answer
 
-    from deftly_core.grounding.hybrid_grounder import element_at, fractions
-    from deftly_core.runner import normalized
+    from handiwork_core.grounding.hybrid_grounder import element_at, fractions
+    from handiwork_core.runner import normalized
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     fixture = Path(__file__).parent / "fixtures" / "vscode-palette-over-tabs.json"
@@ -1453,7 +1453,7 @@ def cookie_dialog_with_a_link():
 def test_a_learn_more_link_is_no_decision_of_its_own():
     """Codex (high, round 28): a "Learn more" link in the message body made the body a separate set
     of choices, so the dialog's own "We use cookies" did not count."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     look = cookie_dialog_with_a_link()
     assert least_sharing(click(look, "Accept all"), look)["label"] == "Reject all"
@@ -1463,7 +1463,7 @@ def test_a_learn_more_link_is_no_decision_of_its_own():
 def test_a_sibling_banners_name_and_refusal_are_its_own():
     """Codex (high, round 28): a sibling banner group titled "Cookie preferences", and an unnamed
     one whose refusal says "Reject all cookies", each redirected a meeting's Accept."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     def meeting(banner_title=None, refuse="Reject all"):
         look = page("Accept", "Decline", footer=False)
@@ -1486,7 +1486,7 @@ def test_a_sibling_banners_name_and_refusal_are_its_own():
 def test_a_topic_word_is_no_consent_prompt():
     """Codex (high, round 28): an invitation headed "Analytics team standup" turned Accept into
     Decline. A prompt's own words must ask for consent; "analytics" or "privacy" alone do not."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     for heading in ("Analytics team standup", "Privacy review", "Ads sync", "Permissions workshop"):
         look = page("Accept", "Decline", footer=False, banner_text=heading)
@@ -1500,9 +1500,9 @@ def test_a_topic_word_is_no_consent_prompt():
 def test_typing_holds_to_the_named_owners_it_was_learned_under():
     """Codex (high, round 28): with only Billing's Name on screen, a step learned in Shipping
     selected all in it and typed Shipping's value."""
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor, owners_kept
-    from deftly_core.contracts import CoreError
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor, owners_kept
+    from handiwork_core.contracts import CoreError
 
     def form(section, extra_wrapper=False):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="Checkout"),
@@ -1531,7 +1531,7 @@ def test_typing_holds_to_the_named_owners_it_was_learned_under():
 
 def test_learning_needs_a_whole_tree_after_the_typing():
     """Codex (high, round 28): a cut tree after the typing showed only a same-named copy elsewhere."""
-    from deftly_core.compiler.skill_compiler import whole_field_selector
+    from handiwork_core.compiler.skill_compiler import whole_field_selector
 
     def look(field, truncated=False):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="order"), field]
@@ -1550,7 +1550,7 @@ def test_learning_needs_a_whole_tree_after_the_typing():
 def test_the_readback_compares_the_trees_window_frame_and_number():
     """Codex (medium, round 28): a write read back from a look without a screenshot failed against
     the look with one, whose captured frame is a point off the tree's."""
-    from deftly_core.runner import window_of
+    from handiwork_core.runner import window_of
 
     tree_frame = {"x": 0, "y": 30, "w": 900, "h": 600}
     shot = {"bundle_id": "com.apple.TextEdit", "window_title": "Save", "window_number": 7,
@@ -1564,7 +1564,7 @@ def test_the_readback_compares_the_trees_window_frame_and_number():
 def test_on_a_flat_page_both_labels_must_say_it():
     """Buttons straight in the page share it as their decision: a meeting's "Accept" there is no
     grant for "Reject all cookies" beside it; "Accept all cookies" is."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = page(footer=False)
     look["ax_tree_json"]["nodes"] += [
@@ -1582,7 +1582,7 @@ def test_on_a_flat_page_both_labels_must_say_it():
 def test_a_prompt_asks_rather_than_names_its_topic():
     """Codex (high, round 29): an invitation titled "Cookie decorating workshop" became Decline;
     "Share anonymous usage data to help improve this app?" kept Accept."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     workshop = page("Accept", "Decline", footer=False, banner_text="Cookie decorating workshop")
     assert least_sharing(click(workshop, "Accept"), workshop)["label"] == "Accept"
@@ -1600,7 +1600,7 @@ def test_a_prompt_asks_rather_than_names_its_topic():
 def test_a_dialogs_notice_counts_wherever_its_refusal_sits():
     """Codex (high, round 29): "We use cookies" and "Reject all" in a dialog's body, "Accept all" in
     its footer: the body counted as a decision of its own and hid the notice."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     tree = [
         node(0, "AXWindow", (0, 30, 900, 600), title="page"),
@@ -1621,7 +1621,7 @@ def test_a_dialogs_notice_counts_wherever_its_refusal_sits():
 def test_an_unrecognised_agree_never_draws_the_banners_refusal_to_a_meeting():
     """Codex (high, round 29): a meeting card [Accept, Decline] beside a banner [I agree, Reject all
     cookies]; the banner's "I agree" was no accept, so the decision climbed to the shared wrapper."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = page("Accept", "Decline", footer=False)
     look["ax_tree_json"]["nodes"] += [
@@ -1637,7 +1637,7 @@ def palette_look():
     import json
     from pathlib import Path
 
-    from deftly_core.runner import normalized
+    from handiwork_core.runner import normalized
 
     fixture = Path(__file__).parent / "fixtures" / "vscode-palette-over-tabs.json"
     return normalized(json.loads(fixture.read_text()))
@@ -1646,8 +1646,8 @@ def palette_look():
 def test_a_step_learned_on_a_label_finds_that_label_at_its_point(monkeypatch):
     """Codex (high, round 29): "Sort Lines Descending" in the place of "Sort Lines Ascending", the
     start of the row the same picture: the replay took the old point by its picture match."""
-    from deftly_core.compiler import skill_executor
-    from deftly_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.compiler import skill_executor
+    from handiwork_core.compiler.skill_executor import SkillExecutor
 
     look = palette_look()
     step = {"step_id": "s4", "action": "click", "label": "Sort Lines Ascending",
@@ -1669,7 +1669,7 @@ def test_a_step_learned_on_a_label_finds_that_label_at_its_point(monkeypatch):
 def test_a_text_area_mark_never_stands_for_a_shown_label():
     """Codex (high, round 29): on the saved look, the editor's and the chat box's text-area marks
     were taken for "Sort Lines Ascending"."""
-    from deftly_core.compiler.skill_executor import content_repair
+    from handiwork_core.compiler.skill_executor import content_repair
 
     look = palette_look()
     area = next(n for n in look["ax_tree_json"]["nodes"] if n["role"] == "AXTextArea")
@@ -1682,7 +1682,7 @@ def test_a_text_area_mark_never_stands_for_a_shown_label():
 def test_learning_keeps_the_field_that_took_the_keys():
     """Codex (high, round 29): Shipping's Name had the focus; afterwards only Billing's Name showed
     the text. The learned selector named Billing."""
-    from deftly_core.compiler.skill_compiler import whole_field_selector
+    from handiwork_core.compiler.skill_compiler import whole_field_selector
 
     def look(section, value, focused):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="order"),
@@ -1702,9 +1702,9 @@ def test_learning_keeps_the_field_that_took_the_keys():
 def test_typing_holds_to_the_whole_owner_chain_and_the_fields_own_name():
     """Codex (high, round 29): five unnamed wrappers hid Shipping from the five ancestors a selector
     keeps; and an inline editor reused one identifier for First name and Email."""
-    from deftly_core.compiler.skill_compiler import field_owner_names, selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
+    from handiwork_core.compiler.skill_compiler import field_owner_names, selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
 
     def deep(section, title="Name", identifier=None):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="order"),
@@ -1738,8 +1738,8 @@ def test_typing_holds_to_the_whole_owner_chain_and_the_fields_own_name():
 def test_the_window_before_a_click_and_in_learning_carries_its_number():
     """Codex (high and medium, round 29): the pre-click check and the reveal ignored the window
     number; learning compared captured frames."""
-    from deftly_core.compiler.skill_compiler import same_window
-    from deftly_core.runner import tree_window
+    from handiwork_core.compiler.skill_compiler import same_window
+    from handiwork_core.runner import tree_window
 
     look = {"bundle_id": "com.google.Chrome", "window_title": "Settings", "window_number": 5,
             "window_frame": {"x": -1, "y": 29, "w": 1026, "h": 680},
@@ -1753,7 +1753,7 @@ def test_the_window_before_a_click_and_in_learning_carries_its_number():
 def test_learning_records_a_click_on_a_labels_own_text():
     """Codex (high, round 29): the compile hook marks a click by point on a label's own text, so
     replays hold to that text (`read_labels`); not a click learned on a control, nor off the text."""
-    from deftly_core.runner import learn_pointer
+    from handiwork_core.runner import learn_pointer
 
     look = palette_look()
     step = {"step_id": "s4", "action": "click", "label": "Sort Lines Ascending", "ax_selector": {}}
@@ -1791,10 +1791,10 @@ def checkout(section, *, title="Name", identifier=None, value="", focused=True, 
 async def test_typing_learned_with_no_field_goes_only_where_the_focus_was():
     """Codex (high, round 30): Shipping's Name had the focus and only Billing's showed the text, so
     learning rejected Billing and saved the typing with no field; a replay typed into Billing."""
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
-    from deftly_core.grounding.hybrid_grounder import move_for
-    from deftly_core.runner import learn_typing
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
+    from handiwork_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.runner import learn_typing
 
     action = {"action": "type", "text": "Jane"}
     context = {}
@@ -1828,10 +1828,10 @@ async def test_typing_learned_with_no_field_goes_only_where_the_focus_was():
 def test_a_learned_field_keeps_its_whole_name_and_its_owners_identifiers():
     """Codex (high, round 30): an inline editor's one identifier passed "Recovery email" for a step
     learned on "Email"; and Name under shipping-address passed under billing-address."""
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
-    from deftly_core.runner import learn_typing
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
+    from handiwork_core.runner import learn_typing
 
     email = checkout("Account", title="Email", identifier="inline-editor")
     selector = selector_for(email["ax_tree_json"]["nodes"][-1], email)
@@ -1861,10 +1861,10 @@ def test_a_learned_field_keeps_its_whole_name_and_its_owners_identifiers():
 async def test_after_the_select_all_the_step_still_holds_to_its_own_owners():
     """Codex (high, round 30): Shipping beyond five wrappers; Billing's Name took the focus during the
     select-all, and the check after it used only the live selector's five ancestors."""
-    from deftly_core.compiler.skill_compiler import field_owner_names, selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
-    from deftly_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.compiler.skill_compiler import field_owner_names, selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
+    from handiwork_core.grounding.hybrid_grounder import move_for
 
     learned = checkout("Shipping", value="Jane", wrappers=6)
     field = learned["ax_tree_json"]["nodes"][-1]
@@ -1893,7 +1893,7 @@ async def test_after_the_select_all_the_step_still_holds_to_its_own_owners():
 def test_a_documents_name_above_the_page_is_no_owner_of_its_fields():
     """Codex (medium, round 30): VS Code's command palette field recorded "ports.txt", a group above
     its web area, as an owner, so the skill failed on another file."""
-    from deftly_core.compiler.skill_compiler import field_ancestry, field_owner_names, named_owners
+    from handiwork_core.compiler.skill_compiler import field_ancestry, field_owner_names, named_owners
 
     look = palette_look()
     field = next(n for n in look["ax_tree_json"]["nodes"] if n["role"] == "AXTextField")
@@ -1919,18 +1919,18 @@ async def test_a_repair_of_a_step_learned_on_its_label_needs_that_label_at_the_p
     text-area mark for it. A step learned off its label may still take a text area."""
     from test_full21_replay import content_executor, heal_answer
 
-    from deftly_core.contracts import CoreError
+    from handiwork_core.contracts import CoreError
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
     look = palette_look()
     next(n for n in look["ax_tree_json"]["nodes"] if n.get("value") == "Sort Lines Ascending")["value"] = (
         "Sort Lines Descending")
     area = next(n for n in look["ax_tree_json"]["nodes"] if n["role"] == "AXTextArea")
-    monkeypatch.setattr("deftly_core.compiler.skill_executor.model_target",
+    monkeypatch.setattr("handiwork_core.compiler.skill_executor.model_target",
                         lambda answer, obs: Target(area["frame"]["x"] + 5, area["frame"]["y"] + 5, area,
                                                    "ax"))
     label = "Sort Lines Ascending"
-    from deftly_core.compiler.skill_executor import content_repair
+    from handiwork_core.compiler.skill_executor import content_repair
 
     point = Target(area["frame"]["x"] + 5, area["frame"]["y"] + 5, None, "vlm")
     page_step = {"role": None, "page": True}
@@ -1950,7 +1950,7 @@ async def test_a_repair_of_a_step_learned_on_its_label_needs_that_label_at_the_p
 def test_a_text_area_named_as_the_step_passes_under_its_caption():
     """Codex (medium, round 30): a "Description" box under its own "Description" caption was refused
     once the caption showed; the palette's editor still is."""
-    from deftly_core.compiler.skill_executor import content_repair
+    from handiwork_core.compiler.skill_executor import content_repair
 
     tree = [node(0, "AXWindow", (0, 30, 900, 600), title="issue"),
             node(1, "AXWebArea", (0, 30, 900, 600), 0, title="issue"),
@@ -1975,7 +1975,7 @@ async def test_a_picture_of_another_window_is_never_paired_with_this_tree():
     with window B's picture."""
     from unittest.mock import Mock
 
-    from deftly_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.compiler.skill_executor import SkillExecutor
 
     look = dict(checkout("Shipping"), window_number=1)
     image = {k: v for k, v in look.items() if k != "ax_tree_json"} | {"window_b64": "x"}
@@ -2002,9 +2002,9 @@ async def test_a_repairs_second_look_and_a_late_effect_are_of_the_same_window(mo
 
     from test_full21_replay import heal_answer
 
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
-    from deftly_core.grounding.hybrid_grounder import fractions, move_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
+    from handiwork_core.grounding.hybrid_grounder import fractions, move_for
 
     monkeypatch.setattr("asyncio.sleep", AsyncMock())
 
@@ -2062,7 +2062,7 @@ def test_the_smallest_container_that_asks_is_the_prompt():
     """Codex (high, round 30): "Accept all cookies" and "Reject all cookies" each in a wrapper of its
     own kept Accept; a banner holding only its grant, inside a review section with a Reject of its
     own, took that Reject."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     for text in (None, "We use cookies."):
         parts = [node(10, "AXGroup", (0, 400, 900, 100), 2),
@@ -2102,7 +2102,7 @@ def test_the_smallest_container_that_asks_is_the_prompt():
 def test_the_repair_guard_takes_the_click_paths_evidence():
     """Codex (high, round 30): "Accept all" beside "Only necessary" was redirected on the click path
     but counted as an ordinary button by the repair guard."""
-    from deftly_core.grounding.hybrid_grounder import consent_prompt, least_sharing
+    from handiwork_core.grounding.hybrid_grounder import consent_prompt, least_sharing
 
     look = page("Accept all", "Only necessary", footer=False)
     accept = next(n for n in look["ax_tree_json"]["nodes"] if n.get("title") == "Accept all")
@@ -2113,7 +2113,7 @@ def test_the_repair_guard_takes_the_click_paths_evidence():
 def test_a_browser_permission_prompt_and_an_i_agree_banner():
     """Codex (high, round 30): "Allow" with "Block" under "wants to Show notifications", and "I agree"
     with "Reject all cookies" in a cookie dialog, kept the grant."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing, plain_accept, plain_refusal
+    from handiwork_core.grounding.hybrid_grounder import least_sharing, plain_accept, plain_refusal
 
     look = page("Allow", "Block", footer=False, banner_text="example.com wants to Show notifications")
     assert least_sharing(click(look, "Allow"), look)["label"] == "Block"
@@ -2137,7 +2137,7 @@ def test_a_browser_permission_prompt_and_an_i_agree_banner():
 
 def test_a_dialog_inside_a_banner_keeps_its_refusal():
     """A refusal in a dialog nested in the banner is that dialog's decision, not the banner's."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     look = section_page(
         node(10, "AXGroup", (0, 100, 900, 400), 2),
@@ -2154,7 +2154,7 @@ def test_a_dialog_inside_a_banner_keeps_its_refusal():
 def test_typing_into_a_text_area_records_no_recipient():
     """Only a single-line field is pinned (`typing_recipient`): a replay holds a typing step only to
     one of those, so a document's text area with a find field showing the same word stays as learned."""
-    from deftly_core.compiler.skill_compiler import typing_recipient
+    from handiwork_core.compiler.skill_compiler import typing_recipient
 
     def look(area_focused, find_value):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="notes"),
@@ -2173,9 +2173,9 @@ def test_typing_into_a_text_area_records_no_recipient():
 def test_the_whole_name_holds_on_the_focus_fallback_too():
     """Codex (high, round 31): with the learned identifier gone, the focused "Recovery email" passed
     for "Email" by word containment."""
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
 
     email = checkout("Account", title="Email", identifier="email-editor")
     selector = selector_for(email["ax_tree_json"]["nodes"][-1], email)
@@ -2192,9 +2192,9 @@ def test_the_whole_name_holds_on_the_focus_fallback_too():
 async def test_the_late_focus_path_holds_to_the_owners_as_well():
     """Codex (high, round 31): a named field that took the focus late passed in Billing's place,
     Shipping beyond five wrappers."""
-    from deftly_core.compiler.skill_compiler import field_owner_names, selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
+    from handiwork_core.compiler.skill_compiler import field_owner_names, selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
 
     learned = checkout("Shipping", identifier="name-input", value="Jane", wrappers=6)
     field = learned["ax_tree_json"]["nodes"][-1]
@@ -2226,10 +2226,10 @@ def dialog_form(dialog=True):
 def test_a_field_learned_in_a_dialog_is_held_to_that_dialog():
     """Codex (high, round 31): with the "Edit shipping" dialog gone, the page's own focused Name
     passed for the dialog's."""
-    from deftly_core.compiler.skill_compiler import field_boundary
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
-    from deftly_core.runner import learn_typing
+    from handiwork_core.compiler.skill_compiler import field_boundary
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
+    from handiwork_core.runner import learn_typing
 
     after = dialog_form()
     next(n for n in after["ax_tree_json"]["nodes"] if n["idx"] == 4)["value"] = "Jane"
@@ -2250,8 +2250,8 @@ def test_a_field_learned_in_a_dialog_is_held_to_that_dialog():
 def test_a_record_from_before_round_30_falls_back_to_the_selector():
     """Codex (medium, round 31): a palette skill learned with "ports.txt" (a group above the page)
     among its owners failed on its own document; such a record has names and no identifiers."""
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
 
     look = palette_look()
     field = next(n for n in look["ax_tree_json"]["nodes"] if n["role"] == "AXTextField")
@@ -2264,7 +2264,7 @@ def test_a_record_from_before_round_30_falls_back_to_the_selector():
 def test_a_text_area_named_otherwise_is_not_the_one_bearing_the_label():
     """Codex (high, round 31): beside a "Description" editor, the "Internal notes" mark passed for a
     step labeled Description once learning recorded a click off the label."""
-    from deftly_core.compiler.skill_executor import content_repair
+    from handiwork_core.compiler.skill_executor import content_repair
 
     tree = [node(0, "AXWindow", (0, 30, 900, 600), title="issue"),
             node(1, "AXWebArea", (0, 30, 900, 600), 0, title="issue"),
@@ -2284,7 +2284,7 @@ def test_a_text_area_named_otherwise_is_not_the_one_bearing_the_label():
 def test_requests_not_topics_or_messages():
     """Codex (high, round 31): "Quarterly user data review" became Decline ("use" in "user"), and
     "Jane would like to send you a message" became Block."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     review = page("Accept", "Decline", footer=False, banner_text="Quarterly user data review")
     assert least_sharing(click(review, "Accept"), review)["label"] == "Accept"
@@ -2309,7 +2309,7 @@ def test_a_split_banner_and_a_card_beside_a_cookie_accept():
     """Codex (high, round 31): a banner's notice and "Accept all cookies" in one group, its "Reject
     all cookies" in the group beside, kept the accept; an accept beside an invitation card took the
     card's bare Decline."""
-    from deftly_core.grounding.hybrid_grounder import least_sharing
+    from handiwork_core.grounding.hybrid_grounder import least_sharing
 
     split = section_page(
         node(10, "AXGroup", (0, 400, 900, 100), 2),
@@ -2339,7 +2339,7 @@ def test_a_split_banner_and_a_card_beside_a_cookie_accept():
 def test_a_control_in_the_apps_next_window_is_not_learned_for_the_click():
     """Codex (high, round 31): a click by point in window 7, then a look at window 8 with an Open
     button there: the skill stored window 8's button. A sheet of the window keeps its own number."""
-    from deftly_core.compiler.skill_compiler import observed_control_after
+    from handiwork_core.compiler.skill_compiler import observed_control_after
 
     def look(number, sheet=False):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="doc"), node(1, "AXGroup", (0, 40, 900, 500), 0)]
@@ -2363,7 +2363,7 @@ def test_a_control_in_the_apps_next_window_is_not_learned_for_the_click():
 
 def test_a_retry_is_only_in_the_same_window():
     """Codex (high, round 31): two documents with one title, tree and frame passed as unchanged."""
-    from deftly_core.compiler.skill_executor import unchanged
+    from handiwork_core.compiler.skill_executor import unchanged
 
     one = dict(checkout("Shipping"), window_number=7)
     assert unchanged(one, dict(one)) and not unchanged(one, dict(one, window_number=8))
@@ -2375,9 +2375,9 @@ async def test_a_recipient_held_typing_may_insert_into_text_already_there():
     failed the whole-value check; only a learned whole-field edit is read back whole."""
     from test_typing_field import TYPE, Screen, looked, page, search_field
 
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.contracts import CoreError
-    from deftly_core.grounding.hybrid_grounder import move_for
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.contracts import CoreError
+    from handiwork_core.grounding.hybrid_grounder import move_for
 
     class Inserting(Screen):
         async def ask(self, kind, payload, *args, **kwargs):
@@ -2401,7 +2401,7 @@ async def test_a_recipient_held_typing_may_insert_into_text_already_there():
 
 def test_a_toggle_in_the_apps_next_window_is_not_learned_for_the_click():
     """Codex (high, round 31): the toggle learner took a checkbox at the point in another window."""
-    from deftly_core.compiler.skill_compiler import observed_toggle_after
+    from handiwork_core.compiler.skill_compiler import observed_toggle_after
 
     def look(number, box=True):
         tree = [node(0, "AXWindow", (0, 30, 900, 600), title="prefs"),
@@ -2425,9 +2425,9 @@ def test_a_field_relabeled_in_place_is_the_one_the_replays_click_went_into():
     field in place ("File name" to "Output file name", "Document title" to "Title"), keeping or
     changing its identifier; the replay's own click had put the caret in it. An editor swapped in
     after that click is another element and still fails (Codex, rounds 30 and 31)."""
-    from deftly_core.compiler.skill_compiler import selector_for
-    from deftly_core.compiler.skill_executor import SkillExecutor
-    from deftly_core.contracts import CoreError
+    from handiwork_core.compiler.skill_compiler import selector_for
+    from handiwork_core.compiler.skill_executor import SkillExecutor
+    from handiwork_core.contracts import CoreError
 
     def form(title, identifier):
         return checkout("Export options", title=title, identifier=identifier)
@@ -2476,7 +2476,7 @@ def test_the_region_that_changed_most_is_found():
     """full-haiku-49, Preview rotate: a small red marker turned from landscape to portrait and moved;
     a toolbar icon changed elsewhere. The marker's old and new places are one region, the icon is
     left out, and a change over most of the window or of its size gives none."""
-    from deftly_core.grounding.hybrid_grounder import change_image, changed_region
+    from handiwork_core.grounding.hybrid_grounder import change_image, changed_region
 
     toolbar_off, toolbar_on = ((990, 30, 1030, 64), (200, 200, 200)), ((990, 30, 1030, 64), (20, 20, 20))
     start = window_with(((568, 332, 604, 360), "red"), toolbar_off)
