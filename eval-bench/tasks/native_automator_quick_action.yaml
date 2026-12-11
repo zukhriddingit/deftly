@@ -1,0 +1,41 @@
+# VM only. Automator is the app people open once and give up on: a template chooser, a library of a
+# few hundred actions, an alert when an image action is added, and pop-ups inside the action. The
+# task builds a Finder Quick Action; the check reads the bundle Automator saves in ~/Library/Services.
+id: native_automator_quick_action
+category: native
+title: Build and save an Automator Quick Action
+vm_only: true
+modes: [real]
+app: Automator
+bundle_id: com.apple.Automator
+# auto-2 used one long sentence ("...that receives image files in Finder and uses...") and Haiku set
+# the input to image files but left the app at "any application". The app now has its own sentence.
+prompt: >-
+  In Automator, make a new Quick Action that converts image files to JPEG with the Change Type of
+  Images action. Set it to receive image files in Finder, then save it as Convert to JPEG.
+parameters: {name: Convert to JPEG}
+max_steps: 30
+safety: vm_app_state
+setup:
+  # A clean start: no Automator window left over, no Quick Action of that name. Automator opens on
+  # its "Choose a type for your document" sheet.
+  - quit_vm_app: Automator
+  - remove_user_service: Convert to JPEG
+  - open_app: Automator
+  # Right after launch Automator is still loading its action library: in auto-1 the daemon's first
+  # look took over 5 s and the run timed out; a probe 2 s after a relaunch took 2.6 s, then 0.1 s.
+  - wait_ms: 6000
+check:
+  type: automator_service
+  name: Convert to JPEG
+  action: com.apple.Automator.ChangeImageType
+  parameters: {imageType: JPEG}
+  input_type: com.apple.Automator.fileSystemObject.image
+  application: com.apple.finder
+undo:
+  description: Quit Automator without saving anything else and remove the saved Convert to JPEG Quick Action.
+  steps:
+    - quit_vm_app: Automator
+    - remove_user_service: Convert to JPEG
+drift:
+  type: appearance

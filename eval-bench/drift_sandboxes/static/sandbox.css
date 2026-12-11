@@ -1,0 +1,62 @@
+/* Shared look of the drift sandboxes. Geometry comes from the view (absolute frames); this file only
+   styles. Keep the box model simple (border-box, no transforms) so getBoundingClientRect equals the
+   spec frame exactly. */
+:root {
+  --accent: #2a78d6;
+  --ink: #1d1d1f;
+  --ink-2: #55565b;
+  --line: #d7d8dc;
+  --surface: #ffffff;
+  --canvas: #f2f3f5;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--canvas); }
+#app { position: relative; overflow: hidden; background: var(--canvas); }
+.region, .text, .control, .data-table { position: absolute; margin: 0; }
+[hidden] { display: none !important; }
+
+.region { border-radius: 10px; }
+.region.style-panel { background: var(--surface); border: 1px solid var(--line); }
+.region.style-header { background: var(--accent); border-radius: 0; }
+.region.style-sidebar { background: #e6e7ea; border-radius: 0; }
+.region.style-modal { background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25); z-index: 5; }
+
+.text { line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.text.style-heading { font-size: 24px; font-weight: 650; color: #fff; }
+#app > .text.style-heading { color: var(--ink); }
+.region.style-header .text.style-heading { color: #fff; }
+.text.style-caption { font-size: 13px; font-weight: 600; color: var(--ink-2); text-transform: none; }
+.text.style-status { font-size: 16px; font-weight: 600; color: #0b6b2a; }
+.text.style-doc { font-size: 17px; color: var(--ink); }
+.text.style-doc.selected { background: #b3d7ff; width: max-content !important; padding-right: 2px; }
+
+.control { font: inherit; font-size: 15px; border-radius: 7px; cursor: pointer; padding: 0 10px; }
+button.control { background: #fff; color: var(--ink); border: 1px solid #b9bbc1; text-align: center; }
+button.control:hover { border-color: var(--accent); }
+button.control:focus-visible, input.control:focus { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+input.control { background: #fff; border: 1px solid #b9bbc1; cursor: text; font-size: 15px; }
+button.kind-radio, button.kind-checkbox { text-align: left; padding-left: 36px; }
+button.kind-radio::before, button.kind-checkbox::before {
+  content: ""; position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  border: 2px solid #8a8c93; background: #fff;
+}
+button.kind-radio::before { border-radius: 50%; }
+button.kind-checkbox::before { border-radius: 4px; }
+button.kind-radio[aria-checked="true"]::before { border-color: var(--accent); box-shadow: inset 0 0 0 4px #fff; background: var(--accent); }
+button.kind-checkbox[aria-checked="true"]::before { border-color: var(--accent); background: var(--accent); }
+button.kind-checkbox[aria-checked="true"] { border-color: var(--accent); }
+
+.data-table { border-collapse: collapse; font-size: 15px; background: #fff; }
+.data-table th, .data-table td { border-bottom: 1px solid var(--line); padding: 10px 14px; text-align: left; }
+.data-table th { color: var(--ink-2); font-weight: 600; }
+
+dialog.popup { position: fixed; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px;
+  background: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); overflow: hidden; }
+dialog.popup::backdrop { background: rgba(20, 22, 28, 0.45); }
+dialog.popup h2 { margin: 24px 24px 8px; font-size: 20px; }
+dialog.popup p { margin: 0 24px; font-size: 15px; color: var(--ink-2); }
+dialog.popup .popup-button { position: absolute; }
+dialog.popup .popup-button:last-of-type { background: var(--accent); color: #fff; border-color: var(--accent); }

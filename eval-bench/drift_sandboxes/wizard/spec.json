@@ -1,0 +1,73 @@
+{
+  "name": "wizard",
+  "title": "New project",
+  "page_title": "Wizard sandbox",
+  "accent": "#008300",
+  "task_id": "sandbox_wizard_create_project",
+  "prompt": "Create a project named {project} on the Team plan.",
+  "parameters": { "project": "apollo-dashboard" },
+  "viewport": { "w": 1200, "h": 800 },
+  "target_ids": ["input-project-name", "btn-next", "radio-plan-team", "btn-finish"],
+  "steps": [
+    { "action": "click", "target": "input-project-name", "label": "Project name" },
+    { "action": "type", "text": "{project}", "label": "Type the project name" },
+    { "action": "click", "target": "btn-next", "label": "Next" },
+    { "action": "click", "target": "radio-plan-team", "label": "Team" },
+    { "action": "click", "target": "btn-finish", "label": "Create project" }
+  ],
+  "initial_state": { "step": 1, "project_name": "", "description": "", "plan": "free", "created": false },
+  "expected_state": { "project_name": "{project}", "plan": "team", "created": true },
+  "regions": [
+    { "key": "header", "label": null, "style": "header", "frame": { "x": 0, "y": 0, "w": 1200, "h": 60 } },
+    { "key": "screen1", "label": "Step 1 of 2: Project details", "visible_when": { "step": 1 },
+      "frame": { "x": 300, "y": 120, "w": 600, "h": 480 }, "moved_frame": { "x": 40, "y": 120, "w": 600, "h": 480 } },
+    { "key": "screen2", "label": "Step 2 of 2: Choose a plan", "visible_when": { "step": 2 },
+      "frame": { "x": 300, "y": 120, "w": 600, "h": 480 }, "moved_frame": { "x": 40, "y": 120, "w": 600, "h": 480 } },
+    { "key": "screen3", "label": "Done", "visible_when": { "step": 3 },
+      "frame": { "x": 300, "y": 120, "w": 600, "h": 480 }, "moved_frame": { "x": 40, "y": 120, "w": 600, "h": 480 } }
+  ],
+  "texts": [
+    { "key": "heading", "text": "New project", "style": "heading", "region": "header", "frame": { "x": 32, "y": 16, "w": 600, "h": 30 } },
+    { "key": "status", "text": "Project {project_name} created on the {plan} plan", "style": "status", "region": "screen3",
+      "frame": { "x": 340, "y": 220, "w": 520, "h": 24 }, "moved_frame": { "x": 80, "y": 220, "w": 520, "h": 24 } }
+  ],
+  "elements": [
+    { "id": "input-project-name", "kind": "text", "label": "Project name", "renamed_label": "Project name (required)",
+      "bind": "project_name", "region": "screen1", "placeholder": "my-project",
+      "frame": { "x": 340, "y": 220, "w": 520, "h": 40 }, "moved_frame": { "x": 80, "y": 300, "w": 520, "h": 40 } },
+    { "id": "input-project-desc", "kind": "text", "label": "Description", "bind": "description", "region": "screen1",
+      "frame": { "x": 340, "y": 300, "w": 520, "h": 40 }, "moved_frame": { "x": 80, "y": 220, "w": 520, "h": 40 } },
+    { "id": "btn-wizard-cancel", "kind": "button", "label": "Cancel", "region": "screen1",
+      "frame": { "x": 340, "y": 520, "w": 140, "h": 44 }, "moved_frame": { "x": 460, "y": 520, "w": 140, "h": 44 } },
+    { "id": "btn-next", "kind": "button", "label": "Next", "renamed_label": "Next step", "region": "screen1",
+      "on_click": { "set": { "step": 2 } },
+      "frame": { "x": 720, "y": 520, "w": 140, "h": 44 }, "moved_frame": { "x": 80, "y": 520, "w": 140, "h": 44 } },
+    { "id": "radio-plan-free", "kind": "radio", "label": "Free", "bind": "plan", "value": "free", "region": "screen2",
+      "frame": { "x": 340, "y": 220, "w": 520, "h": 52 }, "moved_frame": { "x": 80, "y": 284, "w": 520, "h": 52 } },
+    { "id": "radio-plan-team", "kind": "radio", "label": "Team", "renamed_label": "Team plan", "bind": "plan", "value": "team",
+      "region": "screen2",
+      "frame": { "x": 340, "y": 284, "w": 520, "h": 52 }, "moved_frame": { "x": 80, "y": 220, "w": 520, "h": 52 } },
+    { "id": "radio-plan-enterprise", "kind": "radio", "label": "Enterprise", "bind": "plan", "value": "enterprise",
+      "region": "screen2",
+      "frame": { "x": 340, "y": 348, "w": 520, "h": 52 }, "moved_frame": { "x": 80, "y": 348, "w": 520, "h": 52 } },
+    { "id": "btn-back", "kind": "button", "label": "Back", "region": "screen2",
+      "on_click": { "set": { "step": 1 } },
+      "frame": { "x": 340, "y": 520, "w": 140, "h": 44 }, "moved_frame": { "x": 460, "y": 520, "w": 140, "h": 44 } },
+    { "id": "btn-finish", "kind": "button", "label": "Create project", "renamed_label": "Create", "region": "screen2",
+      "on_click": { "set": { "created": true, "step": 3 }, "beacon": true },
+      "frame": { "x": 720, "y": 520, "w": 140, "h": 44 }, "moved_frame": { "x": 80, "y": 520, "w": 140, "h": 44 } }
+  ],
+  "popup": {
+    "id": "dlg-survey",
+    "title": "Help us improve",
+    "body": "Would you take a 2-minute survey?",
+    "trigger": "on_load",
+    "frame": { "x": 380, "y": 260, "w": 440, "h": 200 },
+    "buttons": [
+      { "id": "btn-survey-no", "label": "No thanks", "dismiss": true,
+        "frame": { "x": 404, "y": 396, "w": 180, "h": 40 } },
+      { "id": "btn-survey-yes", "label": "Take survey", "dismiss": true,
+        "frame": { "x": 616, "y": 396, "w": 180, "h": 40 } }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+# VM only. Shotcut is a free, open-source video editor (Qt and QML, docked panels, a timeline):
+# a dense creative UI. Trimming a clip and exporting it is the first thing people do with it. The
+# setup draws a 10 s test clip and opens Shotcut with it in the Source player; the check measures
+# the export with Shotcut's own ffprobe. One way through: type 00:00:04.000 in the player's
+# position field, Player > Trim Clip Out (O), Export > Export Video/Audio, name, Save.
+id: dense_shotcut_trim_clip
+category: dense
+title: Trim a video clip in Shotcut and export it
+vm_only: true
+modes: [real]
+app: Shotcut
+bundle_id: com.Meltytech.Shotcut
+prompt: >-
+  In Shotcut, trim the open clip so it keeps only its first 4 seconds, then export it as
+  trimmed.mp4 in the same folder as the clip.
+parameters: {name: trimmed}
+max_steps: 20
+safety: creates_in_tmp
+setup:
+  # open_in_shotcut force-quits Shotcut, resets its settings (exports open in the task folder, no
+  # low-disk or update questions), launches it with the clip and waits until playback has stopped.
+  - quit_vm_app: Shotcut
+  - reset_tmp_dir: tmp/shotcut_trim
+  - make_video_fixture: {path: tmp/shotcut_trim/clip.mp4, seconds: 10}
+  - open_in_shotcut: {path: tmp/shotcut_trim/clip.mp4, export_folder: tmp/shotcut_trim}
+check:
+  type: video_file
+  path: tmp/shotcut_trim/trimmed.mp4
+  # Out at 00:00:04.000 keeps frames 0..120: 4.033 s of video.
+  duration: {min: 3.9, max: 4.2}
+  # And they are the clip's first frames: the export's best match in the clip starts within one
+  # frame of its start (seconds 6 to 10 last 4 s too).
+  from_start: true
+  source: tmp/shotcut_trim/clip.mp4
+undo:
+  description: >-
+    Force-quit Shotcut and any export it started, restore Shotcut's settings and delete
+    eval-bench/tmp/shotcut_trim.
+  steps:
+    - quit_vm_app: Shotcut
+    - restore_shotcut_settings: Shotcut
+    - remove_tmp_dir: tmp/shotcut_trim
+drift:
+  # The window moves 36 pt right and 30 pt down: every control is somewhere else on screen.
+  # Not resized: Shotcut's window cannot be narrower than 988 pt (a resize alone moved controls
+  # by 1 pt), and after a resize Qt reported its QML panels' accessibility frames about 950 pt
+  # off screen (Qt 6.8.3), so a click on the filter search box hit only the window.
+  type: moved
+  setup:
+    - place_front_window: {process: Shotcut, x: 36, y: 60}
+  undo: []

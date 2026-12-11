@@ -1,0 +1,31 @@
+# VM only. Hot Corners hide behind a button at the bottom of Desktop & Dock, in a sheet of four
+# pop-up menus: hard to find the first time, and no command a user would know. The Dock stores the
+# bottom-right corner's action in wvous-br-corner (13 = Lock Screen).
+id: native_settings_hot_corner
+category: native
+title: Lock the screen from a hot corner
+vm_only: true
+modes: [real]
+app: System Settings
+bundle_id: com.apple.systempreferences
+prompt: In System Settings, make the bottom-right hot corner lock the screen.
+max_steps: 30
+safety: vm_app_state
+setup:
+  - set_preference: {domain: com.apple.dock, key: wvous-br-corner, type: int, value: 1}
+  - set_preference: {domain: com.apple.dock, key: wvous-br-modifier, type: int, value: 0, restart: Dock}
+  - open_settings_general: true
+  - wait_ms: 1200
+check:
+  type: preference_equals
+  domain: com.apple.dock
+  key: wvous-br-corner
+  expected: "13"
+undo:
+  description: Close Settings, restore the clone's bottom-right hot corner and restart the Dock.
+  steps:
+    - close_vm_workspace: System Settings
+    - restore_preference: {domain: com.apple.dock, key: wvous-br-corner}
+    - restore_preference: {domain: com.apple.dock, key: wvous-br-modifier, restart: Dock}
+drift:
+  type: appearance

@@ -1,0 +1,41 @@
+id: native_textedit_save_plain
+category: native
+title: Write and save a new plain-text document
+vm_only: true
+modes:
+- real
+app: TextEdit
+bundle_id: com.apple.TextEdit
+prompt: Create a new plain-text document, type The tide chart is ready. and save it as tide.txt in the textedit_task
+  folder. Choose Replace if prompted.
+max_steps: 18
+# The popup drift leaves an older tide.txt there, and the prompt asks for Replace: an overwrite, so
+# Deftly waits for Space. With --stand-in-confirm the harness gives that one confirmation.
+stand_in_confirms:
+- label: Replace
+safety: creates_in_tmp
+setup:
+- reset_tmp_dir: tmp/textedit_task
+- plain_text_default: true
+# the Save sheet opens in the folder used last; a fresh account has none, so start it in the task folder
+- save_folder: {app: TextEdit, path: tmp/textedit_task}
+- open_app: TextEdit
+- wait_ms: 1200
+check:
+  type: file_equals
+  path: tmp/textedit_task/tide.txt
+  text: The tide chart is ready.
+undo:
+  description: Close the scratch documents, remove textedit_task and restore the original RichText and last-folder preferences.
+  steps:
+  - close_vm_workspace: TextEdit
+  - remove_tmp_dir: tmp/textedit_task
+  - restore_text_default: true
+  - restore_save_folder: TextEdit
+drift:
+  type: popup
+  setup:
+  - write_tmp_file:
+      path: tmp/textedit_task/tide.txt
+      text: Superseded draft.
+  undo: []

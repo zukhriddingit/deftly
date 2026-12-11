@@ -1,0 +1,35 @@
+# Real mode only. Edits one scratch file that the setup wrote into eval-bench/tmp.
+id: dense_cursor_find_replace
+category: dense
+title: Find and replace in a file with Cursor
+modes: [real]
+app: Cursor
+bundle_id: com.todesktop.230313mzl4w4u92
+prompt: >-
+  In Cursor, open style.txt, use Find and Replace to replace every occurrence of colour with color,
+  and save the file.
+parameters: {find: colour, replace: color}
+max_steps: 14
+safety: creates_in_tmp
+setup:
+  - reset_tmp_dir: tmp/cursor_task
+  - write_tmp_file: {path: tmp/cursor_task/style.txt, text: "The colour wheel.\nPick a colour.\nPrimary colour: blue.\n"}
+  - open_in_app: {app: Cursor, path: tmp/cursor_task}
+  - wait_ms: 3000
+capture:
+  front_window_size: {front_window_size: {process: Cursor}}
+check:
+  type: file_equals
+  path: tmp/cursor_task/style.txt
+  text: "The color wheel.\nPick a color.\nPrimary color: blue.\n"
+undo:
+  description: Close the Cursor window for cursor_task, then delete eval-bench/tmp/cursor_task.
+  steps:
+    - close_window_named: {process: Cursor, contains: cursor_task}
+    - remove_tmp_dir: tmp/cursor_task
+drift:
+  type: moved
+  setup:
+    - resize_front_window: {process: Cursor, w: 900, h: 640}
+  undo:
+    - restore_front_window: {process: Cursor}

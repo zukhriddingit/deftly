@@ -1,0 +1,15 @@
+id: dense_safari_export_csv
+category: dense
+title: Export the sales table as CSV in Safari
+vm_only: true
+modes: [real]
+app: Safari
+bundle_id: com.apple.Safari
+sandbox: exporter
+drift_types: [moved]
+safety: sandbox_only
+check: {type: sandbox_state}
+undo:
+  description: Close the Safari tab for this run. The exporter state is scoped to the run ID.
+  steps:
+    - close_browser_tabs: {browser: Safari, url_contains: "run={run_id}"}

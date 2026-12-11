@@ -1,0 +1,14 @@
+{
+  "name": "deftly",
+  "description": "Deftly, a macOS computer-use agent that learns a GUI task once and replays it with zero model calls.",
+  "owner": {
+    "name": "Deftly contributors"
+  },
+  "plugins": [
+    {
+      "name": "deftly",
+      "source": "./plugins/deftly",
+      "description": "Do tasks in native macOS apps with Deftly: learn once, replay with zero model calls, self-repair."
+    }
+  ]
+}

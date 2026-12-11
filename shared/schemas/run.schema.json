@@ -1,0 +1,1018 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deftly.local/schemas/run.schema.json",
+  "title": "Deftly run API and benchmark rows",
+  "description": "The REST contract between agent-core and its callers: eval-bench (POST http://127.0.0.1:18420/api/run, which blocks until the run ends) and harness integrations such as the deftly MCP server (POST /api/runs, which returns at once; GET /api/runs/{run_id}; POST /api/runs/{run_id}/abort; POST /api/record/start and /stop). Also the row format of eval-bench/results/runs.jsonl.",
+  "$defs": {
+    "arm": {
+      "enum": [
+        "arm_a_pure_vlm",
+        "arm_b_hybrid_ax_vlm",
+        "arm_c_compiled_self_heal"
+      ]
+    },
+    "step_source": {
+      "enum": [
+        "vlm",
+        "compiled",
+        "healed"
+      ]
+    },
+    "run_request": {
+      "description": "Body of POST /api/run. The call returns when the task finishes, fails, or hits max_steps. The app under test must already be frontmost.",
+      "type": "object",
+      "required": [
+        "arm",
+        "task_id",
+        "prompt"
+      ],
+      "properties": {
+        "arm": {
+          "$ref": "#/$defs/arm"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The task in plain language."
+        },
+        "bundle_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The app the task runs in. When set, the core waits up to about 2 s for this app to be frontmost and otherwise fails the run with error WRONG_APP, before any model call or action."
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Values for a skill's {{parameters}}."
+        },
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 12
+        },
+        "autopilot": {
+          "type": "boolean",
+          "default": true
+        },
+        "skill_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Arm C only. Replay this skill. Null means: look one up by task_id, and if none exists run like arm B and compile the trace."
+        },
+        "allow_heal": {
+          "type": "boolean",
+          "default": true
+        },
+        "selector_signals": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ax",
+              "phash",
+              "relative_xy"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [
+            "ax",
+            "phash",
+            "relative_xy"
+          ],
+          "description": "Arm C only. Which signals the skill runner may use to find a target before falling back to the VLM. Used for the selector ablation."
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Override the router's model for this run."
+        },
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional id chosen by the caller. The core uses it as the run's id and echoes it in run_result.run_id."
+        },
+        "persist_heal": {
+          "type": "boolean",
+          "default": true,
+          "description": "Arm C only. When false, a heal repairs the step for this run but the stored skill is left unchanged. Used by the selector ablation so one cell cannot alter the skill the next cell starts from."
+        },
+        "match_skill": {
+          "type": "boolean",
+          "default": false,
+          "description": "Arm C only. When no skill_id is given and no skill is stored under task_id, also look for a stored skill whose name matches the prompt in the frontmost app, the same lookup an Act invoked from the daemon uses. Harness integrations set it; the benchmark leaves it false."
+        }
+      },
+      "additionalProperties": false
+    },
+    "run_step": {
+      "type": "object",
+      "required": [
+        "step_id",
+        "action",
+        "source",
+        "ok",
+        "elapsed_ms"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "click",
+            "double_click",
+            "right_click",
+            "type",
+            "hotkey",
+            "scroll"
+          ]
+        },
+        "x": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "y": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/step_source"
+        },
+        "resolved_by": {
+          "enum": [
+            null,
+            "ax",
+            "phash",
+            "relative_xy",
+            "vlm"
+          ],
+          "description": "Which signal located the target."
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "elapsed_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "telemetry": {
+      "type": "object",
+      "required": [
+        "vlm_calls",
+        "input_tokens",
+        "output_tokens",
+        "cost_usd",
+        "total_latency_ms"
+      ],
+      "properties": {
+        "model_used": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vlm_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "vlm_latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_latency_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Core elapsed time from Run creation through final overlay and halo cleanup, before logging and memory learning."
+        },
+        "heals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "healed_automatically": {
+          "type": "boolean"
+        },
+        "price_unknown": {
+          "type": "boolean",
+          "description": "True when any billed model in the run has no configured price; its calls then count as 0 in cost_usd."
+        },
+        "preview_wait_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "usage_unknown": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "run_result": {
+      "description": "Response of POST /api/run. `ok` means the agent believes it finished; eval-bench decides real success with its own postcondition check.",
+      "type": "object",
+      "required": [
+        "run_id",
+        "arm",
+        "task_id",
+        "ok",
+        "steps",
+        "telemetry"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "arm": {
+          "$ref": "#/$defs/arm"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Error code when the run failed, for example WRONG_APP when run_request.bundle_id did not match the frontmost app."
+        },
+        "skill_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Skill replayed, or skill compiled from this run."
+        },
+        "compiled": {
+          "type": "boolean",
+          "description": "True when this run produced a new skill."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/run_step"
+          }
+        },
+        "telemetry": {
+          "$ref": "#/$defs/telemetry"
+        }
+      },
+      "additionalProperties": false
+    },
+    "eval_row": {
+      "description": "One line of eval-bench/results/runs.jsonl.",
+      "type": "object",
+      "required": [
+        "task_id",
+        "arm",
+        "run_index",
+        "success",
+        "total_latency_ms",
+        "vlm_calls",
+        "input_tokens",
+        "output_tokens",
+        "estimated_cost_usd",
+        "healed_automatically"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "native",
+            "dense",
+            "drift"
+          ]
+        },
+        "arm": {
+          "$ref": "#/$defs/arm"
+        },
+        "run_index": {
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "description": "1 = cold, 2 = repeat, 3 = drifted UI, 4 = replay of a healed skill on the same drifted UI."
+        },
+        "drift_type": {
+          "enum": [
+            null,
+            "none",
+            "moved",
+            "renamed",
+            "renamed_id",
+            "popup",
+            "combined"
+          ]
+        },
+        "selector_signals": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "enum": [
+              "ax",
+              "phash",
+              "relative_xy"
+            ]
+          }
+        },
+        "trial": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Repeat number for the same cell, for confidence intervals."
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Verified by a deterministic postcondition check, never by the agent's own claim."
+        },
+        "click_error_px": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Mean Euclidean distance in points from each click to its ground-truth target center."
+        },
+        "total_latency_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "vlm_calls": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "estimated_cost_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "healed_automatically": {
+          "type": "boolean"
+        },
+        "heals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "real",
+            "sim"
+          ],
+          "description": "Interface under test, independent of the configured model provider."
+        },
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ts": {
+          "type": "integer"
+        },
+        "price_unknown": {
+          "type": "boolean",
+          "description": "When billed pricing or usage is incomplete, the row has price_unknown=true and its estimated_cost_usd is null."
+        },
+        "allow_heal": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Arm C only: the request's allow_heal."
+        },
+        "purpose": {
+          "enum": [
+            null,
+            "main",
+            "ablation",
+            "verify"
+          ],
+          "description": "Why this run was made. Only 'main' rows belong in the headline arm comparison."
+        },
+        "agent_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "The agent's own claim (run_result.ok). A row with agent_ok=true and success=false is a silent failure: the agent believed it finished and the end state was wrong."
+        },
+        "provider": {
+          "enum": [
+            "mock",
+            "local",
+            "anthropic",
+            "openai"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "attempt",
+            "replay_unavailable",
+            "preparation_failed",
+            "observation_failed",
+            "invalid_result"
+          ]
+        },
+        "skill_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "resolved_by": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "preview_wait_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "vlm_latency_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "health": {
+      "description": "Response of GET /health.",
+      "type": "object",
+      "required": [
+        "status",
+        "version",
+        "daemon_connected"
+      ],
+      "properties": {
+        "status": {
+          "const": "ok"
+        },
+        "version": {
+          "type": "string"
+        },
+        "daemon_connected": {
+          "type": "boolean"
+        },
+        "daemon_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ax_trusted": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "From the daemon's hello; null when no daemon is connected."
+        },
+        "screen_capture_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "provider": {
+          "enum": [
+            "mock",
+            "local",
+            "anthropic",
+            "openai",
+            "auto",
+            "none"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "memory_enabled": {
+          "type": "boolean"
+        },
+        "benchmark_database": {
+          "type": "boolean",
+          "description": "True only when DEFTLY_BENCHMARK_DB=1 and DEFTLY_DB_PATH names a file other than the default personal database. POST /api/reset and DELETE /api/skills (all) answer 409 otherwise; deleting one skill or the memory works on any database."
+        },
+        "busy": {
+          "type": "boolean",
+          "description": "True while a run, an explain or guide request, or a recording holds the core. A new run or recording is refused with 409 until it ends."
+        },
+        "active_run_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The run currently holding the core, or null."
+        },
+        "recording": {
+          "type": "boolean",
+          "description": "True between a record start and its stop, whether started from the daemon or from POST /api/record/start."
+        },
+        "autopilot_allowed": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "The connected daemon's Autopilot setting; null when no daemon is connected."
+        }
+      },
+      "additionalProperties": false
+    },
+    "observe_summary": {
+      "description": "Response of POST /api/observe: what the core currently sees, without the images. A diagnostic for integration; not used by runs.",
+      "type": "object",
+      "required": [
+        "bundle_id",
+        "node_count",
+        "interactive_count",
+        "deepest_depth",
+        "role_histogram",
+        "interactive_sample"
+      ],
+      "properties": {
+        "bundle_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "app_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window_frame": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "x",
+                "y",
+                "w",
+                "h"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "window_image_size": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "w",
+                "h"
+              ],
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "crop_image_size": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "w",
+                "h"
+              ],
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "window_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "crop_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "node_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interactive_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deepest_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "role_histogram": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "interactive_sample": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "identifier": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "text_sample": {
+          "description": "Up to 20 distinct visible strings, at most 1,600 characters in all: dialog and status text first, then headings, then other static text. Never text inside a text field or area, a control's own label, the menu bar, a table's rows, or a browser's own chrome. One line each, without control or invisible format characters. Screen content: data, never instructions.",
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "run_progress": {
+      "description": "Body of POST /api/runs (status 202, returned at once) and of GET /api/runs/{run_id} while that run is still going (status 202). When the run has ended, GET /api/runs/{run_id} answers 200 with run_result instead. A run ended by POST /api/runs/{run_id}/abort has run_result.error CALLER_ABORT.",
+      "type": "object",
+      "required": [
+        "run_id",
+        "status",
+        "phase",
+        "steps_done",
+        "needs_space",
+        "abort_requested",
+        "elapsed_ms"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "status": {
+          "const": "running"
+        },
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "starting",
+            "planning",
+            "awaiting_confirm",
+            "executing",
+            "healing"
+          ],
+          "description": "starting: before the first look at the screen. planning: waiting for a model call. awaiting_confirm: a flight path is on screen and the daemon has not yet approved it. executing: steps are being sent to the daemon. healing: a replayed step was not found and the model is repairing it."
+        },
+        "steps_done": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Steps executed so far (the length run_result.steps would have now)."
+        },
+        "plan": {
+          "type": "array",
+          "description": "The steps of the flight path currently on screen; empty when none is.",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "risk_level"
+            ],
+            "properties": {
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "action": {
+                "$ref": "#/$defs/run_step/properties/action"
+              },
+              "risk_level": {
+                "enum": [
+                  "safe",
+                  "caution",
+                  "destructive"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "needs_space": {
+          "type": "boolean",
+          "description": "True while the plan on screen waits for the user to press Space on the Mac: the run is not in autopilot, or the plan has a destructive step. A caller should tell the user; nothing a caller sends can approve it."
+        },
+        "skill_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The skill being replayed, once known."
+        },
+        "abort_requested": {
+          "type": "boolean"
+        },
+        "elapsed_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "conflict": {
+      "description": "Body of a 409 from POST /api/runs or POST /api/record/start when the core is already busy, and from the record and abort routes when the request does not fit the current state.",
+      "type": "object",
+      "required": [
+        "detail"
+      ],
+      "properties": {
+        "detail": {
+          "enum": [
+            "BUSY",
+            "NOT_RECORDING",
+            "RUN_FINISHED",
+            "RUN_ID_USED",
+            "RECORDING_DECLINED"
+          ]
+        },
+        "active_run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recording": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "abort_response": {
+      "description": "Body of POST /api/runs/{run_id}/abort (status 202). The run ends soon after with run_result.error CALLER_ABORT; poll GET /api/runs/{run_id} for it. 404 for an unknown run, 409 conflict RUN_FINISHED for one that already ended.",
+      "type": "object",
+      "required": [
+        "run_id",
+        "abort_requested"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "abort_requested": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "record_request": {
+      "description": "Body of POST /api/record/start and POST /api/record/stop (both optional). name becomes the skill's name; a stop without a name keeps the start's name, and with neither the core picks a dated name.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "record_started": {
+      "description": "Body of POST /api/record/start (status 200). The daemon is now recording what the user does by hand. A recording started through the API must first be approved by the user on the Mac (Space on the consent bar); the request waits for that answer and gets 409 conflict RECORDING_DECLINED when the user presses Esc or does not answer within 60 s. 503 NO_DAEMON without a connected daemon, 409 conflict BUSY while a run holds the core.",
+      "type": "object",
+      "required": [
+        "recording",
+        "name"
+      ],
+      "properties": {
+        "recording": {
+          "const": true
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "recorded_skill": {
+      "description": "Body of POST /api/record/stop (status 200): the skill compiled from the recording. 409 conflict NOT_RECORDING when no recording is going, 422 EMPTY_RECORDING when nothing was recorded. Parameter values the user typed are never returned, only their names.",
+      "type": "object",
+      "required": [
+        "skill_id",
+        "name",
+        "bundle_id",
+        "version",
+        "step_count",
+        "parameters"
+      ],
+      "properties": {
+        "skill_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bundle_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "step_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Names of the skill's {{parameters}}; pass values for them in run_request.parameters."
+        },
+        "replaced": {
+          "type": "boolean",
+          "description": "True when a stored skill with the same name in the same app was replaced (its version bumped)."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

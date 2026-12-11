@@ -1,0 +1,19 @@
+# Drift sandbox task. Prompt, parameters, ordered targets and the expected end state live in
+# drift_sandboxes/toolbar_editor/spec.json; the runner, the page and the simulated daemon all read that file.
+id: sandbox_toolbar_editor_save_draft
+category: drift
+title: Bold the text, title the document, save the draft
+modes: [sim, real]
+sandbox: toolbar_editor
+drift_types: [moved, renamed, renamed_id, popup, combined]
+max_steps: 12
+safety: sandbox_only
+check:
+  # success = the page's own beacon (GET /state?run=<id>) matches spec.json expected_state
+  type: sandbox_state
+undo:
+  description: >-
+    Nothing outside the sandbox changes. The sandbox server keeps each run's state in memory under
+    its run id; real mode closes the browser tab it opened for the run.
+  steps:
+    - close_browser_tabs: {url_contains: "run={run_id}"}

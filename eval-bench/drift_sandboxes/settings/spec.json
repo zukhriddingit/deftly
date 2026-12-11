@@ -1,0 +1,72 @@
+{
+  "name": "settings",
+  "title": "Account settings",
+  "page_title": "Settings sandbox",
+  "accent": "#6250d6",
+  "task_id": "sandbox_settings_email_notifications",
+  "prompt": "Turn on email notifications, set the display name to {display_name}, and save the changes.",
+  "parameters": { "display_name": "Ada Lovelace" },
+  "viewport": { "w": 1200, "h": 800 },
+  "target_ids": ["chk-email", "input-display-name", "btn-save-settings"],
+  "steps": [
+    { "action": "click", "target": "chk-email", "label": "Email notifications" },
+    { "action": "click", "target": "input-display-name", "label": "Display name" },
+    { "action": "type", "text": "{display_name}", "label": "Type the display name" },
+    { "action": "click", "target": "btn-save-settings", "label": "Save changes" }
+  ],
+  "initial_state": { "email_notifications": false, "sms_notifications": false, "weekly_digest": true,
+                     "display_name": "", "location": "", "saved": false },
+  "expected_state": { "email_notifications": true, "sms_notifications": false, "weekly_digest": true,
+                      "display_name": "{display_name}", "saved": true },
+  "regions": [
+    { "key": "sidebar", "label": "Sections", "style": "sidebar", "frame": { "x": 0, "y": 64, "w": 240, "h": 736 },
+      "moved_frame": { "x": 960, "y": 64, "w": 240, "h": 736 } },
+    { "key": "main", "label": "Account settings", "frame": { "x": 272, "y": 80, "w": 896, "h": 640 },
+      "moved_frame": { "x": 32, "y": 80, "w": 896, "h": 640 } }
+  ],
+  "texts": [
+    { "key": "heading", "text": "Account settings", "style": "heading", "frame": { "x": 32, "y": 18, "w": 600, "h": 30 } },
+    { "key": "notif_caption", "text": "Notifications", "style": "caption", "region": "main",
+      "frame": { "x": 304, "y": 108, "w": 300, "h": 18 }, "moved_frame": { "x": 64, "y": 108, "w": 300, "h": 18 } },
+    { "key": "profile_caption", "text": "Profile", "style": "caption", "region": "main",
+      "frame": { "x": 304, "y": 290, "w": 300, "h": 18 }, "moved_frame": { "x": 64, "y": 290, "w": 300, "h": 18 } },
+    { "key": "status", "text": "Saved. Display name: {display_name}", "style": "status", "visible_when": { "saved": true },
+      "frame": { "x": 304, "y": 664, "w": 560, "h": 24 }, "moved_frame": { "x": 64, "y": 664, "w": 560, "h": 24 } }
+  ],
+  "elements": [
+    { "id": "nav-profile", "kind": "button", "label": "Profile", "region": "sidebar",
+      "frame": { "x": 16, "y": 96, "w": 208, "h": 40 }, "moved_frame": { "x": 976, "y": 96, "w": 208, "h": 40 } },
+    { "id": "nav-notifications", "kind": "button", "label": "Notifications", "region": "sidebar",
+      "frame": { "x": 16, "y": 144, "w": 208, "h": 40 }, "moved_frame": { "x": 976, "y": 144, "w": 208, "h": 40 } },
+    { "id": "nav-privacy", "kind": "button", "label": "Privacy", "region": "sidebar",
+      "frame": { "x": 16, "y": 192, "w": 208, "h": 40 }, "moved_frame": { "x": 976, "y": 192, "w": 208, "h": 40 } },
+    { "id": "chk-email", "kind": "checkbox", "label": "Email notifications", "renamed_label": "Email notification",
+      "bind": "email_notifications", "region": "main",
+      "frame": { "x": 304, "y": 136, "w": 300, "h": 40 }, "moved_frame": { "x": 64, "y": 232, "w": 300, "h": 40 } },
+    { "id": "chk-sms", "kind": "checkbox", "label": "SMS notifications", "bind": "sms_notifications", "region": "main",
+      "frame": { "x": 304, "y": 184, "w": 300, "h": 40 }, "moved_frame": { "x": 64, "y": 184, "w": 300, "h": 40 } },
+    { "id": "chk-digest", "kind": "checkbox", "label": "Weekly digest", "bind": "weekly_digest", "region": "main",
+      "frame": { "x": 304, "y": 232, "w": 300, "h": 40 }, "moved_frame": { "x": 64, "y": 136, "w": 300, "h": 40 } },
+    { "id": "input-display-name", "kind": "text", "label": "Display name", "renamed_label": "Public display name",
+      "bind": "display_name", "region": "main", "placeholder": "Your name",
+      "frame": { "x": 304, "y": 340, "w": 360, "h": 36 }, "moved_frame": { "x": 64, "y": 420, "w": 360, "h": 36 } },
+    { "id": "input-location", "kind": "text", "label": "Location", "bind": "location", "region": "main",
+      "frame": { "x": 304, "y": 420, "w": 360, "h": 36 }, "moved_frame": { "x": 64, "y": 340, "w": 360, "h": 36 } },
+    { "id": "btn-cancel-settings", "kind": "button", "label": "Cancel", "region": "main",
+      "frame": { "x": 480, "y": 600, "w": 120, "h": 40 }, "moved_frame": { "x": 600, "y": 600, "w": 120, "h": 40 } },
+    { "id": "btn-save-settings", "kind": "button", "label": "Save changes", "renamed_label": "Save", "region": "main",
+      "on_click": { "set": { "saved": true }, "beacon": true },
+      "frame": { "x": 304, "y": 600, "w": 160, "h": 40 }, "moved_frame": { "x": 736, "y": 600, "w": 160, "h": 40 } }
+  ],
+  "popup": {
+    "id": "dlg-session",
+    "title": "Session expiring",
+    "body": "You will be signed out in 2 minutes.",
+    "trigger": "after_first_click",
+    "frame": { "x": 380, "y": 280, "w": 440, "h": 200 },
+    "buttons": [
+      { "id": "btn-session-stay", "label": "Stay signed in", "dismiss": true,
+        "frame": { "x": 600, "y": 412, "w": 196, "h": 40 } }
+    ]
+  }
+}

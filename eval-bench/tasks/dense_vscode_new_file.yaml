@@ -1,0 +1,37 @@
+# Real mode only. Creates one file inside eval-bench/tmp/vscode_task with VS Code.
+id: dense_vscode_new_file
+category: dense
+title: Create and save a file from the VS Code Explorer
+modes: [real]
+app: Visual Studio Code
+bundle_id: com.microsoft.VSCode
+prompt: >-
+  In the VS Code Explorer, create a new file named todo.md, type the text deftly ok into it, and
+  save it.
+parameters: {file: todo.md, text: deftly ok}
+max_steps: 14
+safety: creates_in_tmp
+setup:
+  - reset_tmp_dir: tmp/vscode_task
+  - write_tmp_file: {path: tmp/vscode_task/README.md, text: "# vscode_task\nScratch folder for the Deftly benchmark.\n"}
+  - open_in_app: {app: Visual Studio Code, path: tmp/vscode_task}
+  - wait_ms: 3000
+capture:
+  front_window_size: {front_window_size: {process: Code}}
+check:
+  type: file_equals
+  path: tmp/vscode_task/todo.md
+  text: deftly ok
+undo:
+  description: >-
+    Close the VS Code window for the vscode_task folder (File > Close Window), then delete
+    eval-bench/tmp/vscode_task. VS Code may first ask whether to trust the folder; either answer is harmless.
+  steps:
+    - close_window_named: {process: Code, contains: vscode_task}
+    - remove_tmp_dir: tmp/vscode_task
+drift:
+  type: moved
+  setup:
+    - resize_front_window: {process: Code, w: 900, h: 640}
+  undo:
+    - restore_front_window: {process: Code}

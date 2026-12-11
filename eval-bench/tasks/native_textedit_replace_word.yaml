@@ -1,0 +1,38 @@
+id: native_textedit_replace_word
+category: native
+title: Revise a saved sentence
+vm_only: true
+modes:
+- real
+app: TextEdit
+bundle_id: com.apple.TextEdit
+prompt: Find amber in the open document, replace it with violet, then save the revised document.
+# The prompt asks for a replacement. Find & Replace's "Replace" is rated destructive by the core,
+# so a person would confirm it with Space; the core also rates clicking and typing into the bar's
+# "Replace text field" destructive (seen in full-haiku-25/30/32). The stand-in matches labels
+# exactly, so it confirms only these two and never "Replace All".
+stand_in_confirms:
+- label: Replace
+- label: Replace text field
+max_steps: 18
+safety: creates_in_tmp
+setup:
+- reset_tmp_dir: tmp/textedit_revision
+- write_tmp_file:
+    path: tmp/textedit_revision/label.txt
+    text: The amber buoy marks the inlet.
+- open_in_app:
+    app: TextEdit
+    path: tmp/textedit_revision/label.txt
+- wait_ms: 1200
+check:
+  type: file_equals
+  path: tmp/textedit_revision/label.txt
+  text: The violet buoy marks the inlet.
+undo:
+  description: Close the scratch document and remove textedit_revision.
+  steps:
+  - close_vm_workspace: TextEdit
+  - remove_tmp_dir: tmp/textedit_revision
+drift:
+  type: appearance

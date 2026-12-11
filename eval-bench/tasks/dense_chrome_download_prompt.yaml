@@ -1,0 +1,35 @@
+# VM only. A setting buried in Chrome's own settings pages (a web UI with a collapsible sidebar).
+# The setup turns it off in the session's profile while Chrome is closed (a profile Chrome has not
+# started yet is already off); the check reads the profile's Preferences once Chrome has saved it.
+id: dense_chrome_download_prompt
+category: dense
+title: Make Chrome ask where to save downloads
+vm_only: true
+modes: [real]
+app: Google Chrome
+bundle_id: com.google.Chrome
+# The prompt names the menu bar route: Chrome's own ⋮ menu reaches past the bottom of the 768-pt
+# guest screen, where the daemon cannot read whose window is under its Settings item.
+prompt: In Chrome's settings (Chrome > Settings in the menu bar), turn on Ask where to save each file before downloading.
+max_steps: 16
+safety: vm_app_state
+setup:
+  - chrome_pref: {key: download.prompt_for_download, value: false}
+  - open_url: {url: "http://127.0.0.1:18431/aux/probe/?run={run_id}&drift={drift}"}
+  - wait_ms: 3000
+capture:
+  front_window_size: {front_window_size: {process: Google Chrome}}
+check:
+  type: chrome_pref_equals
+  key: download.prompt_for_download
+  expected: true
+undo:
+  description: Quit Chrome; the next setup turns the setting off again.
+  steps:
+    - close_browser_tabs: {url_contains: "run={run_id}"}
+drift:
+  type: moved
+  setup:
+    - resize_front_window: {process: Google Chrome, w: 760, h: 640}
+  undo:
+    - restore_front_window: {process: Google Chrome}

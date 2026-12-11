@@ -1,0 +1,42 @@
+name: Bug report
+description: Deftly did something wrong, or failed to do something.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For a security problem, use the Security tab's "Report a vulnerability" instead of an issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked Deftly to do, what it did, and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App being automated (and its version)
+      placeholder: e.g. System Settings, Safari 19.1, VS Code 1.106
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: e.g. macOS 26.1, MacBook Air M3
+    validations:
+      required: true
+  - type: dropdown
+    id: from
+    attributes:
+      label: How was Deftly started?
+      options: [Claude Code, Codex, Another MCP client, Menu bar (Quick Prompt or Record), Other]
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `deftly doctor`
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines (`deftly logs core`, `deftly logs app`)
+      description: Logs never contain your token or keys, but can contain window titles and control names. Look before you paste.
+      render: text

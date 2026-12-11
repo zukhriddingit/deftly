@@ -1,0 +1,6 @@
+{
+  "observation": "Export is visible.", "remaining_steps": ["Click Export"],
+  "done": false, "dismiss": false, "action": "click", "label": "Export", "ax_id": 1,
+  "x": null, "y": null, "text": null, "key": null, "modifiers": [], "dx": null, "dy": null,
+  "risk_level": "safe", "confidence": 0.94
+}

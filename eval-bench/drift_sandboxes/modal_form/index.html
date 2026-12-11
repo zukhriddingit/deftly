@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>Contacts sandbox</title>
+<link rel="stylesheet" href="/static/sandbox.css">
+</head>
+<body>
+<!-- Deftly drift sandbox "modal_form". Layout, labels, ids and popup come from /modal_form/view.json?drift=...,
+     which the server builds from spec.json in this folder. Query: ?drift=none|moved|renamed|renamed_id|popup|combined&run=<id> -->
+<main id="app"></main>
+<script src="/static/final_snapshot.js"></script>
+<script src="/static/sandbox.js"></script>
+<script>DeftlySandbox.boot("modal_form");</script>
+</body>
+</html>

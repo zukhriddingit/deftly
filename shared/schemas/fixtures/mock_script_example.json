@@ -1,0 +1,17 @@
+{
+  "click_noise_px": 2,
+  "latency_ms": 20,
+  "tasks": {
+    "sandbox_exporter_export_csv": {
+      "steps": [
+        { "action": "click", "target": { "identifier": "btn-export", "title": "Export", "role": "AXButton" }, "label": "Export" },
+        { "action": "click", "target": { "identifier": "input-filename", "title": "File name" }, "label": "File name" },
+        { "action": "type", "text": "report", "label": "Type the file name" },
+        { "action": "click", "target": { "identifier": "btn-save", "title": "Save" }, "label": "Save" }
+      ],
+      "dismiss": [
+        { "identifier": "btn-popup-ok", "title": "OK" }
+      ]
+    }
+  }
+}

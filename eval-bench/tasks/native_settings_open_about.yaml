@@ -1,0 +1,27 @@
+# Real mode only. Navigation only: opens General > About, which shows information and changes nothing.
+id: native_settings_open_about
+category: native
+title: Open the About pane in System Settings
+modes: [real]
+app: System Settings
+bundle_id: com.apple.systempreferences
+prompt: In System Settings, open General and then About. Only navigate; do not change any setting.
+max_steps: 8
+safety: navigate_only
+setup:
+  - open_app: System Settings
+  - wait_ms: 1500
+capture:
+  was_running: {app_running: System Settings}
+prepare:
+  - open_settings_general: true
+check:
+  type: front_window_title
+  process: System Settings
+  equals: About
+undo:
+  description: >-
+    Nothing is changed by navigating. Quit System Settings if the task launched it; otherwise leave
+    it open on the About pane.
+  steps:
+    - quit_app_if_launched: System Settings

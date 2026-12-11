@@ -1,0 +1,29 @@
+# VM only. App Shortcuts sit three levels deep (Keyboard > Keyboard Shortcuts > App Shortcuts) and
+# need an app pop-up, the exact menu title and a shortcut recorder. Preview keeps them in its own
+# NSUserKeyEquivalents dictionary ("^~j" = Control-Option-J).
+id: native_settings_app_shortcut
+category: native
+title: Give a Preview menu command a keyboard shortcut
+vm_only: true
+modes: [real]
+app: System Settings
+bundle_id: com.apple.systempreferences
+prompt: In System Settings, add an app shortcut for Preview's Flip Horizontal menu command, using Control-Option-J.
+max_steps: 30
+safety: vm_app_state
+setup:
+  - delete_preference: {domain: com.apple.Preview, key: NSUserKeyEquivalents}
+  - open_settings_general: true
+  - wait_ms: 1200
+check:
+  type: user_key_equivalent
+  domain: com.apple.Preview
+  menu_title: Flip Horizontal
+  expected: "^~j"
+undo:
+  description: Close Settings and restore Preview's own app shortcuts.
+  steps:
+    - close_vm_workspace: System Settings
+    - restore_preference: {domain: com.apple.Preview, key: NSUserKeyEquivalents}
+drift:
+  type: appearance

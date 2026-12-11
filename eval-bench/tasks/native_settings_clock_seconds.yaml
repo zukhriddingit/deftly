@@ -1,0 +1,28 @@
+# VM only. The clock's seconds hide in Control Center > Clock Options…, a sheet at the bottom of a
+# long pane. The menu bar clock keeps the choice in com.apple.menuextra.clock ShowSeconds.
+id: native_settings_clock_seconds
+category: native
+title: Show seconds in the menu bar clock
+vm_only: true
+modes: [real]
+app: System Settings
+bundle_id: com.apple.systempreferences
+prompt: In System Settings, make the menu bar clock show seconds.
+max_steps: 20
+safety: vm_app_state
+setup:
+  - set_preference: {domain: com.apple.menuextra.clock, key: ShowSeconds, type: bool, value: false}
+  - open_settings_general: true
+  - wait_ms: 1200
+check:
+  type: preference_equals
+  domain: com.apple.menuextra.clock
+  key: ShowSeconds
+  expected: "1"
+undo:
+  description: Close Settings and restore the clock's own seconds setting.
+  steps:
+    - close_vm_workspace: System Settings
+    - restore_preference: {domain: com.apple.menuextra.clock, key: ShowSeconds}
+drift:
+  type: appearance

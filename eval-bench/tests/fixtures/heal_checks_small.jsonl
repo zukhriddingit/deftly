@@ -1,0 +1,1 @@
+{"session": "fixture", "run_id": "run-fixture-016", "verify_run_id": "run-fixture-v1", "task_id": "t1", "arm": "arm_c_compiled_self_heal", "drift_type": "popup", "trial": 0, "mode": "sim", "success": true, "vlm_calls": 1, "heals": 1, "estimated_cost_usd": 0.011, "ts": 1}

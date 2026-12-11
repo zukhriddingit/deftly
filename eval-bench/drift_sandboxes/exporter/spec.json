@@ -1,0 +1,90 @@
+{
+  "name": "exporter",
+  "title": "Data table exporter",
+  "page_title": "Exporter sandbox",
+  "accent": "#2a78d6",
+  "task_id": "sandbox_exporter_export_csv",
+  "prompt": "Export the table as CSV with the file name {filename}.",
+  "parameters": { "filename": "q3_report" },
+  "viewport": { "w": 1200, "h": 800 },
+  "target_ids": ["btn-export", "radio-csv", "input-filename", "btn-save"],
+  "steps": [
+    { "action": "click", "target": "btn-export", "label": "Export" },
+    { "action": "click", "target": "radio-csv", "label": "CSV" },
+    { "action": "click", "target": "input-filename", "label": "File name" },
+    { "action": "type", "text": "{filename}", "label": "Type the file name" },
+    { "action": "click", "target": "btn-save", "label": "Save" }
+  ],
+  "initial_state": { "panel_open": false, "format": "xlsx", "filename": "", "exported": false },
+  "expected_state": { "format": "csv", "filename": "{filename}", "exported": true },
+  "regions": [
+    { "key": "header", "label": null, "style": "header", "frame": { "x": 0, "y": 0, "w": 1200, "h": 60 } },
+    { "key": "toolbar", "label": "Toolbar", "frame": { "x": 32, "y": 72, "w": 1136, "h": 60 },
+      "moved_frame": { "x": 32, "y": 716, "w": 1136, "h": 60 } },
+    { "key": "export_panel", "label": "Export options", "visible_when": { "panel_open": true },
+      "frame": { "x": 32, "y": 144, "w": 1136, "h": 156 },
+      "moved_frame": { "x": 32, "y": 540, "w": 1136, "h": 166 } },
+    { "key": "table_panel", "label": "Q3 sales", "frame": { "x": 32, "y": 316, "w": 1136, "h": 388 },
+      "moved_frame": { "x": 32, "y": 76, "w": 1136, "h": 440 } }
+  ],
+  "texts": [
+    { "key": "heading", "text": "Q3 sales data", "style": "heading", "region": "header",
+      "frame": { "x": 32, "y": 16, "w": 600, "h": 30 } },
+    { "key": "format_caption", "text": "Format", "style": "caption", "region": "export_panel",
+      "frame": { "x": 56, "y": 160, "w": 200, "h": 18 }, "moved_frame": { "x": 56, "y": 550, "w": 200, "h": 18 } },
+    { "key": "status", "text": "Exported {filename}.{format}", "style": "status", "visible_when": { "exported": true },
+      "frame": { "x": 56, "y": 252, "w": 600, "h": 24 }, "moved_frame": { "x": 320, "y": 646, "w": 500, "h": 24 } }
+  ],
+  "tables": [
+    { "key": "sales_table", "label": "Q3 sales by region", "region": "table_panel",
+      "frame": { "x": 48, "y": 360, "w": 1104, "h": 330 }, "moved_frame": { "x": 48, "y": 120, "w": 1104, "h": 380 },
+      "columns": ["Region", "July", "August", "September", "Total"],
+      "rows": [
+        ["North", "12,400", "13,100", "12,950", "38,450"],
+        ["South", "9,800", "10,250", "11,020", "31,070"],
+        ["East", "14,300", "13,900", "15,120", "43,320"],
+        ["West", "11,150", "11,600", "12,480", "35,230"],
+        ["Central", "8,900", "9,350", "9,700", "27,950"]
+      ] }
+  ],
+  "elements": [
+    { "id": "btn-import", "kind": "button", "label": "Import", "region": "toolbar",
+      "frame": { "x": 48, "y": 84, "w": 96, "h": 36 }, "moved_frame": { "x": 156, "y": 728, "w": 96, "h": 36 } },
+    { "id": "btn-filter", "kind": "button", "label": "Filter", "region": "toolbar",
+      "frame": { "x": 156, "y": 84, "w": 96, "h": 36 }, "moved_frame": { "x": 264, "y": 728, "w": 96, "h": 36 } },
+    { "id": "btn-export", "kind": "button", "label": "Export", "renamed_label": "Export data", "region": "toolbar",
+      "on_click": { "set": { "panel_open": true } },
+      "frame": { "x": 264, "y": 84, "w": 96, "h": 36 }, "moved_frame": { "x": 1040, "y": 728, "w": 112, "h": 36 } },
+    { "id": "btn-share", "kind": "button", "label": "Share", "region": "toolbar",
+      "frame": { "x": 372, "y": 84, "w": 96, "h": 36 }, "moved_frame": { "x": 48, "y": 728, "w": 96, "h": 36 } },
+    { "id": "radio-xlsx", "kind": "radio", "label": "Excel (XLSX)", "bind": "format", "value": "xlsx", "region": "export_panel",
+      "frame": { "x": 56, "y": 184, "w": 150, "h": 36 }, "moved_frame": { "x": 218, "y": 572, "w": 150, "h": 36 } },
+    { "id": "radio-csv", "kind": "radio", "label": "CSV", "renamed_label": "CSV file", "bind": "format", "value": "csv",
+      "region": "export_panel",
+      "frame": { "x": 218, "y": 184, "w": 150, "h": 36 }, "moved_frame": { "x": 56, "y": 572, "w": 150, "h": 36 } },
+    { "id": "radio-json", "kind": "radio", "label": "JSON", "bind": "format", "value": "json", "region": "export_panel",
+      "frame": { "x": 380, "y": 184, "w": 150, "h": 36 }, "moved_frame": { "x": 380, "y": 572, "w": 150, "h": 36 } },
+    { "id": "input-filename", "kind": "text", "label": "File name", "renamed_label": "Output file name", "bind": "filename",
+      "region": "export_panel", "placeholder": "report",
+      "frame": { "x": 600, "y": 184, "w": 300, "h": 36 }, "moved_frame": { "x": 852, "y": 572, "w": 300, "h": 36 } },
+    { "id": "btn-save", "kind": "button", "label": "Save", "renamed_label": "Save file", "region": "export_panel",
+      "on_click": { "set": { "exported": true }, "beacon": true },
+      "frame": { "x": 920, "y": 184, "w": 110, "h": 36 }, "moved_frame": { "x": 56, "y": 640, "w": 110, "h": 36 } },
+    { "id": "btn-cancel-export", "kind": "button", "label": "Cancel", "region": "export_panel",
+      "on_click": { "set": { "panel_open": false } },
+      "frame": { "x": 1042, "y": 184, "w": 110, "h": 36 }, "moved_frame": { "x": 178, "y": 640, "w": 110, "h": 36 } }
+  ],
+  "popup": {
+    "id": "dlg-cookies",
+    "title": "Cookie preferences",
+    "body": "We use cookies to remember your table layout.",
+    "trigger": "on_load",
+    "frame": { "x": 360, "y": 260, "w": 480, "h": 220 },
+    "buttons": [
+      { "id": "btn-cookies-reject", "label": "Reject non-essential", "dismiss": true,
+        "frame": { "x": 384, "y": 412, "w": 200, "h": 40 } },
+      { "id": "btn-cookies-accept", "label": "Accept all", "dismiss": true,
+        "frame": { "x": 690, "y": 412, "w": 126, "h": 40 } }
+    ]
+  }
+}

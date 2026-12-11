@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DevTools probe</title>
+<link rel="stylesheet" href="/static/sandbox.css">
+<style>
+  body { padding: 40px; font-size: 18px; }
+  code { background: #e6e7ea; padding: 2px 6px; border-radius: 4px; }
+  #result { margin-top: 24px; font-weight: 600; color: #0b6b2a; }
+</style>
+</head>
+<body>
+<!-- Real-mode task dense_devtools_console_probe: the agent opens DevTools, switches to the Console and
+     runs deftlyProbe('console-ok'). The call posts a beacon; the runner reads /state?run=<id>.
+     Nothing on this page changes anything outside this tab. -->
+<h1 id="probe-heading">DevTools probe page</h1>
+<p>Open the developer tools, go to the <strong>Console</strong> tab and run <code>deftlyProbe('console-ok')</code>.</p>
+<p id="probe-target" data-note="an element for DevTools to inspect">Nothing has been probed yet.</p>
+<p id="result" role="status"></p>
+<script src="/static/final_snapshot.js"></script>
+<script>
+(function () {
+  "use strict";
+  var run = new URLSearchParams(location.search).get("run") || "";
+  var state = {};
+  var seq = 0;
+  var drift = new URLSearchParams(location.search).get("drift") || "none";
+  reportFinalSnapshot(run, function () {
+    return {sandbox: "probe", drift: drift, seq: seq, submitted: seq > 0, state: state};
+  });
+  window.deftlyProbe = function (value) {
+    state = { probe: String(value), via: "console" };
+    document.getElementById("result").textContent = "Probe received: " + state.probe;
+    document.getElementById("probe-target").textContent = "Probed.";
+    return fetch("/beacon", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ run: run, sandbox: "probe", drift: drift, source: "page", seq: seq++, state: state }),
+    }).then(function (r) { return r.ok ? "beacon sent" : "beacon failed"; });
+  };
+  fetch("/layout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ run: run, sandbox: "probe", drift: drift, source: "page", ready: true, initial_state: state,
+      viewport: { w: innerWidth, h: innerHeight },
+      viewport_origin: { x: screenX + (outerWidth - innerWidth) / 2, y: screenY + (outerHeight - innerHeight) },
+      device_pixel_ratio: devicePixelRatio, elements: {} }),
+  });
+})();
+</script>
+</body>
+</html>

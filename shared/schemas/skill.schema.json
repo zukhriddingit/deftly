@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deftly.local/schemas/skill.schema.json",
+  "title": "Deftly compiled skill",
+  "description": "A versioned, replayable sequence of UI actions bound to accessibility selectors and visual anchors. Stored as JSON in the agent-core SQLite `skills` table.",
+  "type": "object",
+  "required": ["skill_id", "version", "bundle_id", "intent_triggers", "parameters", "steps", "stats"],
+  "properties": {
+    "skill_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "version": { "type": "integer", "minimum": 1, "description": "Incremented every time a heal patches a step." },
+    "name": { "type": "string" },
+    "bundle_id": { "type": "string" },
+    "window_context": { "type": ["string", "null"], "description": "Window title or URL host the skill was recorded in." },
+    "page_origin": { "type": ["string", "null"], "pattern": "^(https?://[^/?#\\s]+|(chrome|edge|brave|vivaldi|opera|arc)://[a-z0-9.-]+|about:(?!(blank|srcdoc)$)[a-z-]+)$", "maxLength": 300, "description": "For a skill learned in a browser: the site it was learned on (scheme://host[:port], or a browser page such as chrome://settings or about:preferences). Replaying it anywhere else waits for Space, and in a browser a skill with no site always waits." },
+    "source": { "enum": ["watch_once", "vlm_trace"] },
+    "intent_triggers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "parameters": { "type": "array", "items": { "type": "string" }, "description": "Names that may appear as {{name}} in a step's text." },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" }, "minItems": 1 },
+    "stats": {
+      "type": "object",
+      "required": ["runs", "heals", "avg_ms"],
+      "properties": {
+        "runs": { "type": "integer", "minimum": 0 },
+        "heals": { "type": "integer", "minimum": 0 },
+        "avg_ms": { "type": "number", "minimum": 0 },
+        "last_run_ts": { "type": ["integer", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "created_ts": { "type": "integer" },
+    "updated_ts": { "type": "integer" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["step_id", "action", "risk_level"],
+      "properties": {
+        "step_id": { "type": "string" },
+        "action": { "enum": ["click", "double_click", "right_click", "type", "hotkey", "scroll"] },
+        "label": { "type": "string", "description": "Short human-readable description shown in the flight path." },
+        "ax_selector": {
+          "anyOf": [{ "$ref": "ipc.schema.json#/$defs/ax_selector" }, { "type": "null" }],
+          "description": "First signal. Null for type/hotkey steps that have no target."
+        },
+        "visual_anchor_phash": { "type": ["string", "null"], "description": "Perceptual hash (hex) of the 128x128 px crop around the target at record time. Second signal." },
+        "relative_window_xy": {
+          "anyOf": [
+            { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            { "type": "null" }
+          ],
+          "description": "Target center as a fraction of the window frame, [0..1, 0..1]. Third signal."
+        },
+        "text": { "type": ["string", "null"], "description": "For type steps. May contain {{parameter}} placeholders." },
+        "key": { "type": ["string", "null"] },
+        "modifiers": { "type": "array", "items": { "enum": ["cmd", "shift", "alt", "ctrl", "fn"] } },
+        "dx": { "type": ["number", "null"] },
+        "dy": { "type": ["number", "null"] },
+        "postcondition_ax_contains": { "type": ["string", "null"], "description": "Text that must appear in some node's title, description or value after the step." },
+        "wait_ms": { "type": ["integer", "null"], "minimum": 0, "description": "Extra settle time after the step, if the app needs it." },
+        "depends_on": { "type": "array", "items": { "type": "string" }, "description": "step_ids that must finish first. Empty or absent means the previous step in the list." },
+        "risk_level": { "enum": ["safe", "caution", "destructive"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}

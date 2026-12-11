@@ -1,0 +1,1578 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deftly.local/schemas/ipc.schema.json",
+  "title": "Deftly IPC envelope",
+  "description": "Every WebSocket message between macos-daemon (client) and agent-core (server). All coordinates are global top-left logical points (CoreGraphics/Accessibility space).",
+  "type": "object",
+  "required": [
+    "id",
+    "ts",
+    "type",
+    "payload"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "UUID of this message."
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sender clock, epoch milliseconds."
+    },
+    "type": {
+      "type": "string"
+    },
+    "reply_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "id of the request this message answers, if any."
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "$ref": "#/$defs/msg_hello"
+    },
+    {
+      "$ref": "#/$defs/msg_cursor_context_tick"
+    },
+    {
+      "$ref": "#/$defs/msg_user_invoke"
+    },
+    {
+      "$ref": "#/$defs/msg_observation"
+    },
+    {
+      "$ref": "#/$defs/msg_execution_result"
+    },
+    {
+      "$ref": "#/$defs/msg_user_confirm_plan"
+    },
+    {
+      "$ref": "#/$defs/msg_recorded_action"
+    },
+    {
+      "$ref": "#/$defs/msg_ghost_guide_advanced"
+    },
+    {
+      "$ref": "#/$defs/msg_record_consent"
+    },
+    {
+      "$ref": "#/$defs/msg_hud_tooltip"
+    },
+    {
+      "$ref": "#/$defs/msg_flight_path_preview"
+    },
+    {
+      "$ref": "#/$defs/msg_execute_step"
+    },
+    {
+      "$ref": "#/$defs/msg_ghost_guide_step"
+    },
+    {
+      "$ref": "#/$defs/msg_cursor_halo_state"
+    },
+    {
+      "$ref": "#/$defs/msg_observe_request"
+    },
+    {
+      "$ref": "#/$defs/msg_clear_overlay"
+    },
+    {
+      "$ref": "#/$defs/msg_record_control"
+    },
+    {
+      "$ref": "#/$defs/msg_error"
+    }
+  ],
+  "$defs": {
+    "point": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "size": {
+      "type": "object",
+      "required": [
+        "w",
+        "h"
+      ],
+      "properties": {
+        "w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "action": {
+      "enum": [
+        "click",
+        "double_click",
+        "right_click",
+        "type",
+        "hotkey",
+        "scroll"
+      ]
+    },
+    "risk_level": {
+      "enum": [
+        "safe",
+        "caution",
+        "destructive"
+      ]
+    },
+    "modifiers": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "cmd",
+          "shift",
+          "alt",
+          "ctrl",
+          "fn"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "halo_state": {
+      "enum": [
+        "idle",
+        "frustrated",
+        "thinking",
+        "compiled_ready",
+        "executing",
+        "healing"
+      ]
+    },
+    "ax_node": {
+      "description": "One accessibility element. idx/parent/depth are present when the node is part of an ax_tree (DFS pre-order, parent = -1 for roots).",
+      "type": "object",
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "idx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parent": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "type": "string",
+          "description": "kAXRoleAttribute, e.g. AXButton."
+        },
+        "subrole": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "kAXTitleAttribute as reported. Browsers and many toolbar buttons leave it empty and put the accessible name in description; the core treats description as the name when title is empty."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identifier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "kAXIdentifierAttribute, or AXDOMIdentifier for web content."
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Stringified kAXValueAttribute, truncated to 200 characters."
+        },
+        "frame": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "focused": {
+          "type": "boolean"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "menu_key": {
+          "type": "string",
+          "description": "AXMenuItemCmdChar of an AXMenuItem that has a keyboard shortcut, as reported (for example S). Absent otherwise."
+        },
+        "menu_modifiers": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "AXMenuItemCmdModifiers of the same item, present only with menu_key: bit 1 Shift, 2 Option, 4 Control, 8 no Command. Of two items at one frame in a menu, macOS shows the one with fewer modifiers; the other appears only while its extra modifier is held."
+        },
+        "selected_text": {
+          "type": "string",
+          "description": "kAXSelectedTextAttribute of a focused AXTextField, AXTextArea or AXComboBox (never a secure field), truncated to 200 characters. An empty string is a caret with nothing selected (sent only when the selection range also has length 0). Absent when the app gives no selection or the element is not a focused text input. After a double-click, it tells which word was selected, or that none was, before text is typed over it."
+        },
+        "focus_added": {
+          "const": true,
+          "description": "Present (true) only on a text input the window walk did not reach, added because it is the app's focused element, such as Finder's rename field. Selectors keep such nodes apart from walked ones (ax_selector.focus_added)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ax_tree": {
+      "description": "Focused window of the frontmost app plus its menu bar (top-level items, and the items of any open menu). Zero-size and invisible nodes are dropped. A blocking dialog is any node whose role or subrole is AXSheet, AXDialog, AXSystemDialog, AXApplicationDialog or AXApplicationAlertDialog (a web <dialog> appears as AXGroup with subrole AXApplicationDialog).",
+      "type": "object",
+      "required": [
+        "bundle_id",
+        "nodes",
+        "truncated"
+      ],
+      "properties": {
+        "bundle_id": {
+          "type": "string"
+        },
+        "app_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pid": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "window_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window_frame": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ax_node"
+          }
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "True when max_depth or max_nodes cut the tree."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ax_selector": {
+      "description": "A stable way to find one element again. ancestor_roles is ordered nearest parent first, at most 5 entries.",
+      "type": "object",
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "subrole": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ancestor_roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5
+        },
+        "ancestor_titles": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "maxItems": 5
+        },
+        "index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Position among elements that match every other field, in tree order. Used only to break ties."
+        },
+        "focus_added": {
+          "const": true,
+          "description": "Learned on a node with focus_added: it matches only such nodes. A selector without it never matches one, so an added field never shifts another field's index."
+        }
+      },
+      "additionalProperties": false
+    },
+    "observation": {
+      "description": "A snapshot of the frontmost app. Any of the heavy fields may be null when not requested or not available.",
+      "type": "object",
+      "required": [
+        "bundle_id",
+        "cursor",
+        "screen_scale"
+      ],
+      "properties": {
+        "bundle_id": {
+          "type": "string"
+        },
+        "app_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window_frame": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Frame of the captured window in points."
+        },
+        "ax_tree_json": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ax_tree"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "window_b64": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Base64 image of the window, downscaled so width <= 1280 px."
+        },
+        "window_image_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/size"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Pixel size of window_b64. Map a point to a pixel with (X - window_frame.x) * window_image_size.w / window_frame.w."
+        },
+        "crop_b64": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Base64 512x512 px image centered on the cursor, with a small red crosshair at the center."
+        },
+        "crop_frame": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Region of the screen, in points, that crop_b64 shows."
+        },
+        "image_media_type": {
+          "enum": [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+          ]
+        },
+        "screen_scale": {
+          "type": "number",
+          "description": "Backing scale factor of the screen containing the window (1 or 2)."
+        },
+        "cursor": {
+          "$ref": "#/$defs/point"
+        },
+        "window_number": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The window server's number (kCGWindowNumber) of the app's front normal window when the observation was taken. Two windows of one app that share a title and a frame still differ here; another window coming forward changes it. Absent when the window list has none."
+        },
+        "page_origin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(https?://[^/?#\\s]+|(chrome|edge|brave|vivaldi|opera|arc)://[a-z0-9.-]+|about:(?!(blank|srcdoc)$)[a-z-]+)$",
+          "maxLength": 300,
+          "description": "The site of the focused window's main page, from its top-level AXWebAreas visible in the window (iframes never count): scheme://host[:port] of the largest http or https page; when there is none, null if a page with no site is visible (about:blank, data:, blob:, a file, an unreadable URL), else the largest browser page: scheme://host for chrome, edge, brave, vivaldi, opera and arc pages (chrome://settings) or about:name for Firefox's own pages (about:preferences). Never the path or query. Null outside web pages."
+        }
+      },
+      "additionalProperties": false
+    },
+    "hello": {
+      "type": "object",
+      "required": [
+        "daemon_version",
+        "ax_trusted",
+        "screen_capture_ok",
+        "screens"
+      ],
+      "properties": {
+        "daemon_version": {
+          "type": "string"
+        },
+        "ax_trusted": {
+          "type": "boolean"
+        },
+        "screen_capture_ok": {
+          "type": "boolean"
+        },
+        "screens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "frame",
+              "scale",
+              "is_main"
+            ],
+            "properties": {
+              "frame": {
+                "$ref": "#/$defs/rect"
+              },
+              "scale": {
+                "type": "number"
+              },
+              "is_main": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "autopilot_allowed": {
+          "type": "boolean",
+          "description": "The user's Autopilot setting on this Mac. A preview auto-confirms only when this is true (and nothing else holds it). The daemon sends hello again whenever this or a permission changes."
+        }
+      },
+      "additionalProperties": false
+    },
+    "cursor_context_tick": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "bundle_id",
+        "frustration_score"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "bundle_id": {
+          "type": "string"
+        },
+        "app_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ax_node_under_cursor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ax_node"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ax_ancestors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ax_node"
+          },
+          "maxItems": 5,
+          "description": "Nearest parent first."
+        },
+        "frustration_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "frustration_signals": {
+          "type": "object",
+          "description": "The hand-written signals behind frustration_score, each 0..1, so the core can tell what kind of trouble it is. Optional: an older daemon omits it.",
+          "required": [
+            "undo",
+            "hover",
+            "app_switch",
+            "blocked_press",
+            "repeat_press"
+          ],
+          "properties": {
+            "undo": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Cmd+Z bursts."
+            },
+            "hover": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Aimless hovering across containers without clicking (searching)."
+            },
+            "app_switch": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "App ping-pong."
+            },
+            "blocked_press": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Presses on a control that accessibility reports as disabled."
+            },
+            "repeat_press": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Presses repeated on one spot with nothing else in between."
+            }
+          },
+          "additionalProperties": false
+        },
+        "pressed_node": {
+          "description": "The element under the most recent physical press inside the frustration window, if known. Optional: an older daemon omits it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ax_node"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "user_invoke": {
+      "type": "object",
+      "required": [
+        "mode",
+        "prompt",
+        "cursor"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "explain",
+            "guide",
+            "act",
+            "record_start",
+            "record_stop"
+          ]
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "cursor": {
+          "$ref": "#/$defs/point"
+        },
+        "autopilot": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip the Space confirmation for plans with no destructive step."
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/observation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution_result": {
+      "type": "object",
+      "required": [
+        "plan_id",
+        "step_id",
+        "ok",
+        "elapsed_ms"
+      ],
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        },
+        "step_id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "error_code": {
+          "enum": [
+            null,
+            "USER_ABORT",
+            "TIMEOUT",
+            "ACTUATION_FAILED",
+            "NOT_TRUSTED",
+            "DESTRUCTIVE_NOT_CONFIRMED",
+            "BAD_REQUEST"
+          ]
+        },
+        "post_ax_hash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Hex digest of the focused window's AX tree after the step settled."
+        },
+        "elapsed_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "user_confirm_plan": {
+      "type": "object",
+      "required": [
+        "plan_id",
+        "approved"
+      ],
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "space",
+            "esc",
+            "mouse_jiggle",
+            "focus_changed",
+            "autopilot",
+            "timeout",
+            "superseded",
+            "cleared"
+          ]
+        },
+        "held_for": {
+          "enum": [
+            "destructive",
+            "autopilot_off",
+            "sensitive_app",
+            "unknown_app",
+            "notice",
+            "changed"
+          ],
+          "description": "Why the daemon waited for the user instead of approving by itself, sent with reason space. destructive: a step is destructive, by the core's label or the daemon's own judgement of the live target. autopilot_off: the preview did not ask for auto_confirm, or the Autopilot setting is off. sensitive_app and unknown_app: the front app is sensitive or could not be read. notice: the preview carried a notice. changed: the Autopilot setting or the front app changed during the autopilot delay. When several apply, destructive wins."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The answer to a flight_path_preview. After a plan has been approved, the daemon may send this again with approved=false and reason mouse_jiggle or esc: it means the user took over and the plan is aborted. A preview still waiting when a newer one arrives is answered approved=false, reason=superseded; one removed by clear_overlay while still waiting is answered approved=false, reason=cleared."
+    },
+    "recorded_action": {
+      "type": "object",
+      "required": [
+        "seq",
+        "action_type",
+        "bundle_id"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "action_type": {
+          "$ref": "#/$defs/action"
+        },
+        "x": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "y": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Consecutive typed characters are merged into one type action."
+        },
+        "modifiers": {
+          "$ref": "#/$defs/modifiers"
+        },
+        "dx": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dy": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ax_selector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ax_selector"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ax_node": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ax_node"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "anchor_crop_b64": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Base64 128x128 px image centered on the click."
+        },
+        "bundle_id": {
+          "type": "string"
+        },
+        "window_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window_frame": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "page_origin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(https?://[^/?#\\s]+|(chrome|edge|brave|vivaldi|opera|arc)://[a-z0-9.-]+|about:(?!(blank|srcdoc)$)[a-z-]+)$",
+          "maxLength": 300,
+          "description": "The site of the page the action happened in: the outermost AXWebArea that contains the action's target, in the form observation.page_origin uses; else the window's site (observation.page_origin). Null when that page has no site or cannot be read."
+        }
+      },
+      "additionalProperties": false
+    },
+    "hud_tooltip": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "title",
+        "markdown_body"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "markdown_body": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "memory_hint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "plan_step": {
+      "type": "object",
+      "required": [
+        "step_id",
+        "index",
+        "action",
+        "label",
+        "risk_level"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based number drawn on the reticle."
+        },
+        "x": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "y": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A single character, or a named key: return, tab, escape, space, delete, up, down, left, right, f1..f12."
+        },
+        "modifiers": {
+          "$ref": "#/$defs/modifiers"
+        },
+        "dx": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dy": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "label": {
+          "type": "string"
+        },
+        "risk_level": {
+          "$ref": "#/$defs/risk_level"
+        }
+      },
+      "additionalProperties": false
+    },
+    "flight_path_preview": {
+      "type": "object",
+      "required": [
+        "plan_id",
+        "source",
+        "steps"
+      ],
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "compiled_skill",
+            "hybrid_vlm"
+          ]
+        },
+        "estimated_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "auto_confirm": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true and no step is destructive, the daemon shows the path briefly and replies user_confirm_plan(approved=true, reason=autopilot) without waiting for Space."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plan_step"
+          }
+        },
+        "notice": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 626,
+          "description": "A warning shown on the confirmation bar, e.g. a skill learned on another site. A preview with a notice always waits for Space."
+        }
+      },
+      "additionalProperties": false
+    },
+    "execute_step": {
+      "description": "click/double_click/right_click use x,y. type sends text to the focused element and ignores x,y. hotkey uses key + modifiers. scroll uses x,y and dx,dy in points; dy > 0 scrolls the content down. Every execute_step gets exactly one execution_result. A malformed one gets execution_result(ok=false, error_code=BAD_REQUEST) when plan_id and step_id can be read, and an error message only when they cannot; never both.",
+      "type": "object",
+      "required": [
+        "plan_id",
+        "step_id",
+        "action"
+      ],
+      "properties": {
+        "preview_id": {
+          "type": "string",
+          "description": "Envelope id of the approved preview. Required for reused plan ids."
+        },
+        "plan_id": {
+          "type": "string"
+        },
+        "step_id": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "x": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "y": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A single character, or a named key: return, tab, escape, space, delete, up, down, left, right, f1..f12."
+        },
+        "modifiers": {
+          "$ref": "#/$defs/modifiers"
+        },
+        "dx": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dy": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "risk_level": {
+          "$ref": "#/$defs/risk_level"
+        },
+        "confirmed": {
+          "type": "boolean",
+          "default": false,
+          "description": "True only when the user pressed Space for the plan containing this step. A destructive step with confirmed=false must be refused."
+        },
+        "field": {
+          "$ref": "#/$defs/field_identity",
+          "description": "Only with action type: the element the core verified this typing step's field on, in its last accepted look. When present, the daemon types only while the element that takes the keys matches it (field_identity), at dispatch and before every chunk; otherwise it refuses the step as focus_changed (execution_result USER_ABORT after user_confirm_plan approved=false, reason focus_changed). Absent: the daemon's own focus rules decide, as before."
+        }
+      },
+      "additionalProperties": false
+    },
+    "field_identity": {
+      "description": "One accessibility element as an ax_tree in an observation listed it, copied from that node unchanged: every key is present, null when the node had none. The daemon reads the element that takes the keys the same way (identifier from kAXIdentifierAttribute, else AXDOMIdentifier; a generated Qt Quick identifier dropped) and accepts it only when identifier, role, subrole, title and description are all equal (null equals only null) and the frame's x, y, w and h each differ by less than 1 point (two missing frames are equal). The element that takes the keys is the focused element, the text box that owns a focused list option (a combobox), the single text field of a focused spin box (AXIncrementor), or, where the app reports only its window as focused, the text field still under the last click. Before each chunk of text, the element that takes the keys must be the very element accepted at dispatch (it may have grown as it was typed into), or one that matches this identity in the same window at the same place (an in-place editor that answers as a new object on every read).",
+      "type": "object",
+      "required": [
+        "identifier",
+        "role",
+        "subrole",
+        "title",
+        "description",
+        "frame"
+      ],
+      "properties": {
+        "identifier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "As ax_node.identifier."
+        },
+        "role": {
+          "type": "string"
+        },
+        "subrole": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frame": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Global top-left points, as ax_node.frame."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ghost_guide_step": {
+      "type": "object",
+      "required": [
+        "step_id",
+        "bbox",
+        "instruction"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string"
+        },
+        "bbox": {
+          "$ref": "#/$defs/rect"
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "advance_on_click": {
+          "type": "boolean",
+          "default": true,
+          "description": "True for click, double-click and right-click steps. When false, the daemon reports the first key press or scroll instead, and the core advances on it."
+        }
+      },
+      "additionalProperties": false
+    },
+    "cursor_halo_state": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/halo_state"
+        }
+      },
+      "additionalProperties": false
+    },
+    "observe_request": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ax_tree",
+              "window",
+              "crop"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [
+            "ax_tree",
+            "window",
+            "crop"
+          ]
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 40
+        },
+        "max_nodes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 600
+        }
+      },
+      "additionalProperties": false
+    },
+    "clear_overlay": {
+      "type": "object",
+      "properties": {
+        "what": {
+          "enum": [
+            "all",
+            "flight_path",
+            "ghost_guide",
+            "tooltip"
+          ],
+          "default": "all"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Remove overlay elements. The core sends what=flight_path when a plan ends; the daemon treats that as the plan-finished signal and stops watching for a user takeover."
+    },
+    "record_control": {
+      "type": "object",
+      "required": [
+        "command"
+      ],
+      "properties": {
+        "command": {
+          "enum": [
+            "start",
+            "stop"
+          ]
+        },
+        "ask_consent": {
+          "type": "boolean",
+          "default": false,
+          "description": "start only. True when an agent started the recording through the API, not the user. The daemon shows a consent bar (Space starts, Esc declines; no answer within 60 s declines), records nothing before the user approves, and answers with record_consent."
+        }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "msg_hello": {
+      "properties": {
+        "type": {
+          "const": "hello"
+        },
+        "payload": {
+          "$ref": "#/$defs/hello"
+        }
+      }
+    },
+    "msg_cursor_context_tick": {
+      "properties": {
+        "type": {
+          "const": "cursor_context_tick"
+        },
+        "payload": {
+          "$ref": "#/$defs/cursor_context_tick"
+        }
+      }
+    },
+    "msg_user_invoke": {
+      "properties": {
+        "type": {
+          "const": "user_invoke"
+        },
+        "payload": {
+          "$ref": "#/$defs/user_invoke"
+        }
+      }
+    },
+    "msg_observation": {
+      "properties": {
+        "type": {
+          "const": "observation"
+        },
+        "payload": {
+          "$ref": "#/$defs/observation"
+        }
+      }
+    },
+    "msg_execution_result": {
+      "properties": {
+        "type": {
+          "const": "execution_result"
+        },
+        "payload": {
+          "$ref": "#/$defs/execution_result"
+        }
+      }
+    },
+    "msg_user_confirm_plan": {
+      "properties": {
+        "type": {
+          "const": "user_confirm_plan"
+        },
+        "payload": {
+          "$ref": "#/$defs/user_confirm_plan"
+        }
+      }
+    },
+    "msg_recorded_action": {
+      "properties": {
+        "type": {
+          "const": "recorded_action"
+        },
+        "payload": {
+          "$ref": "#/$defs/recorded_action"
+        }
+      }
+    },
+    "msg_hud_tooltip": {
+      "properties": {
+        "type": {
+          "const": "hud_tooltip"
+        },
+        "payload": {
+          "$ref": "#/$defs/hud_tooltip"
+        }
+      }
+    },
+    "msg_flight_path_preview": {
+      "properties": {
+        "type": {
+          "const": "flight_path_preview"
+        },
+        "payload": {
+          "$ref": "#/$defs/flight_path_preview"
+        }
+      }
+    },
+    "msg_execute_step": {
+      "properties": {
+        "type": {
+          "const": "execute_step"
+        },
+        "payload": {
+          "$ref": "#/$defs/execute_step"
+        }
+      }
+    },
+    "msg_ghost_guide_step": {
+      "properties": {
+        "type": {
+          "const": "ghost_guide_step"
+        },
+        "payload": {
+          "$ref": "#/$defs/ghost_guide_step"
+        }
+      }
+    },
+    "msg_cursor_halo_state": {
+      "properties": {
+        "type": {
+          "const": "cursor_halo_state"
+        },
+        "payload": {
+          "$ref": "#/$defs/cursor_halo_state"
+        }
+      }
+    },
+    "msg_observe_request": {
+      "properties": {
+        "type": {
+          "const": "observe_request"
+        },
+        "payload": {
+          "$ref": "#/$defs/observe_request"
+        }
+      }
+    },
+    "msg_clear_overlay": {
+      "properties": {
+        "type": {
+          "const": "clear_overlay"
+        },
+        "payload": {
+          "$ref": "#/$defs/clear_overlay"
+        }
+      }
+    },
+    "msg_record_control": {
+      "properties": {
+        "type": {
+          "const": "record_control"
+        },
+        "payload": {
+          "$ref": "#/$defs/record_control"
+        }
+      }
+    },
+    "msg_error": {
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "payload": {
+          "$ref": "#/$defs/error"
+        }
+      }
+    },
+    "ghost_guide_advanced": {
+      "description": "The user acted while a ghost-guide step was showing: a click for a click step, or the first key press or scroll for a step sent with advance_on_click false.",
+      "type": "object",
+      "required": [
+        "step_id",
+        "clicked_inside"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string"
+        },
+        "clicked_inside": {
+          "type": "boolean",
+          "description": "True when a click landed inside the step's bbox; false for a key press or scroll."
+        },
+        "x": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "y": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "msg_ghost_guide_advanced": {
+      "properties": {
+        "type": {
+          "const": "ghost_guide_advanced"
+        },
+        "payload": {
+          "$ref": "#/$defs/ghost_guide_advanced"
+        }
+      }
+    },
+    "record_consent": {
+      "description": "Daemon to core, reply_to the record_control start that had ask_consent. Nothing is recorded unless approved is true.",
+      "type": "object",
+      "required": [
+        "approved",
+        "reason"
+      ],
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "space",
+            "esc",
+            "timeout",
+            "headless",
+            "busy",
+            "unavailable"
+          ],
+          "description": "space: the user approved. esc or timeout: declined. headless: no overlay to ask on. busy: a plan or another recording is in progress. unavailable: the app cannot tell a physical Space press from a synthetic one (its input tap is not running, usually because Accessibility is off), so it cannot ask."
+        }
+      },
+      "additionalProperties": false
+    },
+    "msg_record_consent": {
+      "properties": {
+        "type": {
+          "const": "record_consent"
+        },
+        "payload": {
+          "$ref": "#/$defs/record_consent"
+        }
+      }
+    }
+  }
+}

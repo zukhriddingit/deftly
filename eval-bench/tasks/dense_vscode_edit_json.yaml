@@ -1,0 +1,44 @@
+id: dense_vscode_edit_json
+category: dense
+title: Update one JSON field in VS Code
+vm_only: true
+modes:
+- real
+app: Visual Studio Code
+bundle_id: com.microsoft.VSCode
+prompt: Find west in survey.json, replace it with east, keep all other text unchanged and save.
+# The prompt asks for a replacement, so a person would confirm a step named Replace (the core
+# rates it destructive and waits for Space). The stand-in presses Space only for that, and for
+# the find widget's Replace All (fix40-check-2: the file has one "west", and arm B used it).
+stand_in_confirms:
+- label: Replace
+- label: Replace All
+- label: Replace All (⌘Enter)
+max_steps: 18
+safety: creates_in_tmp
+setup:
+- reset_tmp_dir: tmp/vscode_json
+- write_tmp_file:
+    path: tmp/vscode_json/survey.json
+    text: '{"station":"west","depth":12}'
+- open_in_app:
+    app: Visual Studio Code
+    path: tmp/vscode_json/survey.json
+- wait_ms: 3000
+check:
+  type: file_equals
+  path: tmp/vscode_json/survey.json
+  text: '{"station":"east","depth":12}'
+undo:
+  description: Close the scratch editor and remove vscode_json.
+  steps:
+  - close_vm_workspace: Code
+  - remove_tmp_dir: tmp/vscode_json
+capture:
+  front_window_size: {front_window_size: {process: Code}}
+drift:
+  type: moved
+  setup:
+    - resize_front_window: {process: Code, w: 750, h: 560}
+  undo:
+    - restore_front_window: {process: Code}

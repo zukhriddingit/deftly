@@ -1,0 +1,27 @@
+# Real mode only. A Figma-like local canvas served by the sandbox server (Figma web needs an account,
+# so the local canvas stands in for it). Shapes are canvas pixels with no accessibility nodes.
+id: dense_canvas_duplicate_shape
+category: dense
+title: Duplicate a shape on a canvas editor
+modes: [real]
+app: Google Chrome
+bundle_id: com.google.Chrome
+prompt: Select the blue rectangle on the canvas and click Duplicate.
+max_steps: 8
+safety: read_only
+setup:
+  - open_url: {url: "http://127.0.0.1:18431/aux/canvas/?run={run_id}&drift={drift}"}
+check:
+  type: beacon_state
+  sandbox: canvas
+  initial_state: {shape_count: 3, blue_count: 1, selected: null}
+  expected: {shape_count: 4, blue_count: 2}
+undo:
+  description: Close the canvas tab (the page keeps nothing).
+  steps:
+    - close_browser_tabs: {url_contains: "run={run_id}"}
+drift:
+  # the canvas page itself moves every shape when drift=moved
+  type: moved
+  setup: []
+  undo: []

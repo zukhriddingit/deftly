@@ -1,0 +1,800 @@
+[
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0001-4000-8000-000000000001",
+      "ts": 1795000000000,
+      "type": "hello",
+      "payload": {
+        "daemon_version": "0.1.0",
+        "ax_trusted": true,
+        "screen_capture_ok": true,
+        "screens": [
+          {
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "w": 3440,
+              "h": 1440
+            },
+            "scale": 1,
+            "is_main": true
+          },
+          {
+            "frame": {
+              "x": -1512,
+              "y": 0,
+              "w": 1512,
+              "h": 982
+            },
+            "scale": 2,
+            "is_main": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0002-4000-8000-000000000002",
+      "ts": 1795000000250,
+      "type": "cursor_context_tick",
+      "payload": {
+        "x": 412.5,
+        "y": 318.0,
+        "bundle_id": "com.google.Chrome",
+        "app_name": "Google Chrome",
+        "window_title": "Settings sandbox",
+        "ax_node_under_cursor": {
+          "role": "AXButton",
+          "subrole": null,
+          "title": "Export",
+          "description": null,
+          "identifier": "btn-export",
+          "value": null,
+          "frame": {
+            "x": 380,
+            "y": 300,
+            "w": 96,
+            "h": 36
+          },
+          "enabled": true,
+          "focused": false,
+          "actions": [
+            "AXPress"
+          ]
+        },
+        "ax_ancestors": [
+          {
+            "role": "AXGroup",
+            "title": "Toolbar",
+            "frame": {
+              "x": 200,
+              "y": 290,
+              "w": 900,
+              "h": 56
+            },
+            "enabled": true
+          },
+          {
+            "role": "AXWebArea",
+            "title": "Settings sandbox",
+            "frame": {
+              "x": 100,
+              "y": 180,
+              "w": 1200,
+              "h": 800
+            },
+            "enabled": true
+          }
+        ],
+        "frustration_score": 0.1,
+        "frustration_signals": {
+          "undo": 0,
+          "hover": 0.13,
+          "app_switch": 0,
+          "blocked_press": 0,
+          "repeat_press": 0
+        },
+        "pressed_node": null
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0003-4000-8000-000000000003",
+      "ts": 1795000001000,
+      "type": "user_invoke",
+      "payload": {
+        "mode": "act",
+        "prompt": "export the table as csv named report",
+        "cursor": {
+          "x": 412.5,
+          "y": 318.0
+        },
+        "autopilot": false,
+        "observation": {
+          "bundle_id": "com.google.Chrome",
+          "app_name": "Google Chrome",
+          "window_title": "Settings sandbox",
+          "window_frame": {
+            "x": 100,
+            "y": 100,
+            "w": 1200,
+            "h": 880
+          },
+          "ax_tree_json": {
+            "bundle_id": "com.google.Chrome",
+            "app_name": "Google Chrome",
+            "pid": 4242,
+            "window_title": "Settings sandbox",
+            "window_frame": {
+              "x": 100,
+              "y": 100,
+              "w": 1200,
+              "h": 880
+            },
+            "nodes": [
+              {
+                "idx": 0,
+                "parent": -1,
+                "depth": 0,
+                "role": "AXWindow",
+                "subrole": "AXStandardWindow",
+                "title": "Settings sandbox",
+                "description": null,
+                "identifier": null,
+                "value": null,
+                "frame": {
+                  "x": 100,
+                  "y": 100,
+                  "w": 1200,
+                  "h": 880
+                },
+                "enabled": true,
+                "focused": true,
+                "actions": [
+                  "AXRaise"
+                ]
+              },
+              {
+                "idx": 1,
+                "parent": 0,
+                "depth": 1,
+                "role": "AXWebArea",
+                "subrole": null,
+                "title": "Settings sandbox",
+                "description": null,
+                "identifier": null,
+                "value": null,
+                "frame": {
+                  "x": 100,
+                  "y": 180,
+                  "w": 1200,
+                  "h": 800
+                },
+                "enabled": true,
+                "focused": false,
+                "actions": []
+              },
+              {
+                "idx": 2,
+                "parent": 1,
+                "depth": 2,
+                "role": "AXButton",
+                "subrole": null,
+                "title": "Export",
+                "description": null,
+                "identifier": "btn-export",
+                "value": null,
+                "frame": {
+                  "x": 380,
+                  "y": 300,
+                  "w": 96,
+                  "h": 36
+                },
+                "enabled": true,
+                "focused": false,
+                "actions": [
+                  "AXPress"
+                ]
+              },
+              {
+                "idx": 3,
+                "parent": 1,
+                "depth": 2,
+                "role": "AXTextField",
+                "subrole": null,
+                "title": "File name",
+                "description": null,
+                "identifier": "input-filename",
+                "value": "",
+                "frame": {
+                  "x": 380,
+                  "y": 360,
+                  "w": 240,
+                  "h": 32
+                },
+                "enabled": true,
+                "focused": false,
+                "actions": [
+                  "AXConfirm"
+                ]
+              },
+              {
+                "idx": 4,
+                "parent": -1,
+                "depth": 0,
+                "role": "AXMenuBar",
+                "subrole": null,
+                "title": null,
+                "description": null,
+                "identifier": null,
+                "value": null,
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 3440,
+                  "h": 25
+                },
+                "enabled": true,
+                "focused": false,
+                "actions": []
+              },
+              {
+                "idx": 5,
+                "parent": 4,
+                "depth": 1,
+                "role": "AXMenuBarItem",
+                "subrole": null,
+                "title": "File",
+                "description": null,
+                "identifier": null,
+                "value": null,
+                "frame": {
+                  "x": 150,
+                  "y": 0,
+                  "w": 38,
+                  "h": 25
+                },
+                "enabled": true,
+                "focused": false,
+                "actions": [
+                  "AXPress"
+                ]
+              }
+            ],
+            "truncated": false
+          },
+          "window_b64": "/9j/4AAQSkZJRgABAQ==",
+          "window_image_size": {
+            "w": 1200,
+            "h": 880
+          },
+          "crop_b64": "/9j/4AAQSkZJRgABAQ==",
+          "crop_frame": {
+            "x": 156.5,
+            "y": 62.0,
+            "w": 512,
+            "h": 512
+          },
+          "image_media_type": "image/jpeg",
+          "screen_scale": 1,
+          "cursor": {
+            "x": 412.5,
+            "y": 318.0
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0004-4000-8000-000000000004",
+      "ts": 1795000002000,
+      "type": "observation",
+      "reply_to": "0b6f1c1e-000d-4000-8000-00000000000d",
+      "payload": {
+        "bundle_id": "com.google.Chrome",
+        "app_name": "Google Chrome",
+        "window_title": "Settings sandbox",
+        "window_frame": {
+          "x": -1400,
+          "y": 40,
+          "w": 1200,
+          "h": 880
+        },
+        "ax_tree_json": null,
+        "window_b64": "/9j/4AAQSkZJRgABAQ==",
+        "window_image_size": {
+          "w": 1280,
+          "h": 939
+        },
+        "crop_b64": null,
+        "crop_frame": null,
+        "image_media_type": "image/jpeg",
+        "screen_scale": 2,
+        "window_number": 4127,
+        "cursor": {
+          "x": -900.0,
+          "y": 400.0
+        }
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0005-4000-8000-000000000005",
+      "ts": 1795000003000,
+      "type": "execution_result",
+      "reply_to": "0b6f1c1e-000a-4000-8000-00000000000a",
+      "payload": {
+        "plan_id": "plan-7f3a",
+        "step_id": "s1",
+        "ok": true,
+        "error_code": null,
+        "post_ax_hash": "9f2c1a7be4d05c33",
+        "elapsed_ms": 182.4
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0006-4000-8000-000000000006",
+      "ts": 1795000003500,
+      "type": "user_confirm_plan",
+      "payload": {
+        "plan_id": "plan-7f3a",
+        "approved": true,
+        "reason": "space"
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0007-4000-8000-000000000007",
+      "ts": 1795000004000,
+      "type": "recorded_action",
+      "payload": {
+        "seq": 0,
+        "action_type": "click",
+        "x": 428.0,
+        "y": 318.0,
+        "key": null,
+        "text": null,
+        "modifiers": [],
+        "dx": null,
+        "dy": null,
+        "ax_selector": {
+          "role": "AXButton",
+          "title": "Export",
+          "identifier": "btn-export",
+          "ancestor_roles": [
+            "AXGroup",
+            "AXWebArea",
+            "AXWindow"
+          ],
+          "ancestor_titles": [
+            "Toolbar",
+            "Settings sandbox",
+            "Settings sandbox"
+          ],
+          "index": 0
+        },
+        "ax_node": {
+          "role": "AXButton",
+          "title": "Export",
+          "identifier": "btn-export",
+          "frame": {
+            "x": 380,
+            "y": 300,
+            "w": 96,
+            "h": 36
+          },
+          "enabled": true
+        },
+        "anchor_crop_b64": "/9j/4AAQSkZJRgABAQ==",
+        "bundle_id": "com.google.Chrome",
+        "window_title": "Settings sandbox",
+        "window_frame": {
+          "x": 100,
+          "y": 100,
+          "w": 1200,
+          "h": 880
+        }
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0012-4000-8000-000000000012",
+      "ts": 1795000004500,
+      "type": "ghost_guide_advanced",
+      "payload": {
+        "step_id": "g1",
+        "clicked_inside": true,
+        "x": 428.0,
+        "y": 318.0
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0013-4000-8000-000000000013",
+      "ts": 1795000004800,
+      "type": "user_confirm_plan",
+      "payload": {
+        "plan_id": "plan-7f3a",
+        "approved": false,
+        "reason": "mouse_jiggle"
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-0008-4000-8000-000000000008",
+      "ts": 1795000005000,
+      "type": "hud_tooltip",
+      "payload": {
+        "x": 436.5,
+        "y": 342.0,
+        "title": "Export",
+        "markdown_body": "Exports the visible rows. **Tip:** you usually pick CSV here.",
+        "confidence": 0.86,
+        "memory_hint": "Last 3 exports from this app were CSV."
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-0009-4000-8000-000000000009",
+      "ts": 1795000006000,
+      "type": "flight_path_preview",
+      "payload": {
+        "plan_id": "plan-7f3a",
+        "source": "compiled_skill",
+        "estimated_ms": 280,
+        "auto_confirm": false,
+        "steps": [
+          {
+            "step_id": "s1",
+            "index": 1,
+            "x": 428,
+            "y": 318,
+            "bbox": {
+              "x": 380,
+              "y": 300,
+              "w": 96,
+              "h": 36
+            },
+            "action": "click",
+            "label": "Export",
+            "risk_level": "safe"
+          },
+          {
+            "step_id": "s2",
+            "index": 2,
+            "x": 500,
+            "y": 376,
+            "bbox": {
+              "x": 380,
+              "y": 360,
+              "w": 240,
+              "h": 32
+            },
+            "action": "click",
+            "label": "File name",
+            "risk_level": "safe"
+          },
+          {
+            "step_id": "s3",
+            "index": 3,
+            "x": null,
+            "y": null,
+            "bbox": null,
+            "action": "type",
+            "text": "report",
+            "label": "Type \"report\"",
+            "risk_level": "safe"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-000a-4000-8000-00000000000a",
+      "ts": 1795000007000,
+      "type": "execute_step",
+      "payload": {
+        "plan_id": "plan-7f3a",
+        "preview_id": "0b6f1c1e-0009-4000-8000-000000000009",
+        "step_id": "s1",
+        "action": "click",
+        "x": 428,
+        "y": 318,
+        "text": null,
+        "key": null,
+        "modifiers": [],
+        "dx": null,
+        "dy": null,
+        "risk_level": "safe",
+        "confirmed": true
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-000b-4000-8000-00000000000b",
+      "ts": 1795000007100,
+      "type": "execute_step",
+      "payload": {
+        "plan_id": "plan-7f3a",
+        "step_id": "s4",
+        "action": "hotkey",
+        "key": "s",
+        "modifiers": [
+          "cmd",
+          "shift"
+        ],
+        "risk_level": "caution",
+        "confirmed": false
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-0019-4000-8000-000000000019",
+      "ts": 1795000007200,
+      "type": "execute_step",
+      "payload": {
+        "plan_id": "plan-7f3a",
+        "preview_id": "0b6f1c1e-0009-4000-8000-000000000009",
+        "step_id": "s2",
+        "action": "type",
+        "text": "report",
+        "risk_level": "safe",
+        "confirmed": true,
+        "field": {
+          "identifier": "searchField",
+          "role": "AXTextField",
+          "subrole": "AXSearchField",
+          "title": null,
+          "description": "Search",
+          "frame": {
+            "x": 812,
+            "y": 96,
+            "w": 220,
+            "h": 28
+          }
+        }
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-000c-4000-8000-00000000000c",
+      "ts": 1795000008000,
+      "type": "ghost_guide_step",
+      "payload": {
+        "step_id": "g1",
+        "bbox": {
+          "x": 380,
+          "y": 300,
+          "w": 96,
+          "h": 36
+        },
+        "instruction": "Click Export to open the export options.",
+        "advance_on_click": true
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-000d-4000-8000-00000000000d",
+      "ts": 1795000009000,
+      "type": "observe_request",
+      "payload": {
+        "include": [
+          "ax_tree",
+          "window"
+        ],
+        "max_depth": 12,
+        "max_nodes": 400
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-000e-4000-8000-00000000000e",
+      "ts": 1795000010000,
+      "type": "cursor_halo_state",
+      "payload": {
+        "state": "healing"
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-000f-4000-8000-00000000000f",
+      "ts": 1795000011000,
+      "type": "clear_overlay",
+      "payload": {
+        "what": "all"
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-0010-4000-8000-000000000010",
+      "ts": 1795000012000,
+      "type": "record_control",
+      "payload": {
+        "command": "start"
+      }
+    }
+  },
+  {
+    "direction": "either",
+    "envelope": {
+      "id": "0b6f1c1e-0011-4000-8000-000000000011",
+      "ts": 1795000013000,
+      "type": "error",
+      "reply_to": "0b6f1c1e-00ff-4000-8000-0000000000ff",
+      "payload": {
+        "code": "BAD_REQUEST",
+        "message": "unknown message type 'teleport'"
+      }
+    }
+  },
+  {
+    "direction": "python_to_swift",
+    "envelope": {
+      "id": "0b6f1c1e-0021-4000-8000-000000000021",
+      "ts": 1795000030000,
+      "type": "record_control",
+      "payload": {
+        "command": "start",
+        "ask_consent": true
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0022-4000-8000-000000000022",
+      "ts": 1795000034000,
+      "type": "record_consent",
+      "reply_to": "0b6f1c1e-0021-4000-8000-000000000021",
+      "payload": {
+        "approved": true,
+        "reason": "space"
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0023-4000-8000-000000000023",
+      "ts": 1795000003500,
+      "type": "user_confirm_plan",
+      "payload": {
+        "plan_id": "plan-7f3a",
+        "approved": true,
+        "reason": "space",
+        "held_for": "sensitive_app"
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0024-4000-8000-000000000024",
+      "ts": 1795000004000,
+      "type": "recorded_action",
+      "payload": {
+        "seq": 0,
+        "action_type": "click",
+        "x": 428.0,
+        "y": 318.0,
+        "key": null,
+        "text": null,
+        "modifiers": [],
+        "dx": null,
+        "dy": null,
+        "ax_selector": {
+          "role": "AXButton",
+          "title": "Export",
+          "identifier": "btn-export",
+          "ancestor_roles": [
+            "AXGroup",
+            "AXWebArea",
+            "AXWindow"
+          ],
+          "ancestor_titles": [
+            "Toolbar",
+            "Settings sandbox",
+            "Settings sandbox"
+          ],
+          "index": 0
+        },
+        "ax_node": {
+          "role": "AXButton",
+          "title": "Export",
+          "identifier": "btn-export",
+          "frame": {
+            "x": 380,
+            "y": 300,
+            "w": 96,
+            "h": 36
+          },
+          "enabled": true
+        },
+        "anchor_crop_b64": "/9j/4AAQSkZJRgABAQ==",
+        "bundle_id": "com.google.Chrome",
+        "window_title": "Settings sandbox",
+        "window_frame": {
+          "x": 100,
+          "y": 100,
+          "w": 1200,
+          "h": 880
+        },
+        "page_origin": "https://app.example.com"
+      }
+    }
+  },
+  {
+    "direction": "swift_to_python",
+    "envelope": {
+      "id": "0b6f1c1e-0025-4000-8000-000000000025",
+      "ts": 1795000005000,
+      "type": "observation",
+      "reply_to": "0b6f1c1e-000d-4000-8000-00000000000d",
+      "payload": {
+        "bundle_id": "com.google.Chrome",
+        "app_name": "Google Chrome",
+        "window_title": "Settings - Appearance",
+        "window_frame": {
+          "x": -1400,
+          "y": 40,
+          "w": 1200,
+          "h": 880
+        },
+        "ax_tree_json": null,
+        "window_b64": "/9j/4AAQSkZJRgABAQ==",
+        "window_image_size": {
+          "w": 1280,
+          "h": 939
+        },
+        "crop_b64": null,
+        "crop_frame": null,
+        "image_media_type": "image/jpeg",
+        "screen_scale": 2,
+        "window_number": 4127,
+        "cursor": {
+          "x": -900.0,
+          "y": 400.0
+        },
+        "page_origin": "chrome://settings"
+      }
+    }
+  }
+]

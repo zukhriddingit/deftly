@@ -1,0 +1,28 @@
+id: native_preview_rotate
+category: native
+title: Rotate and save an asymmetric image
+vm_only: true
+modes:
+- real
+app: Preview
+bundle_id: com.apple.Preview
+prompt: Open the Tools menu, choose Rotate Left once and save the image.
+max_steps: 18
+safety: creates_in_tmp
+setup:
+- reset_tmp_dir: tmp/preview_rotation
+- make_rotation_fixture: tmp/preview_rotation/marker.png
+- open_in_app:
+    app: Preview
+    path: tmp/preview_rotation/marker.png
+- wait_ms: 1200
+check:
+  type: rotated_image
+  path: tmp/preview_rotation/marker.png
+undo:
+  description: Close the image and remove preview_rotation.
+  steps:
+  - close_vm_workspace: Preview
+  - remove_tmp_dir: tmp/preview_rotation
+drift:
+  type: appearance

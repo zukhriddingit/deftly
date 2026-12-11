@@ -1,0 +1,46 @@
+# VM only. Adding a filter in Shotcut goes through its QML Filters panel, whose toolbar buttons
+# have no accessible names (the "+" that opens the filter list is an unnamed button), then a
+# searchable list of about a hundred filters and the filter's own settings. The check compares
+# every frame of the export with the clip (Shotcut's own ffmpeg): the run of darkened frames at
+# the end must last 2 s within 0.2 s and end near black, and the frames before it must be
+# unchanged (harness/vm_macos.py fade_out_length). Real exports measured 1.93 s for a 2 s fade
+# and 2.43 s for a 2.5 s one.
+id: dense_shotcut_fade_out
+category: dense
+title: Add a fade-out in Shotcut and export the clip
+vm_only: true
+modes: [real]
+app: Shotcut
+bundle_id: com.Meltytech.Shotcut
+prompt: >-
+  In Shotcut, add a Fade Out Video filter to the open clip and set its duration to 2 seconds,
+  then export the clip as faded.mp4 in the same folder as the clip.
+parameters: {name: faded}
+max_steps: 24
+safety: creates_in_tmp
+setup:
+  - quit_vm_app: Shotcut
+  - reset_tmp_dir: tmp/shotcut_fade
+  - make_video_fixture: {path: tmp/shotcut_fade/clip.mp4, seconds: 10}
+  - open_in_shotcut: {path: tmp/shotcut_fade/clip.mp4, export_folder: tmp/shotcut_fade}
+check:
+  type: video_file
+  path: tmp/shotcut_fade/faded.mp4
+  # The whole clip: the fade must not trim it.
+  duration: {min: 9.8, max: 10.2}
+  fade_out: {seconds: 2, tolerance: 0.2}
+  source: tmp/shotcut_fade/clip.mp4
+undo:
+  description: >-
+    Force-quit Shotcut and any export it started, restore Shotcut's settings and delete
+    eval-bench/tmp/shotcut_fade.
+  steps:
+    - quit_vm_app: Shotcut
+    - restore_shotcut_settings: Shotcut
+    - remove_tmp_dir: tmp/shotcut_fade
+drift:
+  type: moved
+  setup:
+    # Moved only, not resized (see dense_shotcut_trim_clip.yaml).
+    - place_front_window: {process: Shotcut, x: 36, y: 60}
+  undo: []

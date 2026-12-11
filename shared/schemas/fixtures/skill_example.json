@@ -1,0 +1,75 @@
+{
+  "skill_id": "sandbox_exporter_export_csv",
+  "version": 1,
+  "name": "Export table as CSV",
+  "bundle_id": "com.google.Chrome",
+  "window_context": "127.0.0.1:18431/exporter",
+  "source": "vlm_trace",
+  "intent_triggers": ["export the table as csv", "export csv"],
+  "parameters": ["filename"],
+  "steps": [
+    {
+      "step_id": "s1",
+      "action": "click",
+      "label": "Export",
+      "ax_selector": {
+        "role": "AXButton",
+        "title": "Export",
+        "identifier": "btn-export",
+        "ancestor_roles": ["AXGroup", "AXWebArea", "AXWindow"],
+        "index": 0
+      },
+      "visual_anchor_phash": "a4f9c2d17e0b3c58",
+      "relative_window_xy": [0.273, 0.248],
+      "postcondition_ax_contains": "File name",
+      "risk_level": "safe"
+    },
+    {
+      "step_id": "s2",
+      "action": "click",
+      "label": "File name",
+      "ax_selector": {
+        "role": "AXTextField",
+        "title": "File name",
+        "identifier": "input-filename",
+        "ancestor_roles": ["AXGroup", "AXWebArea", "AXWindow"],
+        "index": 0
+      },
+      "visual_anchor_phash": "c3e1880f5a7d9b24",
+      "relative_window_xy": [0.333, 0.314],
+      "postcondition_ax_contains": null,
+      "risk_level": "safe"
+    },
+    {
+      "step_id": "s3",
+      "action": "type",
+      "label": "Type the file name",
+      "ax_selector": null,
+      "visual_anchor_phash": null,
+      "relative_window_xy": null,
+      "text": "{{filename}}",
+      "risk_level": "safe"
+    },
+    {
+      "step_id": "s4",
+      "action": "click",
+      "label": "Save",
+      "ax_selector": {
+        "role": "AXButton",
+        "title": "Save",
+        "identifier": "btn-save",
+        "ancestor_roles": ["AXGroup", "AXWebArea", "AXWindow"],
+        "index": 0
+      },
+      "visual_anchor_phash": "9b07e4f2a1c6d835",
+      "relative_window_xy": [0.62, 0.314],
+      "postcondition_ax_contains": "Exported",
+      "wait_ms": 100,
+      "depends_on": ["s3"],
+      "risk_level": "caution"
+    }
+  ],
+  "stats": { "runs": 12, "heals": 1, "avg_ms": 265, "last_run_ts": 1795000000000 },
+  "created_ts": 1794990000000,
+  "updated_ts": 1795000000000
+}

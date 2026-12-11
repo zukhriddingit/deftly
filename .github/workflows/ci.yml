@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Every suite
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Use the newest stable Xcode on the runner
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" swift --version
+      - name: Versions match VERSION
+        run: scripts/check-versions.sh
+      - name: Swift tests use Swift Testing (the Command Line Tools have no XCTest)
+        run: "! grep -rn 'import XCTest' macos-daemon/Tests"
+      - name: Schemas and fixtures
+        run: make validate-schemas
+      - name: Swift daemon builds with no warnings
+        run: make build-swift
+      - name: Swift daemon tests and message contract
+        run: make test-swift
+      - name: Python core
+        run: make test-core
+      - name: MCP server for coding agents
+        run: make test-mcp
+      - name: Benchmark harness
+        run: make test-eval
+      - name: The release app bundle builds and verifies
+        run: |
+          scripts/make-app.sh --release
+          codesign --verify --strict build/Deftly.app
+          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' build/Deftly.app/Contents/Info.plist | grep -qx "$(cat VERSION)"
+      - name: The deftly command installs as users get it
+        run: |
+          pins="$RUNNER_TEMP/pins.txt"
+          uv export --quiet --project agent-core --frozen --no-dev --no-emit-project --no-hashes --format requirements-txt -o "$pins"
+          UV_TOOL_DIR="$RUNNER_TEMP/tools" UV_TOOL_BIN_DIR="$RUNNER_TEMP/bin" \
+            uv tool install --python 3.12 --constraints "$pins" ./agent-core
+          "$RUNNER_TEMP/bin/deftly" --version | grep -q "$(cat VERSION)"
+          "$RUNNER_TEMP/bin/deftly" --help >/dev/null
+      - name: The core's wheel carries every schema
+        run: |
+          out="$RUNNER_TEMP/wheel"
+          (cd agent-core && uv build --wheel --out-dir "$out")
+          for schema in ipc run skill; do
+            unzip -l "$out"/deftly_core-*.whl | grep -q "deftly_core/schemas/$schema.schema.json"
+          done
+      - name: Installer scripts parse
+        run: bash -n install.sh && bash -n scripts/make-app.sh

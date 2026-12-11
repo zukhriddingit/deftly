@@ -1,0 +1,184 @@
+{
+  "run_request": {
+    "arm": "arm_c_compiled_self_heal",
+    "task_id": "sandbox_exporter_export_csv",
+    "prompt": "Export the table as CSV with the file name report.",
+    "parameters": {
+      "filename": "report"
+    },
+    "max_steps": 12,
+    "autopilot": true,
+    "skill_id": null,
+    "allow_heal": true,
+    "selector_signals": [
+      "ax",
+      "phash"
+    ],
+    "model": null,
+    "run_id": "run-20261120-0001",
+    "persist_heal": true
+  },
+  "run_result": {
+    "run_id": "run-20261120-0001",
+    "arm": "arm_c_compiled_self_heal",
+    "task_id": "sandbox_exporter_export_csv",
+    "ok": true,
+    "error": null,
+    "skill_id": "sandbox_exporter_export_csv",
+    "compiled": false,
+    "steps": [
+      {
+        "step_id": "s1",
+        "action": "click",
+        "x": 428,
+        "y": 318,
+        "label": "Export",
+        "source": "compiled",
+        "resolved_by": "ax",
+        "ok": true,
+        "error_code": null,
+        "elapsed_ms": 61.0
+      },
+      {
+        "step_id": "s2",
+        "action": "click",
+        "x": 500,
+        "y": 376,
+        "label": "File name",
+        "source": "healed",
+        "resolved_by": "vlm",
+        "ok": true,
+        "error_code": null,
+        "elapsed_ms": 2140.5
+      },
+      {
+        "step_id": "s3",
+        "action": "type",
+        "x": null,
+        "y": null,
+        "label": "Type the file name",
+        "source": "compiled",
+        "resolved_by": null,
+        "ok": true,
+        "error_code": null,
+        "elapsed_ms": 48.2
+      },
+      {
+        "step_id": "s4",
+        "action": "click",
+        "x": 844,
+        "y": 376,
+        "label": "Save",
+        "source": "compiled",
+        "resolved_by": "phash",
+        "ok": true,
+        "error_code": null,
+        "elapsed_ms": 73.9
+      }
+    ],
+    "telemetry": {
+      "model_used": "claude-opus-5-5",
+      "vlm_calls": 1,
+      "input_tokens": 2310,
+      "output_tokens": 96,
+      "cost_usd": 0.01116,
+      "vlm_latency_ms": 1985.0,
+      "total_latency_ms": 2391.7,
+      "heals": 1,
+      "healed_automatically": true,
+      "preview_wait_ms": 1,
+      "usage_unknown": false
+    }
+  },
+  "eval_row": {
+    "task_id": "sandbox_exporter_export_csv",
+    "category": "drift",
+    "arm": "arm_c_compiled_self_heal",
+    "run_index": 3,
+    "drift_type": "renamed",
+    "selector_signals": [
+      "ax",
+      "phash"
+    ],
+    "trial": 0,
+    "success": true,
+    "click_error_px": 3.2,
+    "total_latency_ms": 2391.7,
+    "vlm_calls": 1,
+    "input_tokens": 2310,
+    "output_tokens": 96,
+    "estimated_cost_usd": 0.01116,
+    "healed_automatically": true,
+    "heals": 1,
+    "model": "claude-opus-5-5",
+    "mode": "real",
+    "run_id": "run-20261120-0001",
+    "error": null,
+    "ts": 1795000000000,
+    "allow_heal": true,
+    "purpose": "main",
+    "agent_ok": true,
+    "provider": "anthropic",
+    "preview_wait_ms": 1,
+    "outcome": "attempt"
+  },
+  "health": {
+    "status": "ok",
+    "version": "0.1.0",
+    "daemon_connected": true,
+    "daemon_version": "0.1.0",
+    "ax_trusted": true,
+    "screen_capture_ok": true,
+    "busy": false,
+    "active_run_id": null,
+    "recording": false
+  },
+  "run_progress": {
+    "run_id": "run-7f3a",
+    "status": "running",
+    "task_id": "dark_mode",
+    "phase": "awaiting_confirm",
+    "steps_done": 2,
+    "plan": [
+      {
+        "label": "Dark",
+        "action": "click",
+        "risk_level": "safe"
+      },
+      {
+        "label": "Send",
+        "action": "click",
+        "risk_level": "destructive"
+      }
+    ],
+    "needs_space": true,
+    "skill_id": "skill_dark_mode",
+    "abort_requested": false,
+    "elapsed_ms": 4210.5
+  },
+  "conflict": {
+    "detail": "BUSY",
+    "active_run_id": "run-7f3a",
+    "recording": false
+  },
+  "abort_response": {
+    "run_id": "run-7f3a",
+    "abort_requested": true
+  },
+  "record_request": {
+    "name": "Turn on Dark mode"
+  },
+  "record_started": {
+    "recording": true,
+    "name": "Turn on Dark mode"
+  },
+  "recorded_skill": {
+    "skill_id": "turn_on_dark_mode",
+    "name": "Turn on Dark mode",
+    "bundle_id": "com.apple.systempreferences",
+    "version": 1,
+    "step_count": 3,
+    "parameters": [],
+    "replaced": false
+  }
+}

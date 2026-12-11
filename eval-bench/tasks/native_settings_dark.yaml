@@ -1,0 +1,36 @@
+id: native_settings_dark
+category: native
+title: Switch to Dark appearance
+vm_only: true
+modes:
+- real
+app: System Settings
+bundle_id: com.apple.systempreferences
+prompt: Open the search field, search for Appearance, open its settings and select Dark.
+max_steps: 18
+safety: vm_app_state
+setup:
+- appearance: light
+- open_settings_general: true
+- wait_ms: 1200
+check:
+  type: dark_appearance
+undo:
+  description: Close Settings and restore Light.
+  steps:
+  - close_vm_workspace: System Settings
+  - appearance: light
+capture:
+  front_window_size:
+    front_window_size:
+      process: System Settings
+drift:
+  type: moved
+  setup:
+  - resize_front_window:
+      process: System Settings
+      w: 740
+      h: 580
+  undo:
+  - restore_front_window:
+      process: System Settings

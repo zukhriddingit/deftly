@@ -1,0 +1,45 @@
+id: native_finder_move_file
+category: native
+title: Move a scratch file in Finder
+vm_only: true
+modes:
+- real
+app: Finder
+bundle_id: com.apple.finder
+prompt: Select draft.txt, copy it, open Archive and use Move Item Here to move the file into it.
+max_steps: 18
+safety: creates_in_tmp
+setup:
+- reset_tmp_dir: tmp/finder_transfer
+- write_tmp_file:
+    path: tmp/finder_transfer/draft.txt
+    text: Agenda for Friday.
+- reset_tmp_dir: tmp/finder_transfer/Archive
+- open_in_app:
+    app: Finder
+    path: tmp/finder_transfer
+- wait_ms: 1200
+check:
+  type: relocated_file
+  source: tmp/finder_transfer/draft.txt
+  path: tmp/finder_transfer/Archive/draft.txt
+  text: Agenda for Friday.
+undo:
+  description: Close the Finder workspace and remove finder_transfer including its contents.
+  steps:
+  - close_vm_workspace: Finder
+  - remove_tmp_dir: tmp/finder_transfer
+capture:
+  front_window_size:
+    front_window_size:
+      process: Finder
+drift:
+  type: moved
+  setup:
+  - resize_front_window:
+      process: Finder
+      w: 740
+      h: 580
+  undo:
+  - restore_front_window:
+      process: Finder

@@ -1,0 +1,83 @@
+{
+  "name": "modal_form",
+  "title": "Contacts",
+  "page_title": "Contacts sandbox",
+  "accent": "#1baf7a",
+  "task_id": "sandbox_modal_form_new_contact",
+  "prompt": "Add a new contact with the email {email} in the Work group and create it.",
+  "parameters": { "email": "ada@example.com" },
+  "viewport": { "w": 1200, "h": 800 },
+  "target_ids": ["btn-new-contact", "input-email", "radio-group-work", "btn-create"],
+  "steps": [
+    { "action": "click", "target": "btn-new-contact", "label": "New contact" },
+    { "action": "click", "target": "input-email", "label": "Email" },
+    { "action": "type", "text": "{email}", "label": "Type the email" },
+    { "action": "click", "target": "radio-group-work", "label": "Work" },
+    { "action": "click", "target": "btn-create", "label": "Create contact" }
+  ],
+  "initial_state": { "form_open": false, "name": "", "email": "", "group": "personal", "created": false, "search": "" },
+  "expected_state": { "email": "{email}", "group": "work", "created": true },
+  "regions": [
+    { "key": "header", "label": null, "style": "header", "frame": { "x": 0, "y": 0, "w": 1200, "h": 60 } },
+    { "key": "toolbar", "label": "Toolbar", "frame": { "x": 32, "y": 72, "w": 1136, "h": 64 } },
+    { "key": "list", "label": "All contacts", "frame": { "x": 32, "y": 150, "w": 1136, "h": 620 } },
+    { "key": "form", "label": "New contact", "style": "modal", "visible_when": { "form_open": true },
+      "frame": { "x": 300, "y": 160, "w": 600, "h": 420 }, "moved_frame": { "x": 40, "y": 160, "w": 600, "h": 420 } }
+  ],
+  "texts": [
+    { "key": "heading", "text": "Contacts", "style": "heading", "region": "header", "frame": { "x": 32, "y": 16, "w": 600, "h": 30 } },
+    { "key": "group_caption", "text": "Group", "style": "caption", "region": "form",
+      "frame": { "x": 332, "y": 346, "w": 200, "h": 18 }, "moved_frame": { "x": 72, "y": 346, "w": 200, "h": 18 } },
+    { "key": "status", "text": "Contact created: {email}", "style": "status", "visible_when": { "created": true },
+      "frame": { "x": 560, "y": 92, "w": 420, "h": 24 }, "moved_frame": { "x": 360, "y": 92, "w": 420, "h": 24 } }
+  ],
+  "tables": [
+    { "key": "contacts_table", "label": "Contacts", "region": "list",
+      "frame": { "x": 48, "y": 170, "w": 1104, "h": 300 },
+      "columns": ["Name", "Email", "Group"],
+      "rows": [
+        ["Grace Hopper", "grace@example.com", "Work"],
+        ["Alan Turing", "alan@example.com", "Personal"],
+        ["Katherine Johnson", "katherine@example.com", "Work"],
+        ["Edsger Dijkstra", "edsger@example.com", "Family"]
+      ] }
+  ],
+  "elements": [
+    { "id": "btn-new-contact", "kind": "button", "label": "New contact", "renamed_label": "Add new contact", "region": "toolbar",
+      "on_click": { "set": { "form_open": true } },
+      "frame": { "x": 48, "y": 84, "w": 160, "h": 40 }, "moved_frame": { "x": 1000, "y": 84, "w": 160, "h": 40 } },
+    { "id": "input-search", "kind": "text", "label": "Search contacts", "bind": "search", "region": "toolbar",
+      "frame": { "x": 236, "y": 96, "w": 300, "h": 32 }, "moved_frame": { "x": 48, "y": 96, "w": 290, "h": 32 } },
+    { "id": "input-name", "kind": "text", "label": "Full name", "bind": "name", "region": "form",
+      "frame": { "x": 332, "y": 220, "w": 536, "h": 36 }, "moved_frame": { "x": 72, "y": 296, "w": 536, "h": 36 } },
+    { "id": "input-email", "kind": "text", "label": "Email", "renamed_label": "Email address", "bind": "email", "region": "form",
+      "placeholder": "name@example.com",
+      "frame": { "x": 332, "y": 296, "w": 536, "h": 36 }, "moved_frame": { "x": 72, "y": 220, "w": 536, "h": 36 } },
+    { "id": "radio-group-personal", "kind": "radio", "label": "Personal", "bind": "group", "value": "personal", "region": "form",
+      "frame": { "x": 332, "y": 370, "w": 160, "h": 40 }, "moved_frame": { "x": 244, "y": 370, "w": 160, "h": 40 } },
+    { "id": "radio-group-work", "kind": "radio", "label": "Work", "renamed_label": "Work group", "bind": "group", "value": "work",
+      "region": "form",
+      "frame": { "x": 504, "y": 370, "w": 160, "h": 40 }, "moved_frame": { "x": 72, "y": 370, "w": 160, "h": 40 } },
+    { "id": "radio-group-family", "kind": "radio", "label": "Family", "bind": "group", "value": "family", "region": "form",
+      "frame": { "x": 676, "y": 370, "w": 160, "h": 40 }, "moved_frame": { "x": 416, "y": 370, "w": 160, "h": 40 } },
+    { "id": "btn-cancel-contact", "kind": "button", "label": "Cancel", "region": "form",
+      "on_click": { "set": { "form_open": false } },
+      "frame": { "x": 532, "y": 510, "w": 160, "h": 44 }, "moved_frame": { "x": 248, "y": 510, "w": 160, "h": 44 } },
+    { "id": "btn-create", "kind": "button", "label": "Create contact", "renamed_label": "Create", "region": "form",
+      "on_click": { "set": { "created": true, "form_open": false }, "beacon": true },
+      "frame": { "x": 708, "y": 510, "w": 160, "h": 44 }, "moved_frame": { "x": 72, "y": 510, "w": 160, "h": 44 } }
+  ],
+  "popup": {
+    "id": "dlg-trial",
+    "title": "Your trial ends in 3 days",
+    "body": "Upgrade to keep unlimited contacts.",
+    "trigger": "after_first_click",
+    "frame": { "x": 360, "y": 250, "w": 480, "h": 220 },
+    "buttons": [
+      { "id": "btn-trial-later", "label": "Remind me later", "dismiss": true,
+        "frame": { "x": 384, "y": 404, "w": 200, "h": 40 } },
+      { "id": "btn-trial-upgrade", "label": "See plans", "dismiss": true,
+        "frame": { "x": 700, "y": 404, "w": 116, "h": 40 } }
+    ]
+  }
+}

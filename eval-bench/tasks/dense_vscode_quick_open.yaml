@@ -1,0 +1,36 @@
+# Real mode only. Navigation only inside a scratch folder in eval-bench/tmp.
+id: dense_vscode_quick_open
+category: dense
+title: Open a nested file with VS Code Quick Open
+modes: [real]
+app: Visual Studio Code
+bundle_id: com.microsoft.VSCode
+prompt: Use Quick Open in VS Code to open the file target_module.py.
+parameters: {file: target_module.py}
+max_steps: 8
+safety: navigate_only
+setup:
+  - reset_tmp_dir: tmp/vscode_nav
+  - write_tmp_file: {path: tmp/vscode_nav/src/app/core/target_module.py, text: "VALUE = 42\n"}
+  - write_tmp_file: {path: tmp/vscode_nav/src/app/core/other_module.py, text: "VALUE = 7\n"}
+  - write_tmp_file: {path: tmp/vscode_nav/src/app/util/helpers.py, text: "def helper():\n    return 1\n"}
+  - write_tmp_file: {path: tmp/vscode_nav/README.md, text: "# vscode_nav\n"}
+  - open_in_app: {app: Visual Studio Code, path: tmp/vscode_nav}
+  - wait_ms: 3000
+capture:
+  front_window_size: {front_window_size: {process: Code}}
+check:
+  type: front_window_title
+  process: Code
+  contains: target_module.py
+undo:
+  description: Close the VS Code window for vscode_nav, then delete eval-bench/tmp/vscode_nav.
+  steps:
+    - close_window_named: {process: Code, contains: vscode_nav}
+    - remove_tmp_dir: tmp/vscode_nav
+drift:
+  type: moved
+  setup:
+    - resize_front_window: {process: Code, w: 900, h: 640}
+  undo:
+    - restore_front_window: {process: Code}

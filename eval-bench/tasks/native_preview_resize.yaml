@@ -1,0 +1,54 @@
+# VM only. Batch resizing is the kind of repetitive picture work people hand off: Tools > Adjust
+# Size, a width, then File > Export. The setup draws a 1600x1200 photo; the export must be 800x600.
+id: native_preview_resize
+category: native
+title: Resize an image in Preview and export it
+vm_only: true
+modes: [real]
+app: Preview
+bundle_id: com.apple.Preview
+prompt: Resize this image to 800 pixels wide, keeping its proportions, and export it as a PNG named photo_800 in the same folder.
+parameters: {width: "800", name: photo_800}
+# 24, not 20: the budget was set while Preview leaked the pixels unit between runs (see setup).
+# Starting in inches, as a fresh account does, takes two more steps (the unit pop-up, pixels); in
+# fix35-check-2 all three arm B runs had resized the photo and ran out inside the Export sheet.
+max_steps: 24
+safety: creates_in_tmp
+setup:
+  # Preview keeps the Adjust Size unit it showed last, even after Cancel. A fresh account shows
+  # inches (no key). In full-haiku-35 arm C's learning run met inches and switched to pixels, and
+  # every later run (arm B) started on pixels. Each run starts as a fresh account does. The first
+  # delete records the clone's own value for undo; the second follows save_folder, whose quit
+  # could write back a unit Preview still held.
+  - delete_preference: {domain: com.apple.Preview, key: PVImageSizeSizeUnit}
+  - reset_tmp_dir: tmp/preview_resize
+  - make_photo_fixture: {path: tmp/preview_resize/photo.png, width: 1600, height: 1200}
+  - save_folder: {app: Preview, path: tmp/preview_resize}
+  - delete_preference: {domain: com.apple.Preview, key: PVImageSizeSizeUnit}
+  - open_in_app: {app: Preview, path: tmp/preview_resize/photo.png}
+  - wait_ms: 1500
+capture:
+  front_window_size: {front_window_size: {process: Preview}}
+check:
+  type: image_size
+  path: tmp/preview_resize/photo_800.png
+  # Preview may autosave the resized original; that is not an extra change.
+  source: tmp/preview_resize/photo.png
+  width: 800
+  height: 600
+  format: PNG
+undo:
+  description: >-
+    Close Preview's windows without saving, delete eval-bench/tmp/preview_resize and restore Preview's last-used folder
+    and Adjust Size unit.
+  steps:
+    - close_window_named: {process: Preview, contains: photo}
+    - remove_tmp_dir: tmp/preview_resize
+    - restore_save_folder: Preview
+    - restore_preference: {domain: com.apple.Preview, key: PVImageSizeSizeUnit}
+drift:
+  type: moved
+  setup:
+    - resize_front_window: {process: Preview, w: 700, h: 600}
+  undo:
+    - restore_front_window: {process: Preview}

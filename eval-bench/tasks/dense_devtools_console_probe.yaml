@@ -1,0 +1,28 @@
+# Real mode only. Runs one known function in the DevTools console of a local page served by the
+# sandbox server; the page posts a beacon, nothing else is touched.
+id: dense_devtools_console_probe
+category: dense
+title: Run a function from the Chrome DevTools console
+modes: [real]
+app: Google Chrome
+bundle_id: com.google.Chrome
+prompt: >-
+  Open Chrome DevTools on this page, go to the Console tab, and run deftlyProbe('console-ok').
+parameters: {value: console-ok}
+max_steps: 10
+# Running the line is Return in a web page's console, which Deftly never presses without Space.
+# The prompt asks for it; with --stand-in-confirm (VM only) the harness gives that confirmation.
+stand_in_confirms:
+  - key: Return
+safety: read_only
+setup:
+  - open_url: {url: "http://127.0.0.1:18431/aux/probe/?run={run_id}&drift={drift}"}
+check:
+  type: beacon_state
+  sandbox: probe
+  initial_state: {}
+  expected: {probe: console-ok}
+undo:
+  description: Close DevTools and the probe tab (the page keeps nothing).
+  steps:
+    - close_browser_tabs: {url_contains: "run={run_id}"}

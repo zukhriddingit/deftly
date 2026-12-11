@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canvas sandbox</title>
+<link rel="stylesheet" href="/static/sandbox.css">
+<style>
+  body { padding: 0; }
+  #bar { position: absolute; left: 0; top: 0; width: 1200px; height: 60px; background: #26282e; }
+  #bar button { position: absolute; top: 12px; height: 36px; width: 120px; }
+  #btn-duplicate { left: 24px; }
+  #btn-front { left: 156px; }
+  #canvas { position: absolute; left: 0; top: 60px; background: #fbfbfa; }
+  #status { position: absolute; left: 320px; top: 20px; color: #fff; font-size: 15px; }
+</style>
+</head>
+<body>
+<!-- Real-mode task dense_canvas_duplicate_shape: a Figma-like local canvas. Shapes are pixels on a
+     <canvas>, so they have no accessibility nodes; only the toolbar buttons do. Selecting the blue
+     rectangle and clicking Duplicate posts the shape list as a beacon. ?drift=moved shifts every shape. -->
+<div id="bar">
+  <button type="button" class="control" id="btn-duplicate">Duplicate</button>
+  <button type="button" class="control" id="btn-front">Bring to front</button>
+  <span id="status" role="status">Nothing selected</span>
+</div>
+<canvas id="canvas" width="1200" height="740" aria-label="Design canvas"></canvas>
+<script src="/static/final_snapshot.js"></script>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var run = q.get("run") || "";
+  var drift = q.get("drift") || "none";
+  var dx = drift === "moved" || drift === "combined" || drift === "1" ? 260 : 0;
+  var dy = drift === "moved" || drift === "combined" || drift === "1" ? 120 : 0;
+  var shapes = [
+    { id: "shape-red", kind: "circle", color: "#e34948", x: 180 + dx, y: 160 + dy, w: 160, h: 160 },
+    { id: "shape-blue", kind: "rect", color: "#2a78d6", x: 460 + dx, y: 200 + dy, w: 220, h: 140 },
+    { id: "shape-yellow", kind: "rect", color: "#eda100", x: 300 + dx, y: 420 + dy, w: 140, h: 140 },
+  ];
+  var selected = null;
+  var seq = 0;
+  var ctx = document.getElementById("canvas").getContext("2d");
+  function draw() {
+    ctx.clearRect(0, 0, 1200, 740);
+    shapes.forEach(function (s) {
+      ctx.fillStyle = s.color;
+      if (s.kind === "circle") {
+        ctx.beginPath(); ctx.arc(s.x + s.w / 2, s.y + s.h / 2, s.w / 2, 0, Math.PI * 2); ctx.fill();
+      } else { ctx.fillRect(s.x, s.y, s.w, s.h); }
+      if (selected === s.id) { ctx.strokeStyle = "#111"; ctx.lineWidth = 3; ctx.strokeRect(s.x - 6, s.y - 6, s.w + 12, s.h + 12); }
+    });
+    document.getElementById("status").textContent = selected ? "Selected " + selected : "Nothing selected";
+  }
+  function state() {
+    return { shape_count: shapes.length,
+             blue_count: shapes.filter(function (s) { return s.color === "#2a78d6"; }).length,
+             selected: selected };
+  }
+  function post(path, body) {
+    return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  }
+  var initialState = state();
+  reportFinalSnapshot(run, function () {
+    return {sandbox: "canvas", drift: drift, seq: seq, submitted: seq > 0, state: state()};
+  });
+  function beacon(submitted) { post("/beacon", { run: run, sandbox: "canvas", drift: drift, source: "page", seq: seq++, submitted: submitted, state: state() }); }
+  function layout() {
+    var els = {};
+    shapes.forEach(function (s) { els[s.id] = { x: s.x, y: s.y + 60, w: s.w, h: s.h }; });
+    ["btn-duplicate", "btn-front"].forEach(function (id) {
+      var r = document.getElementById(id).getBoundingClientRect(); els[id] = { x: r.left, y: r.top, w: r.width, h: r.height };
+    });
+    post("/layout", { run: run, sandbox: "canvas", drift: drift, source: "page", ready: true, initial_state: initialState,
+      viewport: { w: innerWidth, h: innerHeight },
+      viewport_origin: { x: screenX + (outerWidth - innerWidth) / 2, y: screenY + (outerHeight - innerHeight) },
+      device_pixel_ratio: devicePixelRatio, elements: els });
+  }
+  document.getElementById("canvas").addEventListener("click", function (ev) {
+    var r = ev.target.getBoundingClientRect();
+    var x = ev.clientX - r.left, y = ev.clientY - r.top;
+    selected = null;
+    for (var i = shapes.length - 1; i >= 0; i--) {
+      var s = shapes[i];
+      if (x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h) { selected = s.id; break; }
+    }
+    draw();
+  });
+  document.getElementById("btn-duplicate").addEventListener("click", function () {
+    var s = shapes.filter(function (t) { return t.id === selected; })[0];
+    if (!s) return;
+    var copy = JSON.parse(JSON.stringify(s));
+    copy.id = s.id + "-copy-" + shapes.length; copy.x += 30; copy.y += 30;
+    shapes.push(copy); selected = copy.id;
+    draw(); beacon(true); layout();
+  });
+  document.getElementById("btn-front").addEventListener("click", function () {
+    var i = shapes.findIndex(function (t) { return t.id === selected; });
+    if (i < 0) return;
+    shapes.push(shapes.splice(i, 1)[0]); draw(); beacon(false);
+  });
+  draw(); layout();
+})();
+</script>
+</body>
+</html>

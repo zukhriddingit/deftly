@@ -1,0 +1,24 @@
+id: native_settings_dock_autohide
+category: native
+title: Automatically hide the Dock
+vm_only: true
+modes:
+- real
+app: System Settings
+bundle_id: com.apple.systempreferences
+prompt: Open Desktop & Dock, locate the Dock controls and turn on Automatically hide and show the Dock.
+max_steps: 18
+safety: vm_app_state
+setup:
+- dock_autohide: false
+- open_settings_general: true
+- wait_ms: 1200
+check:
+  type: dock_autohide
+undo:
+  description: Close Settings, restore the original autohide preference and restart the Dock.
+  steps:
+  - close_vm_workspace: System Settings
+  - restore_dock_autohide: true
+drift:
+  type: appearance

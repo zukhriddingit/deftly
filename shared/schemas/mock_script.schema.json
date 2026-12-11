@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deftly.local/schemas/mock_script.schema.json",
+  "title": "Deftly mock-model script",
+  "description": "Tells agent-core's `mock` provider how to solve each task, so the whole pipeline can run with no model. eval-bench writes this file from its task specs and passes its path to the core in the DEFTLY_MOCK_SCRIPT environment variable. Simulation only: it stands in for a perfect model and says nothing about real model accuracy.",
+  "type": "object",
+  "required": [
+    "tasks"
+  ],
+  "properties": {
+    "click_noise_px": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "description": "Uniform noise added to arm A's coordinates, in points."
+    },
+    "latency_ms": {
+      "type": "number",
+      "minimum": 0,
+      "default": 20,
+      "description": "Simulated latency per model call."
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/task"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "target": {
+      "description": "Matched against the live AX tree: identifier first (exact), then title (exact, then case-insensitive containment either way), optionally narrowed by role.",
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "click",
+            "double_click",
+            "right_click",
+            "type",
+            "hotkey",
+            "scroll"
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/target"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dx": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Scroll distance in points, same sign convention as execute_step."
+        },
+        "dy": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "steps"
+      ],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1
+        },
+        "dismiss": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "description": "Blocking elements (popup buttons). Whenever one is present in the tree, the mock clicks it before continuing; this does not advance the script."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,39 @@
+# Real mode only. Exports a PNG next to a PDF that the setup generated in eval-bench/tmp.
+# The Export sheet opens in the folder Preview used last (Documents on a fresh account). In a VM
+# the setup points it at the task folder; on this Mac that step does nothing (the agent picks it).
+id: native_preview_export_png
+category: native
+title: Export a PDF page as PNG in Preview
+modes: [real]
+app: Preview
+bundle_id: com.apple.Preview
+prompt: Export this document as a PNG image named page_one in the same folder.
+parameters: {name: page_one}
+max_steps: 14
+safety: creates_in_tmp
+setup:
+  - reset_tmp_dir: tmp/preview_task
+  - make_tmp_pdf: {path: tmp/preview_task/sample.pdf, pages: 3}
+  - save_folder: {app: Preview, path: tmp/preview_task}
+  - open_in_app: {app: Preview, path: tmp/preview_task/sample.pdf}
+  - wait_ms: 1500
+capture:
+  front_window_size: {front_window_size: {process: Preview}}
+check:
+  type: path_exists
+  path: tmp/preview_task/page_one.png
+  kind: file
+  magic: 89504e47   # PNG signature
+undo:
+  description: >-
+    Close the Preview window for sample.pdf (no changes to save), delete eval-bench/tmp/preview_task and (VM) restore Preview's last-used folder.
+  steps:
+    - close_window_named: {process: Preview, contains: sample}
+    - remove_tmp_dir: tmp/preview_task
+    - restore_save_folder: Preview
+drift:
+  type: moved
+  setup:
+    - resize_front_window: {process: Preview, w: 700, h: 600}
+  undo:
+    - restore_front_window: {process: Preview}

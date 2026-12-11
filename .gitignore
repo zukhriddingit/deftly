@@ -1,0 +1,31 @@
+# secrets
+.env
+*.env.local
+
+# swift
+.build/
+*.xcodeproj/
+DerivedData/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# runtime data
+build/
+agent-core/data/
+eval-bench/results/
+eval-bench/tmp/
+*.db
+*.db-wal
+*.db-shm
+
+# macOS
+.DS_Store
+
+# Licensed third-party files kept out of git and the course ZIP (Mood recognition model and kit).
+vendor-local/

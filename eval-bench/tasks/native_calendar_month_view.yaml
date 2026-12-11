@@ -1,0 +1,33 @@
+# Real mode only. Navigation only: switches the view; no event is opened, created or edited.
+id: native_calendar_month_view
+category: native
+title: Switch Calendar to Month view
+modes: [real]
+app: Calendar
+bundle_id: com.apple.iCal
+prompt: Switch the calendar to Month view. Do not open or edit any event.
+max_steps: 6
+safety: navigate_only
+privacy_sensitive: true   # screenshots of Calendar show the user's events; needs --allow-personal-apps
+capture:
+  previous_view: {menu_checked_among: {process: Calendar, menu: View, items: [By Day, By Week, By Month, By Year]}}
+  was_running: {app_running: Calendar}
+setup:
+  - open_app: Calendar
+  - wait_ms: 1500
+prepare:
+  # start from Day view so the task is not already satisfied (previous_view is captured before this)
+  - click_menu_item: {process: Calendar, menu: View, item: By Day}
+  - wait_ms: 1000   # the View menu's checkmark follows the click a moment later
+check:
+  type: menu_item_checked
+  process: Calendar
+  menu: View
+  item: By Month
+undo:
+  description: >-
+    Switch Calendar back to the view that was selected before the task (captured as previous_view,
+    through View > By Day/By Week/By Month/By Year, as macOS 26 names them). Quit Calendar if the task launched it.
+  steps:
+    - click_menu_item: {process: Calendar, menu: View, item: "{previous_view}"}
+    - quit_app_if_launched: Calendar

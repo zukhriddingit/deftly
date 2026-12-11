@@ -1,0 +1,68 @@
+{
+  "name": "toolbar_editor",
+  "title": "Document editor",
+  "page_title": "Editor sandbox",
+  "accent": "#eb6834",
+  "task_id": "sandbox_toolbar_editor_save_draft",
+  "prompt": "Make the selected text bold, set the document title to {title}, and save the draft.",
+  "parameters": { "title": "Weekly update" },
+  "viewport": { "w": 1200, "h": 800 },
+  "target_ids": ["btn-bold", "input-doc-title", "btn-save-draft"],
+  "steps": [
+    { "action": "click", "target": "btn-bold", "label": "Bold" },
+    { "action": "click", "target": "input-doc-title", "label": "Document title" },
+    { "action": "type", "text": "{title}", "label": "Type the title" },
+    { "action": "click", "target": "btn-save-draft", "label": "Save draft" }
+  ],
+  "initial_state": { "bold": false, "italic": false, "underline": false, "title": "", "saved": false },
+  "expected_state": { "bold": true, "italic": false, "underline": false, "title": "{title}", "saved": true },
+  "regions": [
+    { "key": "header", "label": null, "style": "header", "frame": { "x": 0, "y": 0, "w": 1200, "h": 60 } },
+    { "key": "toolbar", "label": "Formatting", "frame": { "x": 32, "y": 72, "w": 1136, "h": 56 },
+      "moved_frame": { "x": 16, "y": 160, "w": 144, "h": 240 } },
+    { "key": "document", "label": "Document", "frame": { "x": 32, "y": 236, "w": 1136, "h": 440 },
+      "moved_frame": { "x": 176, "y": 164, "w": 992, "h": 500 } }
+  ],
+  "texts": [
+    { "key": "heading", "text": "Drafts", "style": "heading", "region": "header", "frame": { "x": 32, "y": 16, "w": 600, "h": 30 } },
+    { "key": "para1", "text": "This week the team shipped the new onboarding flow and closed 14 support tickets.",
+      "style": "doc", "region": "document", "selected": true,
+      "frame": { "x": 56, "y": 264, "w": 1080, "h": 28 }, "moved_frame": { "x": 200, "y": 190, "w": 940, "h": 28 } },
+    { "key": "para2", "text": "Next week we will focus on performance and the billing migration.",
+      "style": "doc", "region": "document",
+      "frame": { "x": 56, "y": 304, "w": 1080, "h": 28 }, "moved_frame": { "x": 200, "y": 230, "w": 940, "h": 28 } },
+    { "key": "status", "text": "Draft saved: {title}", "style": "status", "visible_when": { "saved": true },
+      "frame": { "x": 48, "y": 712, "w": 600, "h": 24 }, "moved_frame": { "x": 520, "y": 712, "w": 600, "h": 24 } }
+  ],
+  "elements": [
+    { "id": "btn-bold", "kind": "checkbox", "label": "Bold", "renamed_label": "Bold text", "bind": "bold", "region": "toolbar",
+      "frame": { "x": 48, "y": 82, "w": 80, "h": 36 }, "moved_frame": { "x": 24, "y": 258, "w": 128, "h": 36 } },
+    { "id": "btn-italic", "kind": "checkbox", "label": "Italic", "bind": "italic", "region": "toolbar",
+      "frame": { "x": 140, "y": 82, "w": 80, "h": 36 }, "moved_frame": { "x": 24, "y": 170, "w": 128, "h": 36 } },
+    { "id": "btn-underline", "kind": "checkbox", "label": "Underline", "bind": "underline", "region": "toolbar",
+      "frame": { "x": 232, "y": 82, "w": 110, "h": 36 }, "moved_frame": { "x": 24, "y": 214, "w": 128, "h": 36 } },
+    { "id": "btn-heading", "kind": "button", "label": "Heading", "region": "toolbar",
+      "frame": { "x": 354, "y": 82, "w": 110, "h": 36 }, "moved_frame": { "x": 24, "y": 302, "w": 128, "h": 36 } },
+    { "id": "btn-link", "kind": "button", "label": "Insert link", "region": "toolbar",
+      "frame": { "x": 476, "y": 82, "w": 120, "h": 36 }, "moved_frame": { "x": 24, "y": 346, "w": 128, "h": 36 } },
+    { "id": "input-doc-title", "kind": "text", "label": "Document title", "renamed_label": "Title", "bind": "title",
+      "placeholder": "Untitled",
+      "frame": { "x": 48, "y": 172, "w": 560, "h": 40 }, "moved_frame": { "x": 176, "y": 96, "w": 560, "h": 40 } },
+    { "id": "btn-preview", "kind": "button", "label": "Preview",
+      "frame": { "x": 836, "y": 700, "w": 150, "h": 44 }, "moved_frame": { "x": 340, "y": 700, "w": 150, "h": 44 } },
+    { "id": "btn-save-draft", "kind": "button", "label": "Save draft", "renamed_label": "Save draft now",
+      "on_click": { "set": { "saved": true }, "beacon": true },
+      "frame": { "x": 1000, "y": 700, "w": 150, "h": 44 }, "moved_frame": { "x": 176, "y": 700, "w": 150, "h": 44 } }
+  ],
+  "popup": {
+    "id": "dlg-autosave",
+    "title": "Autosave is now on",
+    "body": "Drafts are saved every 30 seconds.",
+    "trigger": "after_first_click",
+    "frame": { "x": 400, "y": 300, "w": 400, "h": 180 },
+    "buttons": [
+      { "id": "btn-autosave-ok", "label": "Got it", "dismiss": true,
+        "frame": { "x": 640, "y": 416, "w": 136, "h": 40 } }
+    ]
+  }
+}

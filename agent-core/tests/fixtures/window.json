@@ -1,0 +1,20 @@
+{
+  "bundle_id": "com.example.Exporter",
+  "app_name": "Exporter",
+  "window_title": "CSV export",
+  "window_frame": {"x": -480, "y": 35, "w": 320, "h": 180},
+  "window_image_size": {"w": 640, "h": 360},
+  "screen_scale": 2,
+  "image_media_type": "image/png",
+  "cursor": {"x": -415, "y": 81},
+  "ax_tree_json": {
+    "bundle_id": "com.example.Exporter",
+    "truncated": false,
+    "nodes": [
+      {"idx": 0, "role": "AXWindow", "title": "CSV export", "parent": -1, "frame": {"x": -480, "y": 35, "w": 320, "h": 180}},
+      {"idx": 1, "role": "AXButton", "title": "Export", "identifier": "btn-export", "parent": 0, "frame": {"x": -460, "y": 65, "w": 90, "h": 32}},
+      {"idx": 2, "role": "AXTextField", "title": "File name", "identifier": "input-filename", "parent": 0, "frame": {"x": -460, "y": 105, "w": 200, "h": 30}},
+      {"idx": 3, "role": "AXButton", "title": "Save", "identifier": "btn-save", "parent": 0, "frame": {"x": -265, "y": 165, "w": 80, "h": 30}}
+    ]
+  }
+}

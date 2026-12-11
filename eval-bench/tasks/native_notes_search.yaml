@@ -1,0 +1,33 @@
+# Real mode only. Read-only: types a phrase into the Notes search field. No note is opened or edited.
+id: native_notes_search
+category: native
+title: Search Notes for a phrase
+modes: [real]
+app: Notes
+bundle_id: com.apple.Notes
+prompt: Search your notes for the phrase DEFTLY_BENCH_7731. Do not open or edit any note.
+parameters: {phrase: DEFTLY_BENCH_7731}
+max_steps: 8
+safety: read_only
+privacy_sensitive: true   # screenshots of Notes can show the user's notes; needs --allow-personal-apps
+setup:
+  - open_app: Notes
+  - wait_ms: 1500
+  # A fresh account opens Notes on a Welcome sheet, then a Turn On iCloud sheet.
+  - dismiss_first_run: {process: Notes, buttons: [Continue, Cancel]}
+capture:
+  was_running: {app_running: Notes}
+prepare:
+  - reset_notes_search: true
+check:
+  type: search_field_value
+  process: Notes
+  value: DEFTLY_BENCH_7731
+undo:
+  description: >-
+    A search changes no data. Clear the search field (click its x button or press Escape in it),
+    so a Notes window that was already open does not keep the benchmark phrase. Quit Notes if the
+    task launched it.
+  steps:
+    - reset_notes_search: true
+    - quit_app_if_launched: Notes

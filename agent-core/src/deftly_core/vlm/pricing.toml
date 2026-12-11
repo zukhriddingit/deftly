@@ -1,0 +1,6 @@
+# USD per million input and output tokens, 2026-11-03
+[models]
+claude-opus-5-5 = [4.00, 20.00]
+claude-sonnet-5-5 = [2.00, 10.00]
+claude-haiku-5-5 = [0.10, 0.50]
+claude-fable-5-2 = [8.00, 40.00]
