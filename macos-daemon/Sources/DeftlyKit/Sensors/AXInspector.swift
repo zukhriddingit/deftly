@@ -475,16 +475,34 @@ public actor AXInspector {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, Self.messagingTimeout)
         let enabled = enableWebAccessibility(app: app, pid: pid, bundleID: bundleID)
-        let read = {
-            self.readTree(app: app, pid: pid, bundleID: bundleID, appName: appName, maxDepth: maxDepth,
-                          maxNodes: maxNodes, includeMenuBar: includeMenuBar && !originOnly, originOnly: originOnly)
-        }
-
-        let tree = await WebAccessibilityPolicy.dump(justEnabled: enabled, originOnly: originOnly, read: read)
+        let tree = await readSettledTree(app: app, pid: pid, bundleID: bundleID, appName: appName, maxDepth: maxDepth,
+                                         maxNodes: maxNodes, includeMenuBar: includeMenuBar, originOnly: originOnly,
+                                         justEnabled: enabled)
         let needsWake = originOnly ? tree.pageOrigin == nil && !tree.nodes.isEmpty : WebAccessibilityPolicy.lacksPageContent(tree)
         guard !enabled, needsWake,
               enableWebAccessibility(app: app, pid: pid, bundleID: bundleID, rewake: true) else { return tree }
-        return await WebAccessibilityPolicy.dump(justEnabled: true, originOnly: originOnly, read: read)
+        return await readSettledTree(app: app, pid: pid, bundleID: bundleID, appName: appName, maxDepth: maxDepth,
+                                     maxNodes: maxNodes, includeMenuBar: includeMenuBar, originOnly: originOnly,
+                                     justEnabled: true)
+    }
+
+    /// Reads the tree. Right after web accessibility was woken, the page fills in over a few
+    /// hundred milliseconds, so the read is repeated until `WakeWait` is satisfied.
+    /// The loop stays inside the actor: handing a closure that captures `app` to another function
+    /// is rejected as a data race by Swift 6.2 (Xcode 26.3), though Swift 6.3 accepts it.
+    private func readSettledTree(app: AXUIElement, pid: pid_t, bundleID: String, appName: String?, maxDepth: Int,
+                                 maxNodes: Int, includeMenuBar: Bool, originOnly: Bool, justEnabled: Bool) async -> AXTree {
+        func read() -> AXTree {
+            readTree(app: app, pid: pid, bundleID: bundleID, appName: appName, maxDepth: maxDepth,
+                     maxNodes: maxNodes, includeMenuBar: includeMenuBar && !originOnly, originOnly: originOnly)
+        }
+        var tree = read()
+        var wait = WebAccessibilityPolicy.WakeWait(justEnabled: justEnabled, originOnly: originOnly)
+        while wait.wantsAnotherRead(after: tree) {
+            do { try await Task.sleep(for: WebAccessibilityPolicy.WakeWait.delay) } catch { break }
+            tree = read()
+        }
+        return tree
     }
 
     private func readTree(app: AXUIElement, pid: pid_t, bundleID: String, appName: String?, maxDepth: Int,
@@ -580,19 +598,35 @@ public enum WebAccessibilityPolicy {
         return areas.isEmpty || areas.allSatisfy { area in area.idx.map { !parents.contains($0) } ?? true }
     }
 
-    static func dump(isolation: isolated (any Actor)? = #isolation, justEnabled: Bool,
-                     originOnly: Bool = false, delay: Duration = .milliseconds(150), read: () -> AXTree) async -> AXTree {
-        var tree = read()
-        guard justEnabled else { return tree }
-        for _ in 0..<8 {
-            // Nodes are in DFS order. A populated web area's first child immediately follows it.
-            if originOnly ? tree.pageOrigin != nil : zip(tree.nodes, tree.nodes.dropFirst()).contains(where: { node, next in
-                node.role == "AXWebArea" && node.idx == next.parent
-            }) { break }
-            do { try await Task.sleep(for: delay) } catch { break }
-            tree = read()
+    /// When to read a tree again. Only right after web accessibility was woken, and only until the
+    /// tree has what the read wants (a page site for origin-only reads, otherwise a web area with
+    /// something under it): at most `maxRereads` times, `delay` apart.
+    struct WakeWait {
+        static let maxRereads = 8
+        static let delay: Duration = .milliseconds(150)
+
+        let justEnabled: Bool
+        let originOnly: Bool
+        private(set) var rereads = 0
+
+        init(justEnabled: Bool, originOnly: Bool) {
+            self.justEnabled = justEnabled
+            self.originOnly = originOnly
         }
-        return tree
+
+        mutating func wantsAnotherRead(after tree: AXTree) -> Bool {
+            guard justEnabled, rereads < Self.maxRereads, !Self.settled(tree, originOnly: originOnly) else { return false }
+            rereads += 1
+            return true
+        }
+
+        static func settled(_ tree: AXTree, originOnly: Bool) -> Bool {
+            if originOnly { return tree.pageOrigin != nil }
+            // Nodes are in DFS order. A populated web area's first child immediately follows it.
+            return zip(tree.nodes, tree.nodes.dropFirst()).contains { node, next in
+                node.role == "AXWebArea" && node.idx != nil && node.idx == next.parent
+            }
+        }
     }
 
     /// Apple apps (Safari included) expose web content natively; everything else might be

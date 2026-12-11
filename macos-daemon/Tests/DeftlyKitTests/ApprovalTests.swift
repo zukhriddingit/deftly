@@ -596,7 +596,10 @@ private final class TestClock: DaemonClock, @unchecked Sendable {
     }
 
     @Test func physicalSpaceThatLandsJustAfterTheHotkeyStillApproves() async {
-        let h = Harness()  // real clock: the grace is measured in real time
+        // Real clock: the grace is measured in real time. It is widened here so a busy machine (the
+        // suite runs in parallel, CI runners are slower) cannot stretch the 40 ms below past it.
+        // The defaults are checked by spaceRequiresRecentHardwareEvidence and the test after this one.
+        let h = Harness { $0.physicalSpaceGrace = 1; $0.physicalSpaceWindow = 1 }
         h.deliver(previewJSON())
         h.core.hotkeyPressed(.space)  // the tap's thread has not reported the key yet
         #expect(h.core.isPreviewing && h.sink.confirms.isEmpty)

@@ -98,7 +98,7 @@ struct Followup2Tests {
         #expect(ConfirmBar.text(for: plan) == "[SPACE] Run 4 steps (about 1.2 s, compiled)  |  [ESC] Cancel")
     }
 
-    @Test func webTreeWarmup() async {
+    @Test func webTreeWarmup() {
         var reads = 0
         func readTree() -> AXTree {
             reads += 1
@@ -109,15 +109,15 @@ struct Followup2Tests {
             return AXTree(bundleID: "test", appName: nil, pid: 1, windowTitle: nil, windowFrame: nil,
                           nodes: part.nodes, truncated: part.truncated)
         }
-        let tree = await WebAccessibilityPolicy.dump(justEnabled: true, delay: .zero, read: readTree)
+        let tree = settleAfterWake(read: readTree)
         #expect(reads == 3 && tree.nodes.last?.role == "AXButton")
         reads = 0
-        _ = await WebAccessibilityPolicy.dump(justEnabled: false, delay: .zero, read: readTree)
+        _ = settleAfterWake(justEnabled: false, read: readTree)
         #expect(reads == 1)
         var attempts = 0
         let empty = AXTree(bundleID: "test", appName: nil, pid: 1, windowTitle: nil, windowFrame: nil,
                            nodes: [], truncated: false)
-        _ = await WebAccessibilityPolicy.dump(justEnabled: true, delay: .zero) {
+        _ = settleAfterWake {
             attempts += 1
             return empty
         }

@@ -454,3 +454,11 @@ func stepJSON(id: String = "e1", plan: String = "p1", step: String = "s1", actio
     let c = confirmed.map { #","confirmed":\#($0)"# } ?? ""
     return #"{"id":"\#(id)","ts":2,"type":"execute_step","payload":{"plan_id":"\#(plan)","step_id":"\#(step)","action":"\#(action)","risk_level":"\#(risk.rawValue)"\#(c)\#(extra)}}"#
 }
+
+/// `AXInspector.readSettledTree` without the live reads and the sleep.
+func settleAfterWake(justEnabled: Bool = true, originOnly: Bool = false, read: () -> AXTree) -> AXTree {
+    var tree = read()
+    var wait = WebAccessibilityPolicy.WakeWait(justEnabled: justEnabled, originOnly: originOnly)
+    while wait.wantsAnotherRead(after: tree) { tree = read() }
+    return tree
+}

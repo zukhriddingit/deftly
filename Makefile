@@ -38,6 +38,7 @@ validate-schemas:
 
 .PHONY: build-swift
 build-swift:
+	@mkdir -p macos-daemon/.build
 	cd macos-daemon && swift build 2>&1 | tee .build/build.log; test $${PIPESTATUS[0]} -eq 0
 	@if grep -q "warning:" macos-daemon/.build/build.log; then echo "Swift build produced warnings (see macos-daemon/.build/build.log)"; exit 1; fi
 

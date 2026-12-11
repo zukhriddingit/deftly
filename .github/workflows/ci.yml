@@ -66,3 +66,28 @@ jobs:
           done
       - name: Installer scripts parse
         run: bash -n install.sh && bash -n scripts/make-app.sh
+
+  # install.sh accepts any Swift 6, and people build from source with whatever Xcode or Command
+  # Line Tools they have. The job above covers the newest Xcode; this one the older Swift 6
+  # releases: Xcode 16.0 ships Swift 6.0.0, 16.2 Swift 6.0.3, 16.4 Swift 6.1.2.
+  older-swift:
+    name: Swift daemon on Xcode ${{ matrix.xcode }}
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode: ["16.0", "16.2", "16.4"]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Swift version
+        run: swift --version
+      - name: Swift daemon builds with no warnings
+        run: make build-swift
+      - name: Swift daemon tests and message contract
+        run: make test-swift

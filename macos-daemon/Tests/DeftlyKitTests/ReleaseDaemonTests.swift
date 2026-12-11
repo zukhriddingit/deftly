@@ -296,9 +296,9 @@ struct ReleaseDaemonTests {
     }
 
     @Test("origin-only reads retry after enabling web accessibility")
-    func retryOrigin() async {
+    func retryOrigin() {
         var reads = 0
-        let result = await WebAccessibilityPolicy.dump(justEnabled: true, originOnly: true, delay: .zero) {
+        let result = settleAfterWake(originOnly: true) {
             reads += 1
             var tree = AXTree(bundleID: "browser", appName: nil, pid: nil, windowTitle: nil,
                               windowFrame: nil, nodes: [], truncated: false)
